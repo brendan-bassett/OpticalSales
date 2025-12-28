@@ -1,33 +1,34 @@
 
 
+
+
 -- --------------------------------------------------------------------------------------------------------------------
---   Import Frame Sales
+--   Import CSV data
 -- --------------------------------------------------------------------------------------------------------------------
 	
-DROP TABLE IF EXISTS frame_sales;
-CREATE TABLE frame_sales (
 
-    service_date DATE,
-    location VARCHAR,	
-    manufacturer VARCHAR,	
-    brand VARCHAR,	
-    model VARCHAR,	
-    color VARCHAR,	
-    color_code VARCHAR,	
-    eye REAL,	
-    bridge REAL,	
-    temple REAL,	
-    inventory_id INTEGER,	
-    qty_sold SMALLINT,	
-    retail VARCHAR,	
-    wholesale VARCHAR,	
-    wholesale2 VARCHAR,	
-    avg_age VARCHAR
-);
+    -- \COPY frame_sales FROM 'F:/OpticalSales/Import-2025-12-25/FrameSales-22-24.csv' DELIMITER ',' CSV HEADER;
 
--- \COPY frame_sales FROM 'F:/OpticalSales/Import-2025-12-25/FrameSales-22-24.csv' DELIMITER ',' CSV HEADER;
+    -- \COPY invoice_exams FROM 'F:/OpticalSales/Import-2025-12-25/InvoiceExams-22-24.csv' DELIMITER ',' CSV HEADER;
 
--- Configure columns & data types
+    -- \COPY invoice_frames FROM 'F:/OpticalSales/Import-2025-12-25/InvoiceFrames-22-24.csv' DELIMITER ',' CSV HEADER;
+
+    -- \COPY inventory FROM 'F:/OpticalSales/Import-2025-12-25/Inventory.csv' DELIMITER ',' CSV HEADER;
+
+    -- \COPY invoiceitems_other FROM 'F:/OpticalSales/Import-2025-12-25/InvoiceItems-Other.csv' DELIMITER ',' CSV HEADER;
+
+    -- \COPY invoiceitems_products FROM 'F:/OpticalSales/Import-2025-12-25/InvoiceItems-Products.csv' DELIMITER ',' CSV HEADER;
+
+    -- \COPY invoiceitems_services FROM 'F:/OpticalSales/Import-2025-12-25/InvoiceItems-Services.csv' DELIMITER ',' CSV HEADER;
+
+    -- \COPY invoices FROM 'F:/OpticalSales/Import-2025-12-25/Invoices-22-24.csv' DELIMITER ',' CSV HEADER;
+
+
+-- --------------------------------------------------------------------------------------------------------------------
+--   Configure columns & data types
+-- --------------------------------------------------------------------------------------------------------------------
+
+--  Frame Sales
 
 ALTER TABLE frame_sales DROP COLUMN wholesale2;
 
@@ -68,60 +69,17 @@ UPDATE frame_sales SET avg_age = CAST(avg_age_var AS real);
 ALTER TABLE frame_sales DROP COLUMN avg_age_var;
 
 
--- --------------------------------------------------------------------------------------------------------------------
---   Import Invoice Exams
--- --------------------------------------------------------------------------------------------------------------------
-	
-DROP TABLE IF EXISTS invoice_exams;
-CREATE TABLE invoice_exams (
+--  Invoice Exams
 
-    payor_type VARCHAR,
-    exam_type VARCHAR,
-    invoice_service_date DATE,
-    location VARCHAR,
-    invoice_id BIGINT,
-    patient_id BIGINT,
-    unit_price VARCHAR,
-    provider_id INTEGER
-);
-
--- \COPY invoice_exams FROM 'F:/OpticalSales/Import-2025-12-25/InvoiceExams-22-24.csv' DELIMITER ',' CSV HEADER;
-
-ALTER TABLE frame_sales RENAME COLUMN unit_price TO unit_price_var;
-ALTER TABLE frame_sales ADD COLUMN unit_price NUMERIC(6, 2);
-UPDATE frame_sales SET unit_price_var = REPLACE(unit_price_var, '$', '');
-UPDATE frame_sales SET unit_price_var = REPLACE(unit_price_var, ',', '');
-UPDATE frame_sales SET unit_price = CAST(unit_price_var AS numeric);
-ALTER TABLE frame_sales DROP COLUMN unit_price_var;
+ALTER TABLE invoice_exams RENAME COLUMN unit_price TO unit_price_var;
+ALTER TABLE invoice_exams ADD COLUMN unit_price NUMERIC(6, 2);
+UPDATE invoice_exams SET unit_price_var = REPLACE(unit_price_var, '$', '');
+UPDATE invoice_exams SET unit_price_var = REPLACE(unit_price_var, ',', '');
+UPDATE invoice_exams SET unit_price = CAST(unit_price_var AS numeric);
+ALTER TABLE invoice_exams DROP COLUMN unit_price_var;
 
 
--- --------------------------------------------------------------------------------------------------------------------
---   Import Invoice Frames
--- --------------------------------------------------------------------------------------------------------------------
-	
-DROP TABLE IF EXISTS invoice_frames;
-CREATE TABLE invoice_frames (
-
-    service_date DATE,
-    invoice_location VARCHAR,
-    payor_type VARCHAR,
-    invoice_id BIGINT,
-    patient_id BIGINT,
-    item_unit_price VARCHAR,
-    item_extended_price VARCHAR,
-    item_discounts VARCHAR,
-    item_adjustments VARCHAR,
-    item_balance VARCHAR,
-    product_location VARCHAR,
-    manufacturer VARCHAR,
-    brand VARCHAR,
-    model VARCHAR,
-    retail VARCHAR,
-    wholesale VARCHAR,
-    employee_id VARCHAR
-);
-
--- \COPY invoice_frames FROM 'F:/OpticalSales/Import-2025-12-25/InvoiceFrames-22-24.csv' DELIMITER ',' CSV HEADER;
+--  Invoice Frames
 
 ALTER TABLE invoice_frames RENAME COLUMN item_unit_price TO item_unit_price_var;
 ALTER TABLE invoice_frames ADD COLUMN item_unit_price NUMERIC(6, 2);
@@ -173,28 +131,7 @@ UPDATE invoice_frames SET wholesale = CAST(wholesale_var AS numeric);
 ALTER TABLE invoice_frames DROP COLUMN wholesale_var;
 
 
--- --------------------------------------------------------------------------------------------------------------------
---   Import Inventory
--- --------------------------------------------------------------------------------------------------------------------
-	
-DROP TABLE IF EXISTS inventory;
-CREATE TABLE inventory (
-
-    product_location VARCHAR,
-    manufacturer VARCHAR,
-    brand VARCHAR,
-    model VARCHAR,
-    color VARCHAR,
-    category VARCHAR,
-    retail VARCHAR,
-    wholesale VARCHAR,
-    eye VARCHAR,
-    bridge VARCHAR,
-    temple VARCHAR,
-    inventory_id INTEGER
-);
-
--- \COPY inventory FROM 'F:/OpticalSales/Import-2025-12-25/Inventory.csv' DELIMITER ',' CSV HEADER;
+--  Inventory
 
 ALTER TABLE inventory RENAME COLUMN retail TO retail_var;
 ALTER TABLE inventory ADD COLUMN retail NUMERIC(6, 2);
@@ -210,47 +147,24 @@ UPDATE inventory SET wholesale_var = REPLACE(wholesale_var, ',', '');
 UPDATE inventory SET wholesale = CAST(wholesale_var AS numeric);
 ALTER TABLE inventory DROP COLUMN wholesale_var;
 
-ALTER TABLE frame_sales RENAME COLUMN eye TO eye_var;
-ALTER TABLE frame_sales ADD COLUMN eye SMALLINT;
-UPDATE frame_sales SET eye = ROUND(eye_var);
-ALTER TABLE frame_sales DROP COLUMN eye_var;
 
-ALTER TABLE frame_sales RENAME COLUMN bridge TO bridge_var;
-ALTER TABLE frame_sales ADD COLUMN bridge SMALLINT;
-UPDATE frame_sales SET bridge = ROUND(bridge_var);
-ALTER TABLE frame_sales DROP COLUMN bridge_var;
+ALTER TABLE inventory RENAME COLUMN eye TO eye_var;
+ALTER TABLE inventory ADD COLUMN eye SMALLINT;
+UPDATE inventory SET eye = ROUND(CAST(eye_var AS REAL));
+ALTER TABLE inventory DROP COLUMN eye_var;
 
-ALTER TABLE frame_sales RENAME COLUMN temple TO temple_var;
-ALTER TABLE frame_sales ADD COLUMN temple SMALLINT;
-UPDATE frame_sales SET temple = ROUND(temple_var);
-ALTER TABLE frame_sales DROP COLUMN temple_var;
+ALTER TABLE inventory RENAME COLUMN bridge TO bridge_var;
+ALTER TABLE inventory ADD COLUMN bridge SMALLINT;
+UPDATE inventory SET bridge = ROUND(CAST(bridge_var AS REAL));
+ALTER TABLE inventory DROP COLUMN bridge_var;
+
+ALTER TABLE inventory RENAME COLUMN temple TO temple_var;
+ALTER TABLE inventory ADD COLUMN temple SMALLINT;
+UPDATE inventory SET temple = ROUND(CAST(temple_var AS REAL));
+ALTER TABLE inventory DROP COLUMN temple_var;
 
 
--- --------------------------------------------------------------------------------------------------------------------
---   Import InvoiceItems-Other
--- --------------------------------------------------------------------------------------------------------------------
-	
-DROP TABLE IF EXISTS invoiceitems_other;
-CREATE TABLE invoiceitems_other (
-    
-    payor_type VARCHAR,
-    insurance_name VARCHAR,
-    service_date DATE,
-    invoice_location VARCHAR,
-    invoice_id BIGINT,
-    item_desc VARCHAR,
-    item_unit_price VARCHAR,
-    item_qty VARCHAR,
-    item_extended_price VARCHAR,
-    item_discounts VARCHAR,
-    item_adjustments VARCHAR,
-    item_balance VARCHAR,
-    patient_id BIGINT,
-    employee_id INTEGER,
-    provider_id INTEGER
-);
-
--- \COPY invoiceitems_other FROM 'F:/OpticalSales/Import-2025-12-25/InvoiceItems-Other.csv' DELIMITER ',' CSV HEADER;
+--  Invoice Items - Other
 
 ALTER TABLE invoiceitems_other RENAME COLUMN item_unit_price TO item_unit_price_var;
 ALTER TABLE invoiceitems_other ADD COLUMN item_unit_price NUMERIC(6, 2);
@@ -288,39 +202,7 @@ UPDATE invoiceitems_other SET item_balance = CAST(item_balance_var AS numeric);
 ALTER TABLE invoiceitems_other DROP COLUMN item_balance_var;
 
 
--- --------------------------------------------------------------------------------------------------------------------
---   Import InvoiceItems-Products
--- --------------------------------------------------------------------------------------------------------------------
-	
-DROP TABLE IF EXISTS invoiceitems_products;
-CREATE TABLE invoiceitems_products (
-
-    service_date DATE,
-    invoice_location VARCHAR,
-    payor_type VARCHAR,
-    insurance_name VARCHAR,
-    invoice_id BIGINT,
-    item_code VARCHAR,
-    item_desc VARCHAR,
-    item_unit_price VARCHAR,
-    item_qty VARCHAR,
-    item_extended_price VARCHAR,
-    item_discounts VARCHAR,
-    item_adjustments VARCHAR,
-    item_balance VARCHAR,
-    product_location VARCHAR,
-    product_type VARCHAR,
-    product_manufacturer VARCHAR,
-    product_brand VARCHAR,
-    product_model VARCHAR,
-    product_retail VARCHAR,
-    product_wholesale VARCHAR,
-    patient_id BIGINT,
-    employee_id INTEGER,
-    provider_id INTEGER
-);
-
--- \COPY invoiceitems_products FROM 'F:/OpticalSales/Import-2025-12-25/InvoiceItems-Products.csv' DELIMITER ',' CSV HEADER;
+-- Invoice Items - Products
 
 ALTER TABLE invoiceitems_products RENAME COLUMN item_unit_price TO item_unit_price_var;
 ALTER TABLE invoiceitems_products ADD COLUMN item_unit_price NUMERIC(6, 2);
@@ -372,33 +254,7 @@ UPDATE invoiceitems_products SET product_wholesale = CAST(wholesale_var AS numer
 ALTER TABLE invoiceitems_products DROP COLUMN wholesale_var;
 
 
--- --------------------------------------------------------------------------------------------------------------------
---   Import InvoiceItems-Services
--- --------------------------------------------------------------------------------------------------------------------
-	
-DROP TABLE IF EXISTS invoiceitems_services;
-CREATE TABLE invoiceitems_services (
-
-    service_date DATE,
-    invoice_location VARCHAR,
-    payor_type VARCHAR,
-    insurance_name VARCHAR,
-    invoice_id BIGINT,
-    service_code VARCHAR,
-    service_desc VARCHAR,
-    service_retail VARCHAR,
-    item_unit_price VARCHAR,
-    item_qty VARCHAR,
-    item_extended_price VARCHAR,
-    item_discounts VARCHAR,
-    item_adjustments VARCHAR,
-    item_balance VARCHAR,
-    patient_id BIGINT,
-    employee_id INTEGER,
-    provider_id INTEGER
-);
-
--- \COPY invoiceitems_services FROM 'F:/OpticalSales/Import-2025-12-25/InvoiceItems-Services.csv' DELIMITER ',' CSV HEADER;
+--  Invoice Items - Services
 
 ALTER TABLE invoiceitems_services RENAME COLUMN service_retail TO retail_var;
 ALTER TABLE invoiceitems_services ADD COLUMN service_retail NUMERIC(6, 2);
@@ -441,3 +297,42 @@ UPDATE invoiceitems_services SET item_balance_var = REPLACE(item_balance_var, '$
 UPDATE invoiceitems_services SET item_balance_var = REPLACE(item_balance_var, ',', '');
 UPDATE invoiceitems_services SET item_balance = CAST(item_balance_var AS numeric);
 ALTER TABLE invoiceitems_services DROP COLUMN item_balance_var;
+
+
+--  Invoices
+
+ALTER TABLE invoices RENAME COLUMN invoice_subtotal TO invoice_subtotal_var;
+ALTER TABLE invoices ADD COLUMN invoice_subtotal NUMERIC(6, 2);
+UPDATE invoices SET invoice_subtotal_var = REPLACE(invoice_subtotal_var, '$', '');
+UPDATE invoices SET invoice_subtotal_var = REPLACE(invoice_subtotal_var, ',', '');
+UPDATE invoices SET invoice_subtotal = CAST(invoice_subtotal_var AS numeric);
+ALTER TABLE invoices DROP COLUMN invoice_subtotal_var;
+
+ALTER TABLE invoices RENAME COLUMN invoice_discounts TO invoice_discounts_var;
+ALTER TABLE invoices ADD COLUMN invoice_discounts NUMERIC(6, 2);
+UPDATE invoices SET invoice_discounts_var = REPLACE(invoice_discounts_var, '$', '');
+UPDATE invoices SET invoice_discounts_var = REPLACE(invoice_discounts_var, ',', '');
+UPDATE invoices SET invoice_discounts = CAST(invoice_discounts_var AS numeric);
+ALTER TABLE invoices DROP COLUMN invoice_discounts_var;
+
+ALTER TABLE invoices RENAME COLUMN invoice_total TO invoice_total_var;
+ALTER TABLE invoices ADD COLUMN invoice_total NUMERIC(6, 2);
+UPDATE invoices SET invoice_total_var = REPLACE(invoice_total_var, '$', '');
+UPDATE invoices SET invoice_total_var = REPLACE(invoice_total_var, ',', '');
+UPDATE invoices SET invoice_total = CAST(invoice_total_var AS numeric);
+ALTER TABLE invoices DROP COLUMN invoice_total_var;
+
+ALTER TABLE invoices RENAME COLUMN invoice_adjustments TO invoice_adjustments_var;
+ALTER TABLE invoices ADD COLUMN invoice_adjustments NUMERIC(6, 2);
+UPDATE invoices SET invoice_adjustments_var = REPLACE(invoice_adjustments_var, '$', '');
+UPDATE invoices SET invoice_adjustments_var = REPLACE(invoice_adjustments_var, ',', '');
+UPDATE invoices SET invoice_adjustments = CAST(invoice_adjustments_var AS numeric);
+ALTER TABLE invoices DROP COLUMN invoice_adjustments_var;
+
+ALTER TABLE invoices RENAME COLUMN invoice_paidamount TO invoice_paidamount_var;
+ALTER TABLE invoices ADD COLUMN invoice_paidamount NUMERIC(6, 2);
+UPDATE invoices SET invoice_paidamount_var = REPLACE(invoice_paidamount_var, '$', '');
+UPDATE invoices SET invoice_paidamount_var = REPLACE(invoice_paidamount_var, ',', '');
+UPDATE invoices SET invoice_paidamount = CAST(invoice_paidamount_var AS numeric);
+ALTER TABLE invoices DROP COLUMN invoice_paidamount_var;
+
