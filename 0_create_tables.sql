@@ -79,41 +79,44 @@ CREATE TABLE inventory (
 
 DROP TABLE IF EXISTS invoiceitems_other;
 CREATE TABLE invoiceitems_other (
-    
+
     payor_type VARCHAR,
     insurance_name VARCHAR,
     service_date DATE,
-    invoice_location VARCHAR,
+    location_name VARCHAR,
     invoice_id BIGINT,
+    service_code VARCHAR,
+    item_post_date DATE,
     item_desc VARCHAR,
     item_unit_price VARCHAR,
-    item_qty VARCHAR,
+    item_qty SMALLINT,
     item_extended_price VARCHAR,
     item_discounts VARCHAR,
     item_adjustments VARCHAR,
     item_balance VARCHAR,
     patient_id BIGINT,
     employee_id INTEGER,
-    provider_id INTEGER
+    provider_id BIGINT
 );
 
 DROP TABLE IF EXISTS invoiceitems_products;
 CREATE TABLE invoiceitems_products (
 
     service_date DATE,
-    invoice_location VARCHAR,
+    location_name VARCHAR,
     payor_type VARCHAR,
-    insurance_name VARCHAR,
+    insurance_name VARCHAR,     -- "Insurance Payor Insurance Type" incorrectly exported. Should have been insurance name.
     invoice_id BIGINT,
+    item_post_date DATE,
     item_code VARCHAR,
     item_unit_price VARCHAR,
-    item_qty VARCHAR,
+    item_qty SMALLINT,
     item_extended_price VARCHAR,
     item_discounts VARCHAR,
     item_adjustments VARCHAR,
     item_balance VARCHAR,
     product_location VARCHAR,
-    product_type VARCHAR,
+    product_type VARCHAR,       -- "product category name" in import csv
     product_manufacturer VARCHAR,
     product_brand VARCHAR,
     product_model VARCHAR,
@@ -121,29 +124,30 @@ CREATE TABLE invoiceitems_products (
     product_wholesale VARCHAR,
     patient_id BIGINT,
     employee_id INTEGER,
-    provider_id INTEGER
+    provider_id BIGINT
 );
 	
 DROP TABLE IF EXISTS invoiceitems_services;
 CREATE TABLE invoiceitems_services (
 
     service_date DATE,
-    invoice_location VARCHAR,
+    location_name VARCHAR,
     payor_type VARCHAR,
     insurance_name VARCHAR,
     invoice_id BIGINT,
     service_code VARCHAR,
     service_desc VARCHAR,
     service_retail VARCHAR,
+    item_post_date DATE,
     item_unit_price VARCHAR,
-    item_qty VARCHAR,
+    item_qty SMALLINT,
     item_extended_price VARCHAR,
     item_discounts VARCHAR,
     item_adjustments VARCHAR,
     item_balance VARCHAR,
     patient_id BIGINT,
     employee_id INTEGER,
-    provider_id INTEGER
+    provider_id BIGINT
 );
 
 DROP TABLE IF EXISTS invoices;

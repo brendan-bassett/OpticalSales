@@ -45,7 +45,7 @@
 // Initialize LOCAL postgresql connection
 // -----------------------------------------------------------------------------------------------------------
 
-	psql -U BBassett DeSynPUF_DB
+	psql -U bbassett OpticalSales
 
 
 // Initialize AZURE postgresql connection
