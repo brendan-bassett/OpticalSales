@@ -1,28 +1,31 @@
 
-
+/*
+-----------------------------------------------------------------------------------------------------------------------
+        1. LOAD
+            
+        Load the data from CSV files and convert the columns into more usable data types.
+-----------------------------------------------------------------------------------------------------------------------
+*/
 
 
 -- --------------------------------------------------------------------------------------------------------------------
 --   Import CSV data
 -- --------------------------------------------------------------------------------------------------------------------
 	
+-- Uset these commands via psql in gitbash or similar terminal to load the data from csv files to the database.
 
-    -- \COPY frame_sales FROM 'F:/OpticalSales/Import-2025-12-25/FrameSales-22-24.csv' DELIMITER ',' CSV HEADER;
+/*
 
-    -- \COPY invoice_exams FROM 'F:/OpticalSales/Import-2025-12-25/InvoiceExams-22-24.csv' DELIMITER ',' CSV HEADER;
+\COPY frame_sales FROM 'F:/OpticalSales/Import-2025-12-25/FrameSales-22-24.csv' DELIMITER ',' CSV HEADER;
+\COPY invoice_exams FROM 'F:/OpticalSales/Import-2025-12-25/InvoiceExams-22-24.csv' DELIMITER ',' CSV HEADER;
+\COPY invoice_frames FROM 'F:/OpticalSales/Import-2025-12-25/InvoiceFrames-22-24.csv' DELIMITER ',' CSV HEADER;
+\COPY inventory FROM 'F:/OpticalSales/Import-2025-12-25/Inventory.csv' DELIMITER ',' CSV HEADER;
+\COPY invoiceitems_other FROM 'F:/OpticalSales/Import-2025-12-25/InvoiceItems-Other.csv' DELIMITER ',' CSV HEADER;
+\COPY invoiceitems_products FROM 'F:/OpticalSales/Import-2025-12-25/InvoiceItems-Products.csv' DELIMITER ',' CSV HEADER;
+\COPY invoiceitems_services FROM 'F:/OpticalSales/Import-2025-12-25/InvoiceItems-Services.csv' DELIMITER ',' CSV HEADER;
+\COPY invoices FROM 'F:/OpticalSales/Import-2025-12-25/Invoices-22-24.csv' DELIMITER ',' CSV HEADER;
 
-    -- \COPY invoice_frames FROM 'F:/OpticalSales/Import-2025-12-25/InvoiceFrames-22-24.csv' DELIMITER ',' CSV HEADER;
-
-    -- \COPY inventory FROM 'F:/OpticalSales/Import-2025-12-25/Inventory.csv' DELIMITER ',' CSV HEADER;
-
-    -- \COPY invoiceitems_other FROM 'F:/OpticalSales/Import-2025-12-25/InvoiceItems-Other.csv' DELIMITER ',' CSV HEADER;
-
-    -- \COPY invoiceitems_products FROM 'F:/OpticalSales/Import-2025-12-25/InvoiceItems-Products.csv' DELIMITER ',' CSV HEADER;
-
-    -- \COPY invoiceitems_services FROM 'F:/OpticalSales/Import-2025-12-25/InvoiceItems-Services.csv' DELIMITER ',' CSV HEADER;
-
-    -- \COPY invoices FROM 'F:/OpticalSales/Import-2025-12-25/Invoices-22-24.csv' DELIMITER ',' CSV HEADER;
-
+*/
 
 -- --------------------------------------------------------------------------------------------------------------------
 --   Configure columns & data types

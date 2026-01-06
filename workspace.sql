@@ -1,19 +1,27 @@
 
-
-DROP TABLE IF EXISTS iip_dropped;
-CREATE TABLE iip_dropped AS TABLE invoiceitems_products;
-TRUNCATE TABLE iip_dropped;
-
-INSERT INTO iip_dropped
-SELECT iip.* FROM invoiceitems_products iip
-LEFT JOIN frame_orders fo
-    ON fo.frameorder_id = iip.frameorder_id
-WHERE iip.product_type = 'Eyeglass Frames'
-    AND fo.frameorder_id IS NULL;
-
-SELECT * FROM iip_dropped;
+/*
+-----------------------------------------------------------------------------------------------------------------------
+        ~ WORKSPACE ~
+            
+        A place to run shorter groups of queries.
+-----------------------------------------------------------------------------------------------------------------------
+*/
 
 
-SELECT COUNT(*) FROM frame_orders;
-SELECT COUNT(*) FROM frame_sales;
+SELECT COUNT(framesale_id) as c, framesale_id FROM frame_orders
+GROUP BY framesale_id
+ORDER BY c DESC
+LIMIT 10;
 
+SELECT COUNT(*) FROM frame_sales;   --  RESULT:     10417
+
+SELECT COUNT(*) FROM frame_sales
+WHERE frameorder_id IS NOT NULL;   --  RESULT:     9206
+
+SELECT COUNT(*) FROM frame_orders;   --  RESULT:     10431
+
+SELECT COUNT(*) FROM frame_orders
+WHERE framesale_id IS NOT NULL;   --  RESULT:     9213
+
+SELECT * FROM frame_sales_dup
+ORDER BY frameorder_count;

@@ -1,6 +1,14 @@
 
+/*
+-----------------------------------------------------------------------------------------------------------------------
+        2. CLEAN
+            
+        Clean up the data in ways other than simple column conversion.
+-----------------------------------------------------------------------------------------------------------------------
+*/
+
 -- --------------------------------------------------------------------------------------------------------------------
---   Clean up null patient ID
+--   Clean up null values
 -- --------------------------------------------------------------------------------------------------------------------
 
 UPDATE invoiceitems_other
@@ -28,6 +36,19 @@ SET patient_id = 999999999999
 WHERE patient_id IS NULL;
 
 
+UPDATE invoiceitems_products iip 
+SET product_brand = cb.brandname_new
+FROM conversion_brands cb 
+WHERE product_brand IS NULL
+    AND cb.brandname_og = iip.product_manufacturer;
+    
+UPDATE invoiceitems_products iip 
+SET product_brand = 'Readers'
+FROM conversion_brands cb 
+WHERE product_brand IS NULL
+    AND iip.product_model = 'Clic Reader';
+
+
 -- --------------------------------------------------------------------------------------------------------------------
 --   Create primary keys for every table
 -- --------------------------------------------------------------------------------------------------------------------
@@ -36,7 +57,7 @@ ALTER TABLE invoiceitems_products ADD COLUMN invoiceitem_id INTEGER;
 ALTER TABLE invoiceitems_other ADD COLUMN invoiceitem_id INTEGER;
 ALTER TABLE invoiceitems_services ADD COLUMN invoiceitem_id INTEGER;
 
-DROP SEQUENCE invoiceitem_id_sequence;
+DROP SEQUENCE IF EXISTS invoiceitem_id_sequence;
 
 CREATE SEQUENCE invoiceitem_id_sequence
 START 1;
@@ -113,7 +134,7 @@ WHERE ie.patient_id = emp.patient_id;
 
 
 -- --------------------------------------------------------------------------------------------------------------------
---  Add a subtotal "paid" column for each item
+--  Add a subtotal "paid" column for each invoice item.
 -- --------------------------------------------------------------------------------------------------------------------
 
 ALTER TABLE invoiceitems_products ADD COLUMN item_paid NUMERIC(6, 2);
@@ -128,3 +149,66 @@ SET item_paid = item_unit_price + item_discounts + item_adjustments;
 
 UPDATE invoiceitems_services
 SET item_paid = item_unit_price + item_discounts + item_adjustments;
+
+
+-- --------------------------------------------------------------------------------------------------------------------
+--   Change column name for greater clarity
+-- --------------------------------------------------------------------------------------------------------------------
+
+ALTER TABLE frame_sales RENAME COLUMN service_date TO post_date;
+
+-- --------------------------------------------------------------------------------------------------------------------
+--   Fix insurance_name from invoiceitems_products that was incorrectly imported as "Insurance Payor Type"
+-- --------------------------------------------------------------------------------------------------------------------
+
+UPDATE invoiceitems_products iip
+SET insurance_name = invoices.insurance_name
+FROM invoices
+WHERE iip.invoice_id = invoices.invoice_id;
+
+
+-- --------------------------------------------------------------------------------------------------------------------
+--   Split duplicates within frame_sales.
+-- --------------------------------------------------------------------------------------------------------------------
+
+DROP TABLE IF EXISTS frame_sales_dup;
+CREATE TABLE frame_sales_dup AS TABLE frame_sales;
+
+DELETE FROM frame_sales_dup
+WHERE qty_sold = 1;
+
+INSERT INTO frame_sales (post_date,
+                            location,
+                            manufacturer,
+                            brand,
+                            model,
+                            color,
+                            color_code,
+                            inventory_id,
+                            qty_sold,
+                            eye,
+                            bridge,
+                            temple,
+                            retail,
+                            wholesale,
+                            avg_age)
+SELECT post_date,
+    location,
+    manufacturer,
+    brand,
+    model,
+    color,
+    color_code,
+    inventory_id,
+    qty_sold,
+    eye,
+    bridge,
+    temple,
+    retail,
+    wholesale,
+    avg_age
+FROM frame_sales_dup;
+
+ALTER TABLE frame_sales DROP COLUMN qty_sold;
+
+DROP TABLE IF EXISTS frame_sales_dup;
