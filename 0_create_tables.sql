@@ -12,13 +12,14 @@
 --   Create tables
 -- --------------------------------------------------------------------------------------------------------------------
 	
+
 DROP TABLE IF EXISTS frame_sales;
 CREATE TABLE frame_sales (
 
-    service_date DATE,
+    post_date VARCHAR,
     location VARCHAR,	
     manufacturer VARCHAR,	
-    brand VARCHAR,	
+    collection VARCHAR,	
     model VARCHAR,	
     color VARCHAR,	
     color_code VARCHAR,	
@@ -26,46 +27,18 @@ CREATE TABLE frame_sales (
     bridge REAL,	
     temple REAL,	
     inventory_id INTEGER,	
+    upc VARCHAR,
+    sku VARCHAR,
     qty_sold SMALLINT,	
-    retail VARCHAR,	
+    gross VARCHAR,
+    discount VARCHAR,
+    tax VARCHAR,
+    adjustments VARCHAR,
+    net_sales VARCHAR,
+    actual_cost VARCHAR,
     wholesale VARCHAR,	
-    wholesale2 VARCHAR,	
-    avg_age VARCHAR
-);
-	
-DROP TABLE IF EXISTS invoice_exams;
-CREATE TABLE invoice_exams (
-
-    payor_type VARCHAR,
-    exam_type VARCHAR,
-    invoice_service_date DATE,
-    location VARCHAR,
-    invoice_id BIGINT,
-    patient_id BIGINT,
-    unit_price VARCHAR,
-    provider_id INTEGER
-);
-	
-DROP TABLE IF EXISTS invoice_frames;
-CREATE TABLE invoice_frames (
-
-    service_date DATE,
-    invoice_location VARCHAR,
-    payor_type VARCHAR,
-    invoice_id BIGINT,
-    patient_id BIGINT,
-    item_unit_price VARCHAR,
-    item_extended_price VARCHAR,
-    item_discounts VARCHAR,
-    item_adjustments VARCHAR,
-    item_balance VARCHAR,
-    product_location VARCHAR,
-    manufacturer VARCHAR,
-    brand VARCHAR,
-    model VARCHAR,
-    retail VARCHAR,
-    wholesale VARCHAR,
-    employee_id VARCHAR
+    avg_age VARCHAR,
+    blank_col BOOLEAN
 );
 	
 DROP TABLE IF EXISTS inventory;
@@ -84,6 +57,7 @@ CREATE TABLE inventory (
     temple VARCHAR,
     inventory_id INTEGER
 );
+
 
 DROP TABLE IF EXISTS invoiceitems_other;
 CREATE TABLE invoiceitems_other (

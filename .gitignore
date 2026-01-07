@@ -1,4 +1,4 @@
-Import-2025-12-25/*
+Import-CSV/*
 Credentials.txt
-0.1_load_conversion_tables.sql
-1.1_convert.sql
+1.1_load_conversion_tables.sql
+1.2_convert.sql
