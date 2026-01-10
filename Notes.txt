@@ -125,7 +125,8 @@ SELECT tablename
 
 SELECT column_name, data_type
 FROM information_schema.columns
-WHERE table_schema = 'public' AND table_name = 'ma_inpatientclaims'
+WHERE table_schema = 'public' 
+	AND table_name = 'frame_sales'
 ORDER BY column_name;
 
 

@@ -7,6 +7,8 @@
 -----------------------------------------------------------------------------------------------------------------------
 */
 
+/*
+
 -- --------------------------------------------------------------------------------------------------------------------
 --   Clean up null values
 -- --------------------------------------------------------------------------------------------------------------------
@@ -24,14 +26,6 @@ SET patient_id = 999999999999
 WHERE patient_id IS NULL;
 
 UPDATE invoices 
-SET patient_id = 999999999999
-WHERE patient_id IS NULL;
-
-UPDATE invoice_exams
-SET patient_id = 999999999999
-WHERE patient_id IS NULL;
-
-UPDATE invoice_frames
 SET patient_id = 999999999999
 WHERE patient_id IS NULL;
 
@@ -58,7 +52,6 @@ ALTER TABLE invoiceitems_other ADD COLUMN invoiceitem_id INTEGER;
 ALTER TABLE invoiceitems_services ADD COLUMN invoiceitem_id INTEGER;
 
 DROP SEQUENCE IF EXISTS invoiceitem_id_sequence;
-
 CREATE SEQUENCE invoiceitem_id_sequence
 START 1;
 
@@ -80,8 +73,6 @@ DROP SEQUENCE invoiceitem_id_sequence;
 
 ALTER TABLE inventory ADD PRIMARY KEY (inventory_id);
 ALTER TABLE frame_sales ADD COLUMN framesale_id SERIAL PRIMARY KEY;
-ALTER TABLE invoice_exams ADD COLUMN invoiceexam_id SERIAL PRIMARY KEY;
-ALTER TABLE invoice_frames ADD COLUMN invoiceframe_id SERIAL PRIMARY KEY;
 
 
 -- --------------------------------------------------------------------------------------------------------------------
@@ -92,15 +83,11 @@ ALTER TABLE invoiceitems_products ADD COLUMN is_employee BOOLEAN;
 ALTER TABLE invoiceitems_other ADD COLUMN is_employee BOOLEAN;
 ALTER TABLE invoiceitems_services ADD COLUMN is_employee BOOLEAN;
 ALTER TABLE invoices ADD COLUMN is_employee BOOLEAN;
-ALTER TABLE invoice_exams ADD COLUMN is_employee BOOLEAN;
-ALTER TABLE invoice_frames ADD COLUMN is_employee BOOLEAN;
 
 UPDATE invoiceitems_products SET is_employee = FALSE;
 UPDATE invoiceitems_other SET is_employee = FALSE;
 UPDATE invoiceitems_services SET is_employee = FALSE;
 UPDATE invoices SET is_employee = FALSE;
-UPDATE invoice_exams SET is_employee = FALSE;
-UPDATE invoice_frames SET is_employee = FALSE;
 
 UPDATE invoiceitems_products iip
 SET is_employee = TRUE
@@ -122,16 +109,6 @@ SET is_employee = TRUE
 FROM employees emp
 WHERE i.patient_id = emp.patient_id;
 
-UPDATE invoice_frames if
-SET is_employee = TRUE
-FROM employees emp
-WHERE if.patient_id = emp.patient_id;
-
-UPDATE invoice_frames ie
-SET is_employee = TRUE
-FROM employees emp
-WHERE ie.patient_id = emp.patient_id;
-
 
 -- --------------------------------------------------------------------------------------------------------------------
 --  Add a subtotal "paid" column for each invoice item.
@@ -152,12 +129,6 @@ SET item_paid = item_unit_price + item_discounts + item_adjustments;
 
 
 -- --------------------------------------------------------------------------------------------------------------------
---   Change column name for greater clarity
--- --------------------------------------------------------------------------------------------------------------------
-
-ALTER TABLE frame_sales RENAME COLUMN service_date TO post_date;
-
--- --------------------------------------------------------------------------------------------------------------------
 --   Fix insurance_name from invoiceitems_products that was incorrectly imported as "Insurance Payor Type"
 -- --------------------------------------------------------------------------------------------------------------------
 
@@ -166,6 +137,26 @@ SET insurance_name = invoices.insurance_name
 FROM invoices
 WHERE iip.invoice_id = invoices.invoice_id;
 
+
+-- --------------------------------------------------------------------------------------------------------------------
+--   Convert DOB to age
+-- --------------------------------------------------------------------------------------------------------------------
+
+ALTER TABLE invoices DROP COLUMN IF EXISTS pt_dob_var;
+ALTER TABLE invoices RENAME COLUMN pt_dob TO pt_dob_var;
+ALTER TABLE invoices ADD COLUMN pt_dob DATE;
+
+UPDATE invoices
+SET pt_dob = CAST(pt_dob_var AS DATE);
+
+ALTER TABLE invoices ADD COLUMN pt_age SMALLINT;
+
+UPDATE invoices
+SET pt_age = EXTRACT(YEAR FROM AGE(pt_dob, service_date));
+
+ALTER TABLE invoices DROP COLUMN IF EXISTS pt_dob_var;
+
+*/
 
 -- --------------------------------------------------------------------------------------------------------------------
 --   Split duplicates within frame_sales.

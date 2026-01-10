@@ -37,27 +37,26 @@ CREATE TABLE frame_sales (
     net_sales VARCHAR,
     actual_cost VARCHAR,
     wholesale VARCHAR,	
-    avg_age VARCHAR,
-    blank_col BOOLEAN
+    avg_age VARCHAR
 );
 	
 DROP TABLE IF EXISTS inventory;
 CREATE TABLE inventory (
 
-    product_location VARCHAR,
+    location VARCHAR,
     manufacturer VARCHAR,
     brand VARCHAR,
     model VARCHAR,
     color VARCHAR,
-    category VARCHAR,
-    retail VARCHAR,
-    wholesale VARCHAR,
+    color_code VARCHAR,
     eye VARCHAR,
     bridge VARCHAR,
     temple VARCHAR,
-    inventory_id INTEGER
+    inventory_id INTEGER,
+    sku VARCHAR,
+    retail VARCHAR,
+    wholesale VARCHAR
 );
-
 
 DROP TABLE IF EXISTS invoiceitems_other;
 CREATE TABLE invoiceitems_other (
@@ -65,17 +64,17 @@ CREATE TABLE invoiceitems_other (
     payor_type VARCHAR,
     insurance_name VARCHAR,
     service_date DATE,
-    location_name VARCHAR,
+    location VARCHAR,
     invoice_id BIGINT,
     service_code VARCHAR,
-    item_post_date DATE,
+    post_date DATE,
     item_desc VARCHAR,
-    item_unit_price VARCHAR,
-    item_qty SMALLINT,
-    item_extended_price VARCHAR,
-    item_discounts VARCHAR,
-    item_adjustments VARCHAR,
-    item_balance VARCHAR,
+    unit_price VARCHAR,
+    qty SMALLINT,
+    extended_price VARCHAR,
+    discounts VARCHAR,
+    adjustments VARCHAR,
+    balance VARCHAR,
     patient_id BIGINT,
     employee_id INTEGER,
     provider_id BIGINT
@@ -85,25 +84,25 @@ DROP TABLE IF EXISTS invoiceitems_products;
 CREATE TABLE invoiceitems_products (
 
     service_date DATE,
-    location_name VARCHAR,
+    location VARCHAR,
     payor_type VARCHAR,
     insurance_name VARCHAR,     -- "Insurance Payor Insurance Type" incorrectly exported. Should have been insurance name.
     invoice_id BIGINT,
-    item_post_date DATE,
+    post_date DATE,
     item_code VARCHAR,
-    item_unit_price VARCHAR,
-    item_qty SMALLINT,
-    item_extended_price VARCHAR,
-    item_discounts VARCHAR,
-    item_adjustments VARCHAR,
-    item_balance VARCHAR,
+    unit_price VARCHAR,
+    qty SMALLINT,
+    extended_price VARCHAR,
+    discounts VARCHAR,
+    adjustments VARCHAR,
+    balance VARCHAR,
     product_location VARCHAR,
-    product_type VARCHAR,       -- "product category name" in import csv
-    product_manufacturer VARCHAR,
-    product_brand VARCHAR,
-    product_model VARCHAR,
-    product_retail VARCHAR,
-    product_wholesale VARCHAR,
+    type VARCHAR,       -- "product category name" in import csv
+    manufacturer VARCHAR,
+    brand VARCHAR,
+    model VARCHAR,
+    retail VARCHAR,
+    wholesale VARCHAR,
     patient_id BIGINT,
     employee_id INTEGER,
     provider_id BIGINT
@@ -113,20 +112,20 @@ DROP TABLE IF EXISTS invoiceitems_services;
 CREATE TABLE invoiceitems_services (
 
     service_date DATE,
-    location_name VARCHAR,
+    location VARCHAR,
     payor_type VARCHAR,
     insurance_name VARCHAR,
     invoice_id BIGINT,
-    service_code VARCHAR,
-    service_desc VARCHAR,
-    service_retail VARCHAR,
-    item_post_date DATE,
-    item_unit_price VARCHAR,
-    item_qty SMALLINT,
-    item_extended_price VARCHAR,
-    item_discounts VARCHAR,
-    item_adjustments VARCHAR,
-    item_balance VARCHAR,
+    code VARCHAR,
+    description VARCHAR,
+    retail VARCHAR,
+    post_date DATE,
+    unit_price VARCHAR,
+    qty SMALLINT,
+    extended_price VARCHAR,
+    discounts VARCHAR,
+    adjustments VARCHAR,
+    balance VARCHAR,
     patient_id BIGINT,
     employee_id INTEGER,
     provider_id BIGINT
@@ -136,17 +135,44 @@ DROP TABLE IF EXISTS invoices;
 CREATE TABLE invoices (
 
     service_date DATE,
-    invoice_id BIGINT,
-    invoice_location VARCHAR,
-    patient_id BIGINT,
-    pt_gender VARCHAR,
-    pt_age INT,
+    invoice_date DATE,
+    location VARCHAR,
     payor_type VARCHAR,
     insurance_name VARCHAR,
-    provider_id BIGINT,
-    invoice_subtotal VARCHAR,
-    invoice_discounts VARCHAR,
-    invoice_total VARCHAR,
-    invoice_adjustments VARCHAR,
-    invoice_paidamount VARCHAR
+    invoice_id BIGINT,
+    subtotal VARCHAR,
+    discounts VARCHAR,
+    tax VARCHAR,
+    total VARCHAR,
+    adjustments VARCHAR,
+    paid_amount VARCHAR,
+    patient_id BIGINT,
+    pt_dob VARCHAR,
+    pt_gender VARCHAR,
+    provider_id BIGINT
 );
+
+DROP TABLE IF EXISTS weekly_inventory;
+CREATE TABLE weekly_inventory (
+
+    post_date VARCHAR,
+    location VARCHAR,	
+    manufacturer VARCHAR,	
+    brand VARCHAR,	
+    collection VARCHAR,	
+    model VARCHAR,	
+    color VARCHAR,	
+    color_code VARCHAR,	
+    eye REAL,	
+    bridge REAL,	
+    temple REAL,	
+    inventory_id INTEGER,	
+    description VARCHAR,
+    upc VARCHAR,
+    sku VARCHAR,
+    retail VARCHAR,
+    wholesale VARCHAR,
+    stock SMALLINT,
+    blank_col BOOLEAN
+);
+	
