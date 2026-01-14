@@ -99,6 +99,21 @@ ALTER TABLE frame_sales DROP COLUMN avg_age_var;
 
 --  Inventory
 
+ALTER TABLE inventory RENAME COLUMN eye TO eye_var;
+ALTER TABLE inventory ADD COLUMN eye SMALLINT;
+UPDATE inventory SET eye = ROUND(eye_var);
+ALTER TABLE inventory DROP COLUMN eye_var;
+
+ALTER TABLE inventory RENAME COLUMN bridge TO bridge_var;
+ALTER TABLE inventory ADD COLUMN bridge SMALLINT;
+UPDATE inventory SET bridge = ROUND(bridge_var);
+ALTER TABLE inventory DROP COLUMN bridge_var;
+
+ALTER TABLE inventory RENAME COLUMN temple TO temple_var;
+ALTER TABLE inventory ADD COLUMN temple SMALLINT;
+UPDATE inventory SET temple = ROUND(temple_var);
+ALTER TABLE inventory DROP COLUMN temple_var;
+
 ALTER TABLE inventory RENAME COLUMN retail TO retail_var;
 ALTER TABLE inventory ADD COLUMN retail NUMERIC(7, 2);
 UPDATE inventory SET retail_var = REPLACE(retail_var, '$', '');
@@ -293,6 +308,21 @@ ALTER TABLE invoices DROP COLUMN tax;
 
 --  Weekly Inventory
 
+ALTER TABLE weekly_inventory RENAME COLUMN eye TO eye_var;
+ALTER TABLE weekly_inventory ADD COLUMN eye SMALLINT;
+UPDATE weekly_inventory SET eye = ROUND(eye_var);
+ALTER TABLE weekly_inventory DROP COLUMN eye_var;
+
+ALTER TABLE weekly_inventory RENAME COLUMN bridge TO bridge_var;
+ALTER TABLE weekly_inventory ADD COLUMN bridge SMALLINT;
+UPDATE weekly_inventory SET bridge = ROUND(bridge_var);
+ALTER TABLE weekly_inventory DROP COLUMN bridge_var;
+
+ALTER TABLE weekly_inventory RENAME COLUMN temple TO temple_var;
+ALTER TABLE weekly_inventory ADD COLUMN temple SMALLINT;
+UPDATE weekly_inventory SET temple = ROUND(temple_var);
+ALTER TABLE weekly_inventory DROP COLUMN temple_var;
+
 ALTER TABLE weekly_inventory RENAME COLUMN post_date TO post_date_source;
 ALTER TABLE weekly_inventory ADD COLUMN post_date DATE;
 UPDATE weekly_inventory SET post_date = CAST(CONCAT(LEFT(post_date_source, 4), 
@@ -320,3 +350,24 @@ ALTER TABLE weekly_inventory DROP COLUMN description;
 ALTER TABLE weekly_inventory DROP COLUMN upc;
 ALTER TABLE weekly_inventory DROP COLUMN sku;
 ALTER TABLE weekly_inventory DROP COLUMN blank_col;
+
+
+-- --------------------------------------------------------------------------------------------------------------------
+--  Create save point before moving on to the next step.
+-- --------------------------------------------------------------------------------------------------------------------
+
+DROP TABLE IF EXISTS save1_frame_sales;
+DROP TABLE IF EXISTS save1_inventory;
+DROP TABLE IF EXISTS save1_invoiceitems_other;
+DROP TABLE IF EXISTS save1_invoiceitems_products;
+DROP TABLE IF EXISTS save1_invoiceitems_services;
+DROP TABLE IF EXISTS save1_invoices;
+DROP TABLE IF EXISTS save1_weekly_inventory;
+
+CREATE TABLE save1_frame_sales AS TABLE frame_sales;
+CREATE TABLE save1_inventory AS TABLE inventory;
+CREATE TABLE save1_invoiceitems_other AS TABLE invoiceitems_other;
+CREATE TABLE save1_invoiceitems_products AS TABLE invoiceitems_products;
+CREATE TABLE save1_invoiceitems_services AS TABLE invoiceitems_services;
+CREATE TABLE save1_invoices AS TABLE invoices;
+CREATE TABLE save1_weekly_inventory AS TABLE weekly_inventory;

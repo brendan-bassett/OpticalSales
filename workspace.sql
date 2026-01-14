@@ -7,6 +7,5 @@
 -----------------------------------------------------------------------------------------------------------------------
 */
 
-ALTER TABLE invoiceitems_other RENAME COLUMN unit_ptice TO unit_price;
-ALTER TABLE invoiceitems_products RENAME COLUMN unit_ptice TO unit_price;
-ALTER TABLE invoiceitems_services RENAME COLUMN unit_ptice TO unit_price;
+
+SELECT * FROM duplicate_frame_sales;

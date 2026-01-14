@@ -7,40 +7,339 @@
 -----------------------------------------------------------------------------------------------------------------------
 */
 
-/*
+
+-- --------------------------------------------------------------------------------------------------------------------
+--  LOAD source data from the previous save point.
+-- --------------------------------------------------------------------------------------------------------------------
+
+DROP TABLE IF EXISTS frame_sales;
+DROP TABLE IF EXISTS inventory;
+DROP TABLE IF EXISTS invoiceitems_other;
+DROP TABLE IF EXISTS invoiceitems_products;
+DROP TABLE IF EXISTS invoiceitems_services;
+DROP TABLE IF EXISTS invoices;
+DROP TABLE IF EXISTS weekly_inventory;
+
+CREATE TABLE frame_sales AS TABLE save13_frame_sales;
+CREATE TABLE inventory AS TABLE save13_inventory;
+CREATE TABLE invoiceitems_other AS TABLE save13_invoiceitems_other;
+CREATE TABLE invoiceitems_products AS TABLE save13_invoiceitems_products;
+CREATE TABLE invoiceitems_services AS TABLE save13_invoiceitems_services;
+CREATE TABLE invoices AS TABLE save13_invoices;
+CREATE TABLE weekly_inventory AS TABLE save13_weekly_inventory;
+
 
 -- --------------------------------------------------------------------------------------------------------------------
 --   Clean up null values
 -- --------------------------------------------------------------------------------------------------------------------
 
+--      *** DO NOT MOVE *** this needs to happen before "Standardize model names"
+
 UPDATE invoiceitems_other
-SET patient_id = 999999999999
+SET patient_id = 9999999
 WHERE patient_id IS NULL;
 
 UPDATE invoiceitems_products
-SET patient_id = 999999999999
+SET patient_id = 9999999
 WHERE patient_id IS NULL;
 
 UPDATE invoiceitems_services 
-SET patient_id = 999999999999
+SET patient_id = 9999999
 WHERE patient_id IS NULL;
 
 UPDATE invoices 
-SET patient_id = 999999999999
+SET patient_id = 9999999
 WHERE patient_id IS NULL;
 
 
-UPDATE invoiceitems_products iip 
-SET product_brand = cb.brandname_new
-FROM conversion_brands cb 
-WHERE product_brand IS NULL
-    AND cb.brandname_og = iip.product_manufacturer;
+    -- Fill in missing brands in inventory
+
+UPDATE inventory
+SET brand = conversion_manufacturers.brand
+FROM conversion_manufacturers
+WHERE inventory.brand IS NULL
+    AND inventory.manufacturer = conversion_manufacturers.manufacturer_new;
     
-UPDATE invoiceitems_products iip 
-SET product_brand = 'Readers'
-FROM conversion_brands cb 
-WHERE product_brand IS NULL
-    AND iip.product_model = 'Clic Reader';
+
+    -- Fill in missing manufacturers for clip-ons
+
+UPDATE invoiceitems_products
+SET manufacturer = 'Clip-On'
+WHERE type = 'Eyeglass Frames'
+        AND manufacturer IS NULL
+        AND brand = 'Clip-On';
+        
+
+-- --------------------------------------------------------------------------------------------------------------------
+--   Standardize model names
+-- --------------------------------------------------------------------------------------------------------------------
+
+--      *** DO NOT MOVE *** this needs to happen before "Clean up brand columns"
+
+-- Remove all non-alphanumeric characters, but keep spaces
+UPDATE invoiceitems_products
+SET model = REGEXP_REPLACE(model, '[^a-zA-Z0-9 ]+', '', 'g');
+
+UPDATE frame_sales
+SET model = REGEXP_REPLACE(model, '[^a-zA-Z0-9 ]+', '', 'g');
+
+UPDATE inventory
+SET model = REGEXP_REPLACE(model, '[^a-zA-Z0-9 ]+', '', 'g');
+
+-- Convert all to lower case
+
+UPDATE invoiceitems_products
+SET model = LOWER(model);
+
+UPDATE frame_sales
+SET model = LOWER(model);
+
+UPDATE inventory
+SET model = LOWER(model);
+
+-- Trim extra spaces off front and end
+
+UPDATE invoiceitems_products
+SET model = TRIM(model);
+
+UPDATE frame_sales
+SET model = TRIM(model);
+
+UPDATE inventory
+SET model = TRIM(model);
+
+
+-- --------------------------------------------------------------------------------------------------------------------
+--   Clean up brand columns
+-- --------------------------------------------------------------------------------------------------------------------
+
+--      *** DO NOT MOVE *** this needs to happen before "Fix model spelling inconsistencies"
+
+-- Add a brand colummn into Frame Sales
+
+ALTER TABLE frame_sales ADD COLUMN brand VARCHAR;
+
+UPDATE frame_sales
+SET brand = conversion_manufacturers.brand
+FROM conversion_manufacturers
+WHERE frame_sales.manufacturer = conversion_manufacturers.manufacturer_new;
+
+-- Sort through the manufacturers with multiple brands
+
+UPDATE frame_sales
+SET brand = inventory.brand
+FROM inventory
+WHERE frame_sales.brand = '-Altair-'
+        AND inventory.manufacturer = 'Altair'
+        AND frame_sales.model = inventory.model;
+
+UPDATE frame_sales
+SET brand = 'Cole Haan'
+WHERE frame_sales.brand = '-Altair-'
+        AND frame_sales.manufacturer = 'Altair'
+        AND frame_sales.model = 'ch5050';
+
+UPDATE frame_sales
+SET brand = inventory.brand
+FROM inventory
+WHERE frame_sales.brand = '-Etnia-'
+        AND inventory.manufacturer = 'Etnia Barcelona'
+        AND frame_sales.model = inventory.model;
+
+UPDATE frame_sales
+SET brand = inventory.brand
+FROM inventory
+WHERE frame_sales.brand = '-Luxottica-'
+        AND inventory.manufacturer = 'Luxottica'
+        AND frame_sales.model = inventory.model;
+
+UPDATE frame_sales
+SET brand = inventory.brand
+FROM inventory
+WHERE frame_sales.brand = '-Morel-'
+        AND inventory.manufacturer = 'Morel'
+        AND frame_sales.model = inventory.model;
+
+UPDATE frame_sales
+SET brand = inventory.brand
+FROM inventory
+WHERE frame_sales.brand = '-Ramassia-'
+        AND inventory.manufacturer = 'Ramassia'
+        AND frame_sales.model = inventory.model;
+
+
+
+-- Fill in missing brands within Weekly Inventory
+
+UPDATE weekly_inventory
+SET brand = conversion_manufacturers.brand
+FROM conversion_manufacturers
+WHERE weekly_inventory.brand IS NULL
+        AND weekly_inventory.manufacturer = conversion_manufacturers.manufacturer_new;
+
+-- Sort through the manufacturers with multiple brands
+
+UPDATE weekly_inventory
+SET brand = weekly_inventory.brand
+FROM inventory
+WHERE weekly_inventory.brand = '-Altair-'
+        AND inventory.manufacturer = 'Altair'
+        AND weekly_inventory.model = inventory.model;
+
+UPDATE weekly_inventory
+SET brand = 'Cole Haan'
+WHERE weekly_inventory.brand = '-Altair-'
+        AND weekly_inventory.manufacturer = 'Altair'
+        AND weekly_inventory.model = 'ch5050';
+
+UPDATE weekly_inventory
+SET brand = weekly_inventory.brand
+FROM inventory
+WHERE weekly_inventory.brand = '-Etnia-'
+        AND inventory.manufacturer = 'Etnia Barcelona'
+        AND weekly_inventory.model = inventory.model;
+
+UPDATE weekly_inventory
+SET brand = inventory.brand
+FROM inventory
+WHERE weekly_inventory.brand = '-Luxottica-'
+        AND inventory.manufacturer = 'Luxottica'
+        AND weekly_inventory.model = inventory.model;
+
+UPDATE weekly_inventory
+SET brand = weekly_inventory.brand
+FROM inventory
+WHERE weekly_inventory.brand = '-Morel-'
+        AND inventory.manufacturer = 'Morel'
+        AND weekly_inventory.model = inventory.model;
+
+UPDATE weekly_inventory
+SET brand = weekly_inventory.brand
+FROM inventory
+WHERE weekly_inventory.brand = '-Ramassia-'
+        AND inventory.manufacturer = 'Ramassia'
+        AND weekly_inventory.model = inventory.model;
+
+
+-- Fill in missing brands within Invoice Items - Products
+
+UPDATE invoiceitems_products
+SET brand = conversion_manufacturers.brand
+FROM conversion_manufacturers
+WHERE invoiceitems_products.brand IS NULL
+        AND invoiceitems_products.manufacturer = conversion_manufacturers.manufacturer_new;
+
+-- Sort through the manufacturers with multiple brands
+
+UPDATE invoiceitems_products
+SET brand = invoiceitems_products.brand
+FROM inventory
+WHERE invoiceitems_products.brand = '-Altair-'
+        AND inventory.manufacturer = 'Altair'
+        AND invoiceitems_products.model = inventory.model;
+
+UPDATE invoiceitems_products
+SET brand = 'Cole Haan'
+WHERE invoiceitems_products.brand = '-Altair-'
+        AND invoiceitems_products.manufacturer = 'Altair'
+        AND invoiceitems_products.model = 'ch5050';
+
+UPDATE invoiceitems_products
+SET brand = invoiceitems_products.brand
+FROM inventory
+WHERE invoiceitems_products.brand = '-Etnia-'
+        AND inventory.manufacturer = 'Etnia Barcelona'
+        AND invoiceitems_products.model = inventory.model;
+
+UPDATE invoiceitems_products
+SET brand = inventory.brand
+FROM inventory
+WHERE invoiceitems_products.brand = '-Luxottica-'
+        AND inventory.manufacturer = 'Luxottica'
+        AND invoiceitems_products.model = inventory.model;
+
+UPDATE invoiceitems_products
+SET brand = invoiceitems_products.brand
+FROM inventory
+WHERE invoiceitems_products.brand = '-Morel-'
+        AND inventory.manufacturer = 'Morel'
+        AND invoiceitems_products.model = inventory.model;
+
+UPDATE invoiceitems_products
+SET brand = invoiceitems_products.brand
+FROM inventory
+WHERE invoiceitems_products.brand = '-Ramassia-'
+        AND inventory.manufacturer = 'Ramassia'
+        AND invoiceitems_products.model = inventory.model;
+
+
+-- --------------------------------------------------------------------------------------------------------------------
+--   Fix model spelling inconsistencies
+-- --------------------------------------------------------------------------------------------------------------------
+
+--      *** DO NOT MOVE *** this needs to happen after "Clean up brand columns" because it uses manufacturer
+
+-- Remove "RB, RX, etc" designations from Ray-Ban
+
+UPDATE invoiceitems_products
+SET model = SUBSTRING(model, 3)
+WHERE manufacturer = 'Luxottica'
+        AND model ~ 'r.[0-9 ]+';
+
+UPDATE frame_sales
+SET model = SUBSTRING(model, 3)
+WHERE manufacturer = 'Luxottica'
+        AND model ~ 'r.[0-9 ]+';
+
+UPDATE inventory
+SET model = SUBSTRING(model, 3)
+WHERE manufacturer = 'Luxottica'
+        AND model ~ 'r.[0-9 ]+';
+
+-- Trim extra spaces off front and end
+
+UPDATE invoiceitems_products
+SET model = TRIM(model)
+WHERE manufacturer = 'Luxottica';
+
+UPDATE frame_sales
+SET model = TRIM(model)
+WHERE manufacturer = 'Luxottica';
+
+UPDATE inventory
+SET model = TRIM(model)
+WHERE manufacturer = 'Luxottica';
+
+
+-- Spell check a few frames
+
+DROP TABLE IF EXISTS model_spell_check;
+CREATE TEMPORARY TABLE model_spell_check (
+        brand VARCHAR,
+        model_prev VARCHAR,
+        model_sp VARCHAR
+);
+
+INSERT INTO model_spell_check
+VALUES ('Moscot', 'boychick', 'boychik');
+
+UPDATE frame_sales
+SET model = msc.model_sp
+FROM model_spell_check msc
+WHERE frame_sales.brand = msc.brand
+        AND frame_sales.model = msc.model_prev;
+
+UPDATE invoiceitems_products iip
+SET model = msc.model_sp
+FROM model_spell_check msc
+WHERE iip.brand = msc.brand
+        AND iip.model = msc.model_prev;
+        
+UPDATE inventory
+SET model = msc.model_sp
+FROM model_spell_check msc
+WHERE inventory.brand = msc.brand
+        AND inventory.model = msc.model_prev;
 
 
 -- --------------------------------------------------------------------------------------------------------------------
@@ -72,7 +371,9 @@ DROP SEQUENCE invoiceitem_id_sequence;
 
 
 ALTER TABLE inventory ADD PRIMARY KEY (inventory_id);
+ALTER TABLE invoices ADD PRIMARY KEY (invoice_id);
 ALTER TABLE frame_sales ADD COLUMN framesale_id SERIAL PRIMARY KEY;
+ALTER TABLE weekly_inventory ADD COLUMN weeklyinventory_id SERIAL PRIMARY KEY;
 
 
 -- --------------------------------------------------------------------------------------------------------------------
@@ -114,18 +415,18 @@ WHERE i.patient_id = emp.patient_id;
 --  Add a subtotal "paid" column for each invoice item.
 -- --------------------------------------------------------------------------------------------------------------------
 
-ALTER TABLE invoiceitems_products ADD COLUMN item_paid NUMERIC(6, 2);
-ALTER TABLE invoiceitems_other ADD COLUMN item_paid NUMERIC(6, 2);
-ALTER TABLE invoiceitems_services ADD COLUMN item_paid NUMERIC(6, 2);
+ALTER TABLE invoiceitems_products ADD COLUMN paid NUMERIC(6, 2);
+ALTER TABLE invoiceitems_other ADD COLUMN paid NUMERIC(6, 2);
+ALTER TABLE invoiceitems_services ADD COLUMN paid NUMERIC(6, 2);
 
 UPDATE invoiceitems_products
-SET item_paid = item_unit_price + item_discounts + item_adjustments;
+SET paid = unit_price + discounts + adjustments;
 
 UPDATE invoiceitems_other
-SET item_paid = item_unit_price + item_discounts + item_adjustments;
+SET paid = unit_price + discounts + adjustments;
 
 UPDATE invoiceitems_services
-SET item_paid = item_unit_price + item_discounts + item_adjustments;
+SET paid = unit_price + discounts + adjustments;
 
 
 -- --------------------------------------------------------------------------------------------------------------------
@@ -136,6 +437,91 @@ UPDATE invoiceitems_products iip
 SET insurance_name = invoices.insurance_name
 FROM invoices
 WHERE iip.invoice_id = invoices.invoice_id;
+
+
+-- --------------------------------------------------------------------------------------------------------------------
+--   Separate ski goggle inserts into the own brand
+-- --------------------------------------------------------------------------------------------------------------------
+
+-- This way they will be categorized as "Active / Goggle Insert / Color-Blind" 
+--        instead of "Value ($150-$300), Independent"
+
+UPDATE inventory
+SET brand = 'Zeal Ski'
+WHERE model = 'rx goggle insert';
+
+UPDATE invoiceitems_products
+SET brand = 'Zeal Ski'
+WHERE type = 'Eyeglass Frames'
+        AND model = 'rx goggle insert';
+
+UPDATE weekly_inventory
+SET brand = 'Zeal Ski'
+WHERE model = 'rx goggle insert';
+
+UPDATE frame_sales
+SET brand = 'Zeal Ski'
+WHERE model = 'rx goggle insert';
+
+
+-- --------------------------------------------------------------------------------------------------------------------
+--   Add custom clip-ons to inventory
+-- --------------------------------------------------------------------------------------------------------------------
+
+INSERT INTO inventory (model, 
+                        color, color_code, 
+                        eye, bridge, temple, 
+                        inventory_id,
+                        retail, wholesale, 
+                        location, 
+                        manufacturer, brand)
+VALUES ('polarized custom clip', 
+        'unknown', 'unknown', 
+        NULL, NULL, NULL, 
+        nextval('inventory_id_seq'), 
+        250.00, 0.00,
+        'Pike Place',
+        'Clip-On', 'Clip-On'),
+
+        ('polarized custom clip', 
+        'unknown', 'unknown', 
+        NULL, NULL, NULL, 
+        nextval('inventory_id_seq'), 
+        250.00, 0.00,
+        'Cap Hill',
+        'Clip-On', 'Clip-On'),
+        
+        ('polarized custom clip', 
+        'unknown', 'unknown', 
+        NULL, NULL, NULL, 
+        nextval('inventory_id_seq'), 
+        250.00, 0.00,
+        'Belleview',
+        'Clip-On', 'Clip-On'),
+
+        ('custom clip', 
+        'unknown', 'unknown', 
+        NULL, NULL, NULL, 
+        nextval('inventory_id_seq'), 
+        200.00, 0.00,
+        'Pike Place',
+        'Clip-On', 'Clip-On'),
+
+        ('custom clip', 
+        'unknown', 'unknown', 
+        NULL, NULL, NULL, 
+        nextval('inventory_id_seq'), 
+        200.00, 0.00,
+        'Cap Hill',
+        'Clip-On', 'Clip-On'),
+        
+        ('custom clip', 
+        'unknown', 'unknown', 
+        NULL, NULL, NULL, 
+        nextval('inventory_id_seq'), 
+        200.00, 0.00,
+        'Belleview',
+        'Clip-On', 'Clip-On');
 
 
 -- --------------------------------------------------------------------------------------------------------------------
@@ -156,14 +542,13 @@ SET pt_age = EXTRACT(YEAR FROM AGE(pt_dob, service_date));
 
 ALTER TABLE invoices DROP COLUMN IF EXISTS pt_dob_var;
 
-*/
 
 -- --------------------------------------------------------------------------------------------------------------------
 --   Split duplicates within frame_sales.
 -- --------------------------------------------------------------------------------------------------------------------
 
 DROP TABLE IF EXISTS frame_sales_dup;
-CREATE TABLE frame_sales_dup AS TABLE frame_sales;
+CREATE TEMPORARY TABLE frame_sales_dup AS TABLE frame_sales;
 
 DELETE FROM frame_sales_dup
 WHERE qty_sold = 1;
@@ -198,8 +583,71 @@ SELECT post_date,
     retail,
     wholesale,
     avg_age
-FROM frame_sales_dup;
+FROM frame_sales_dup
+WHERE qty_sold = 2;
+
+DELETE FROM frame_sales_dup
+WHERE qty_sold = 2;
+
+
+-- Manually clean up the remaining duplicates.
+
+-- There are three sales for the RX7047 frame.
+
+INSERT INTO frame_sales (location,
+                            manufacturer,
+                            model,
+                            color,
+                            color_code,
+                            inventory_id,
+                            qty_sold,
+                            post_date,
+                            eye,
+                            bridge,
+                            temple,
+                            retail,
+                            wholesale,
+                            avg_age,
+                            brand)
+VALUES ('Parker', 'Luxottica',	'RX7047', 'Matte Black', '5196', 21809732, 3, CAST('2025-09-07' AS DATE), 56, 17, 145, 239.00, 69.57, 4.3, 'Ray-Ban'),
+        ('Parker', 'Luxottica',	'RX7047', 'Matte Black', '5196', 21809732, 3, CAST('2025-09-07' AS DATE), 56, 17, 145, 239.00, 69.57, 4.3, 'Ray-Ban');
+
+DELETE FROM frame_sales_dup
+WHERE model = 'RX7047';
+
+-- Manually remove the invoice, invoice items, and frame sales that indicate a single bulk order.
+
+DELETE FROM invoiceitems_products
+WHERE model = 'RB 2140 Polarized'
+        AND post_date = CAST('2025-10-21' AS DATE)
+        AND location = 'Belleview'
+        AND qty > 2;
+
+
+DELETE FROM invoices
+WHERE location = 'Belleview'
+        AND paid_amount > 5000.00;
 
 ALTER TABLE frame_sales DROP COLUMN qty_sold;
-
 DROP TABLE IF EXISTS frame_sales_dup;
+
+
+-- --------------------------------------------------------------------------------------------------------------------
+--  Create save point before moving on to the next step.
+-- --------------------------------------------------------------------------------------------------------------------
+
+DROP TABLE IF EXISTS save2_frame_sales;
+DROP TABLE IF EXISTS save2_inventory;
+DROP TABLE IF EXISTS save2_invoiceitems_other;
+DROP TABLE IF EXISTS save2_invoiceitems_products;
+DROP TABLE IF EXISTS save2_invoiceitems_services;
+DROP TABLE IF EXISTS save2_invoices;
+DROP TABLE IF EXISTS save2_weekly_inventory;
+
+CREATE TABLE save2_frame_sales AS TABLE frame_sales;
+CREATE TABLE save2_inventory AS TABLE inventory;
+CREATE TABLE save2_invoiceitems_other AS TABLE invoiceitems_other;
+CREATE TABLE save2_invoiceitems_products AS TABLE invoiceitems_products;
+CREATE TABLE save2_invoiceitems_services AS TABLE invoiceitems_services;
+CREATE TABLE save2_invoices AS TABLE invoices;
+CREATE TABLE save2_weekly_inventory AS TABLE weekly_inventory;
