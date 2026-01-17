@@ -21,7 +21,7 @@ DROP TABLE IF EXISTS invoices;
 DROP TABLE IF EXISTS weekly_inventory;
 
 CREATE TABLE frame_sales AS TABLE save13_frame_sales;
-CREATE TABLE inventory AS TABLE save13_inventory;
+CREATE TABLE frame_inventory AS TABLE save13_inventory;
 CREATE TABLE invoiceitems_other AS TABLE save13_invoiceitems_other;
 CREATE TABLE invoiceitems_products AS TABLE save13_invoiceitems_products;
 CREATE TABLE invoiceitems_services AS TABLE save13_invoiceitems_services;
@@ -370,7 +370,7 @@ ALTER TABLE invoiceitems_services ADD PRIMARY KEY (invoiceitem_id);
 DROP SEQUENCE invoiceitem_id_sequence;
 
 
-ALTER TABLE inventory ADD PRIMARY KEY (inventory_id);
+ALTER TABLE frame_inventory ADD PRIMARY KEY (inventory_id);
 ALTER TABLE invoices ADD PRIMARY KEY (invoice_id);
 ALTER TABLE frame_sales ADD COLUMN framesale_id SERIAL PRIMARY KEY;
 ALTER TABLE weekly_inventory ADD COLUMN weeklyinventory_id SERIAL PRIMARY KEY;
@@ -468,7 +468,7 @@ WHERE model = 'rx goggle insert';
 --   Add custom clip-ons to inventory
 -- --------------------------------------------------------------------------------------------------------------------
 
-INSERT INTO inventory (model, 
+INSERT INTO frame_inventory (model, 
                         color, color_code, 
                         eye, bridge, temple, 
                         inventory_id,
@@ -645,7 +645,7 @@ DROP TABLE IF EXISTS save2_invoices;
 DROP TABLE IF EXISTS save2_weekly_inventory;
 
 CREATE TABLE save2_frame_sales AS TABLE frame_sales;
-CREATE TABLE save2_inventory AS TABLE inventory;
+CREATE TABLE save2_frame_inventory AS TABLE inventory;
 CREATE TABLE save2_invoiceitems_other AS TABLE invoiceitems_other;
 CREATE TABLE save2_invoiceitems_products AS TABLE invoiceitems_products;
 CREATE TABLE save2_invoiceitems_services AS TABLE invoiceitems_services;

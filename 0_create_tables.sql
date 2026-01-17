@@ -40,8 +40,8 @@ CREATE TABLE frame_sales (
     avg_age VARCHAR
 );
 	
-DROP TABLE IF EXISTS inventory;
-CREATE TABLE inventory (
+DROP TABLE IF EXISTS frame_inventory;
+CREATE TABLE frame_inventory (
 
     location VARCHAR,
     manufacturer VARCHAR,

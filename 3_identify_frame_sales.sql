@@ -23,7 +23,7 @@ DROP TABLE IF EXISTS invoices;
 DROP TABLE IF EXISTS weekly_inventory;
 
 CREATE TABLE frame_sales AS TABLE save2_frame_sales;
-CREATE TABLE inventory AS TABLE save2_inventory;
+CREATE TABLE frame_inventory AS TABLE save2_inventory;
 CREATE TABLE invoiceitems_other AS TABLE save2_invoiceitems_other;
 CREATE TABLE invoiceitems_products AS TABLE save2_invoiceitems_products;
 CREATE TABLE invoiceitems_services AS TABLE save2_invoiceitems_services;
@@ -33,7 +33,7 @@ CREATE TABLE weekly_inventory AS TABLE save2_weekly_inventory;
 -- Restart primary keys on all tables. These dont automatically copy over from "AS TABLE"
 
 ALTER TABLE frame_sales ADD PRIMARY KEY (framesale_id);
-ALTER TABLE inventory ADD PRIMARY KEY (inventory_id);
+ALTER TABLE frame_inventory ADD PRIMARY KEY (inventory_id);
 ALTER TABLE invoiceitems_products ADD PRIMARY KEY (invoiceitem_id);
 ALTER TABLE invoiceitems_other ADD PRIMARY KEY (invoiceitem_id);
 ALTER TABLE invoiceitems_services ADD PRIMARY KEY (invoiceitem_id);
@@ -979,7 +979,7 @@ WHERE iip.type = 'Eyeglass Frames'
 
 SELECT * FROM iip_dropped;
 
---  RESULT:  only ten inventory items have been dropped.
+--  RESULT:  only ten invoice items have been dropped.
 
 
 --  Identify the invoice items from the corresponding frame_orders.
@@ -1473,7 +1473,7 @@ SELECT inv.manufacturer, inv.brand, inv.model,
         fo.product_location,
         fo.frameorder_id
         FROM frame_orders fo
-INNER JOIN inventory inv
+INNER JOIN frame_inventory inv
         ON fo.product_location = inv.location
                 AND fo.brand = inv.brand
                 AND fo.model = inv.model
@@ -1501,7 +1501,7 @@ SELECT inv.manufacturer, inv.brand, inv.model,
         fo.product_location,
         fo.frameorder_id
         FROM frame_orders fo
-INNER JOIN inventory inv
+INNER JOIN frame_inventory inv
         ON fo.product_location = inv.location
                 AND fo.brand = inv.brand
                 AND fo.model = inv.model
@@ -1529,7 +1529,7 @@ SELECT inv.manufacturer, inv.brand, inv.model,
         fo.product_location,
         fo.frameorder_id
         FROM frame_orders fo
-INNER JOIN inventory inv
+INNER JOIN frame_inventory inv
         ON fo.product_location = inv.location
                 AND fo.brand = inv.brand
                 AND fo.model = inv.model
@@ -1956,7 +1956,7 @@ WHERE frame_orders.framesale_id IS NOT NULL
 
 UPDATE frame_orders
 SET inventory_id = inventory.inventory_id
-FROM inventory
+FROM frame_inventory
 WHERE frame_orders.framesale_id IS NULL
         AND inventory.location = frame_orders.product_location
         AND inventory.brand = frame_orders.brand
@@ -1977,8 +1977,8 @@ SELECT inventory.location, inventory.brand, inventory.model,
         inventory.retail, inventory.wholesale,
         0
         FROM frame_orders
-INNER JOIN inventory
-        ON inventory.inventory_id = frame_orders.inventory_id
+INNER JOIN frame_inventory
+        ON frame_inventory.inventory_id = frame_orders.inventory_id
 WHERE frame_orders.framesale_id IS NULL;
 
 UPDATE frame_orders
@@ -1995,12 +1995,12 @@ WHERE frame_orders.framesale_id IS NULL
 --  Try and pair any remainders with inventory at other locations.
 
 UPDATE frame_orders
-SET inventory_id = inventory.inventory_id,
-    product_location = inventory.location
+SET inventory_id = frame_inventory.inventory_id,
+    product_location = frame_inventory.location
 FROM inventory
 WHERE frame_orders.framesale_id IS NULL
-        AND inventory.brand = frame_orders.brand
-        AND inventory.model = frame_orders.model;
+        AND frame_inventory.brand = frame_orders.brand
+        AND frame_inventory.model = frame_orders.model;
 
 INSERT INTO frame_sales (location, brand, model,
                         color, color_code,
@@ -2009,16 +2009,16 @@ INSERT INTO frame_sales (location, brand, model,
                         eye, bridge, temple,
                         retail, wholesale,
                         avg_age)
-SELECT inventory.location, inventory.brand, inventory.model,
-        inventory.color, inventory.color_code,
-        inventory.inventory_id, frame_orders.frameorder_id,
+SELECT frame_inventory.location, frame_inventory.brand, frame_inventory.model,
+        frame_inventory.color, frame_inventory.color_code,
+        frame_inventory.inventory_id, frame_orders.frameorder_id,
         frame_orders.post_date,
-        inventory.eye, inventory.bridge, inventory.temple,
-        inventory.retail, inventory.wholesale,
+        frame_inventory.eye, frame_inventory.bridge, frame_inventory.temple,
+        frame_inventory.retail, frame_inventory.wholesale,
         0
         FROM frame_orders
 INNER JOIN inventory
-        ON inventory.inventory_id = frame_orders.inventory_id
+        ON frame_inventory.inventory_id = frame_orders.inventory_id
 WHERE frame_orders.framesale_id IS NULL;
 
 UPDATE frame_orders
