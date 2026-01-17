@@ -2,7 +2,7 @@
 
 /*
 -----------------------------------------------------------------------------------------------------------------------
-        3. CORRELLATE FRAME SALES
+        3. IDENTIFY FRAME SALES
             
        Group the invoice items that represent individual frame sales. Then identify the inventory item that corresponds
         to each sale.
@@ -2051,3 +2051,23 @@ ORDER BY brand, model, product_location, post_date;
 DELETE FROM frame_orders
 WHERE framesale_id IS NULL;
 
+
+-- --------------------------------------------------------------------------------------------------------------------
+-- Clean Up
+-- --------------------------------------------------------------------------------------------------------------------
+
+--      Now that all the frame sales have been identified, drop the frame sales table.
+
+DROP TABLE IF EXISTS frame_sales;
+
+
+--      Pare down frame orders to the necessary/relevant columns.
+
+ALTER TABLE frame_orders DROP COLUMN IF EXISTS framesale_id;
+ALTER TABLE frame_orders DROP COLUMN IF EXISTS paid_1;
+ALTER TABLE frame_orders DROP COLUMN IF EXISTS paid_2;
+ALTER TABLE frame_orders DROP COLUMN IF EXISTS paid_3;
+ALTER TABLE frame_orders DROP COLUMN IF EXISTS paid_4;
+ALTER TABLE frame_orders DROP COLUMN IF EXISTS paid_5;
+ALTER TABLE frame_orders DROP COLUMN IF EXISTS paid_6;
+ALTER TABLE frame_orders RENAME COLUMN invoice_total TO total_paid;
