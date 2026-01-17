@@ -15,15 +15,13 @@
 -- Uset these commands via psql in gitbash or similar terminal to load the data from csv files to the database.
 
 /*
-
 \COPY frame_sales FROM 'F:/OpticalSales/Import-CSV/FrameSales-FullCombined.csv' DELIMITER ',' CSV HEADER;
-\COPY inventory FROM 'F:/OpticalSales/Import-CSV/Inventory.csv' DELIMITER ',' CSV HEADER;
+\COPY frame_inventory FROM 'F:/OpticalSales/Import-CSV/FrameInventory.csv' DELIMITER ',' CSV HEADER;
 \COPY invoiceitems_other FROM 'F:/OpticalSales/Import-CSV/InvoiceItems-Other.csv' DELIMITER ',' CSV HEADER;
 \COPY invoiceitems_products FROM 'F:/OpticalSales/Import-CSV/InvoiceItems-Products.csv' DELIMITER ',' CSV HEADER;
 \COPY invoiceitems_services FROM 'F:/OpticalSales/Import-CSV/InvoiceItems-Services.csv' DELIMITER ',' CSV HEADER;
 \COPY invoices FROM 'F:/OpticalSales/Import-CSV/Invoices.csv' DELIMITER ',' CSV HEADER;
 \COPY weekly_inventory FROM 'F:/OpticalSales/Import-CSV/WeeklyInventory-FullCombined.csv' DELIMITER ',' CSV HEADER;
-
 */
 
 
@@ -47,6 +45,7 @@ ALTER TABLE frame_sales RENAME COLUMN eye TO eye_var;
 ALTER TABLE frame_sales ADD COLUMN eye SMALLINT;
 UPDATE frame_sales SET eye = ROUND(eye_var);
 ALTER TABLE frame_sales DROP COLUMN eye_var;
+
 
 ALTER TABLE frame_sales RENAME COLUMN bridge TO bridge_var;
 ALTER TABLE frame_sales ADD COLUMN bridge SMALLINT;
@@ -97,38 +96,38 @@ UPDATE frame_sales SET avg_age = CAST(avg_age_var AS real);
 ALTER TABLE frame_sales DROP COLUMN avg_age_var;
 
 
---  Inventory
+--  Frame Inventory
 
-ALTER TABLE inventory RENAME COLUMN eye TO eye_var;
-ALTER TABLE inventory ADD COLUMN eye SMALLINT;
-UPDATE inventory SET eye = ROUND(eye_var);
-ALTER TABLE inventory DROP COLUMN eye_var;
+ALTER TABLE frame_inventory RENAME COLUMN eye TO eye_var;
+ALTER TABLE frame_inventory ADD COLUMN eye SMALLINT;
+UPDATE frame_inventory SET eye = ROUND(eye_var);
+ALTER TABLE frame_inventory DROP COLUMN eye_var;
 
-ALTER TABLE inventory RENAME COLUMN bridge TO bridge_var;
-ALTER TABLE inventory ADD COLUMN bridge SMALLINT;
-UPDATE inventory SET bridge = ROUND(bridge_var);
-ALTER TABLE inventory DROP COLUMN bridge_var;
+ALTER TABLE frame_inventory RENAME COLUMN bridge TO bridge_var;
+ALTER TABLE frame_inventory ADD COLUMN bridge SMALLINT;
+UPDATE frame_inventory SET bridge = ROUND(bridge_var);
+ALTER TABLE frame_inventory DROP COLUMN bridge_var;
 
-ALTER TABLE inventory RENAME COLUMN temple TO temple_var;
-ALTER TABLE inventory ADD COLUMN temple SMALLINT;
-UPDATE inventory SET temple = ROUND(temple_var);
-ALTER TABLE inventory DROP COLUMN temple_var;
+ALTER TABLE frame_inventory RENAME COLUMN temple TO temple_var;
+ALTER TABLE frame_inventory ADD COLUMN temple SMALLINT;
+UPDATE frame_inventory SET temple = ROUND(temple_var);
+ALTER TABLE frame_inventory DROP COLUMN temple_var;
 
-ALTER TABLE inventory RENAME COLUMN retail TO retail_var;
-ALTER TABLE inventory ADD COLUMN retail NUMERIC(7, 2);
-UPDATE inventory SET retail_var = REPLACE(retail_var, '$', '');
-UPDATE inventory SET retail_var = REPLACE(retail_var, ',', '');
-UPDATE inventory SET retail = CAST(retail_var AS numeric);
-ALTER TABLE inventory DROP COLUMN retail_var;
+ALTER TABLE frame_inventory RENAME COLUMN retail TO retail_var;
+ALTER TABLE frame_inventory ADD COLUMN retail NUMERIC(7, 2);
+UPDATE frame_inventory SET retail_var = REPLACE(retail_var, '$', '');
+UPDATE frame_inventory SET retail_var = REPLACE(retail_var, ',', '');
+UPDATE frame_inventory SET retail = CAST(retail_var AS numeric);
+ALTER TABLE frame_inventory DROP COLUMN retail_var;
 
-ALTER TABLE inventory RENAME COLUMN wholesale TO wholesale_var;
-ALTER TABLE inventory ADD COLUMN wholesale NUMERIC(7, 2);
-UPDATE inventory SET wholesale_var = REPLACE(wholesale_var, '$', '');
-UPDATE inventory SET wholesale_var = REPLACE(wholesale_var, ',', '');
-UPDATE inventory SET wholesale = CAST(wholesale_var AS numeric);
-ALTER TABLE inventory DROP COLUMN wholesale_var;
+ALTER TABLE frame_inventory RENAME COLUMN wholesale TO wholesale_var;
+ALTER TABLE frame_inventory ADD COLUMN wholesale NUMERIC(7, 2);
+UPDATE frame_inventory SET wholesale_var = REPLACE(wholesale_var, '$', '');
+UPDATE frame_inventory SET wholesale_var = REPLACE(wholesale_var, ',', '');
+UPDATE frame_inventory SET wholesale = CAST(wholesale_var AS numeric);
+ALTER TABLE frame_inventory DROP COLUMN wholesale_var;
 
-ALTER TABLE inventory DROP COLUMN sku;
+ALTER TABLE frame_inventory DROP COLUMN sku;
 
 
 -- Invoice Items - Other
@@ -357,7 +356,7 @@ ALTER TABLE weekly_inventory DROP COLUMN blank_col;
 -- --------------------------------------------------------------------------------------------------------------------
 
 DROP TABLE IF EXISTS save1_frame_sales;
-DROP TABLE IF EXISTS save1_inventory;
+DROP TABLE IF EXISTS save1_frame_inventory;
 DROP TABLE IF EXISTS save1_invoiceitems_other;
 DROP TABLE IF EXISTS save1_invoiceitems_products;
 DROP TABLE IF EXISTS save1_invoiceitems_services;
@@ -365,7 +364,7 @@ DROP TABLE IF EXISTS save1_invoices;
 DROP TABLE IF EXISTS save1_weekly_inventory;
 
 CREATE TABLE save1_frame_sales AS TABLE frame_sales;
-CREATE TABLE save1_inventory AS TABLE inventory;
+CREATE TABLE save1_frame_inventory AS TABLE frame_inventory;
 CREATE TABLE save1_invoiceitems_other AS TABLE invoiceitems_other;
 CREATE TABLE save1_invoiceitems_products AS TABLE invoiceitems_products;
 CREATE TABLE save1_invoiceitems_services AS TABLE invoiceitems_services;

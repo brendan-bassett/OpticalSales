@@ -7,27 +7,31 @@
 -----------------------------------------------------------------------------------------------------------------------
 */
 
+/*
 
 -- --------------------------------------------------------------------------------------------------------------------
 --  LOAD source data from the previous save point.
 -- --------------------------------------------------------------------------------------------------------------------
 
 DROP TABLE IF EXISTS frame_sales;
-DROP TABLE IF EXISTS inventory;
+DROP TABLE IF EXISTS frame_inventory;
 DROP TABLE IF EXISTS invoiceitems_other;
 DROP TABLE IF EXISTS invoiceitems_products;
 DROP TABLE IF EXISTS invoiceitems_services;
 DROP TABLE IF EXISTS invoices;
+DROP TABLE IF EXISTS patients;
 DROP TABLE IF EXISTS weekly_inventory;
 
 CREATE TABLE frame_sales AS TABLE save13_frame_sales;
-CREATE TABLE frame_inventory AS TABLE save13_inventory;
+CREATE TABLE frame_inventory AS TABLE save13_frame_inventory;
 CREATE TABLE invoiceitems_other AS TABLE save13_invoiceitems_other;
 CREATE TABLE invoiceitems_products AS TABLE save13_invoiceitems_products;
 CREATE TABLE invoiceitems_services AS TABLE save13_invoiceitems_services;
 CREATE TABLE invoices AS TABLE save13_invoices;
+CREATE TABLE invoices AS TABLE save13_patients;
 CREATE TABLE weekly_inventory AS TABLE save13_weekly_inventory;
 
+*/
 
 -- --------------------------------------------------------------------------------------------------------------------
 --   Clean up null values
@@ -54,11 +58,11 @@ WHERE patient_id IS NULL;
 
     -- Fill in missing brands in inventory
 
-UPDATE inventory
+UPDATE frame_inventory
 SET brand = conversion_manufacturers.brand
 FROM conversion_manufacturers
-WHERE inventory.brand IS NULL
-    AND inventory.manufacturer = conversion_manufacturers.manufacturer_new;
+WHERE frame_inventory.brand IS NULL
+    AND frame_inventory.manufacturer = conversion_manufacturers.manufacturer_new;
     
 
     -- Fill in missing manufacturers for clip-ons
@@ -83,7 +87,7 @@ SET model = REGEXP_REPLACE(model, '[^a-zA-Z0-9 ]+', '', 'g');
 UPDATE frame_sales
 SET model = REGEXP_REPLACE(model, '[^a-zA-Z0-9 ]+', '', 'g');
 
-UPDATE inventory
+UPDATE frame_inventory
 SET model = REGEXP_REPLACE(model, '[^a-zA-Z0-9 ]+', '', 'g');
 
 -- Convert all to lower case
@@ -94,7 +98,7 @@ SET model = LOWER(model);
 UPDATE frame_sales
 SET model = LOWER(model);
 
-UPDATE inventory
+UPDATE frame_inventory
 SET model = LOWER(model);
 
 -- Trim extra spaces off front and end
@@ -105,7 +109,7 @@ SET model = TRIM(model);
 UPDATE frame_sales
 SET model = TRIM(model);
 
-UPDATE inventory
+UPDATE frame_inventory
 SET model = TRIM(model);
 
 
@@ -127,11 +131,11 @@ WHERE frame_sales.manufacturer = conversion_manufacturers.manufacturer_new;
 -- Sort through the manufacturers with multiple brands
 
 UPDATE frame_sales
-SET brand = inventory.brand
-FROM inventory
+SET brand = frame_inventory.brand
+FROM frame_inventory
 WHERE frame_sales.brand = '-Altair-'
-        AND inventory.manufacturer = 'Altair'
-        AND frame_sales.model = inventory.model;
+        AND frame_inventory.manufacturer = 'Altair'
+        AND frame_sales.model = frame_inventory.model;
 
 UPDATE frame_sales
 SET brand = 'Cole Haan'
@@ -140,32 +144,32 @@ WHERE frame_sales.brand = '-Altair-'
         AND frame_sales.model = 'ch5050';
 
 UPDATE frame_sales
-SET brand = inventory.brand
-FROM inventory
+SET brand = frame_inventory.brand
+FROM frame_inventory
 WHERE frame_sales.brand = '-Etnia-'
-        AND inventory.manufacturer = 'Etnia Barcelona'
-        AND frame_sales.model = inventory.model;
+        AND frame_inventory.manufacturer = 'Etnia Barcelona'
+        AND frame_sales.model = frame_inventory.model;
 
 UPDATE frame_sales
-SET brand = inventory.brand
-FROM inventory
+SET brand = frame_inventory.brand
+FROM frame_inventory
 WHERE frame_sales.brand = '-Luxottica-'
-        AND inventory.manufacturer = 'Luxottica'
-        AND frame_sales.model = inventory.model;
+        AND frame_inventory.manufacturer = 'Luxottica'
+        AND frame_sales.model = frame_inventory.model;
 
 UPDATE frame_sales
-SET brand = inventory.brand
-FROM inventory
+SET brand = frame_inventory.brand
+FROM frame_inventory
 WHERE frame_sales.brand = '-Morel-'
-        AND inventory.manufacturer = 'Morel'
-        AND frame_sales.model = inventory.model;
+        AND frame_inventory.manufacturer = 'Morel'
+        AND frame_sales.model = frame_inventory.model;
 
 UPDATE frame_sales
-SET brand = inventory.brand
-FROM inventory
+SET brand = frame_inventory.brand
+FROM frame_inventory
 WHERE frame_sales.brand = '-Ramassia-'
-        AND inventory.manufacturer = 'Ramassia'
-        AND frame_sales.model = inventory.model;
+        AND frame_inventory.manufacturer = 'Ramassia'
+        AND frame_sales.model = frame_inventory.model;
 
 
 
@@ -181,10 +185,10 @@ WHERE weekly_inventory.brand IS NULL
 
 UPDATE weekly_inventory
 SET brand = weekly_inventory.brand
-FROM inventory
+FROM frame_inventory
 WHERE weekly_inventory.brand = '-Altair-'
-        AND inventory.manufacturer = 'Altair'
-        AND weekly_inventory.model = inventory.model;
+        AND frame_inventory.manufacturer = 'Altair'
+        AND weekly_inventory.model = frame_inventory.model;
 
 UPDATE weekly_inventory
 SET brand = 'Cole Haan'
@@ -194,31 +198,31 @@ WHERE weekly_inventory.brand = '-Altair-'
 
 UPDATE weekly_inventory
 SET brand = weekly_inventory.brand
-FROM inventory
+FROM frame_inventory
 WHERE weekly_inventory.brand = '-Etnia-'
-        AND inventory.manufacturer = 'Etnia Barcelona'
-        AND weekly_inventory.model = inventory.model;
+        AND frame_inventory.manufacturer = 'Etnia Barcelona'
+        AND weekly_inventory.model = frame_inventory.model;
 
 UPDATE weekly_inventory
-SET brand = inventory.brand
-FROM inventory
+SET brand = frame_inventory.brand
+FROM frame_inventory
 WHERE weekly_inventory.brand = '-Luxottica-'
-        AND inventory.manufacturer = 'Luxottica'
-        AND weekly_inventory.model = inventory.model;
+        AND frame_inventory.manufacturer = 'Luxottica'
+        AND weekly_inventory.model = frame_inventory.model;
 
 UPDATE weekly_inventory
 SET brand = weekly_inventory.brand
-FROM inventory
+FROM frame_inventory
 WHERE weekly_inventory.brand = '-Morel-'
-        AND inventory.manufacturer = 'Morel'
-        AND weekly_inventory.model = inventory.model;
+        AND frame_inventory.manufacturer = 'Morel'
+        AND weekly_inventory.model = frame_inventory.model;
 
 UPDATE weekly_inventory
 SET brand = weekly_inventory.brand
-FROM inventory
+FROM frame_inventory
 WHERE weekly_inventory.brand = '-Ramassia-'
-        AND inventory.manufacturer = 'Ramassia'
-        AND weekly_inventory.model = inventory.model;
+        AND frame_inventory.manufacturer = 'Ramassia'
+        AND weekly_inventory.model = frame_inventory.model;
 
 
 -- Fill in missing brands within Invoice Items - Products
@@ -233,10 +237,10 @@ WHERE invoiceitems_products.brand IS NULL
 
 UPDATE invoiceitems_products
 SET brand = invoiceitems_products.brand
-FROM inventory
+FROM frame_inventory
 WHERE invoiceitems_products.brand = '-Altair-'
-        AND inventory.manufacturer = 'Altair'
-        AND invoiceitems_products.model = inventory.model;
+        AND frame_inventory.manufacturer = 'Altair'
+        AND invoiceitems_products.model = frame_inventory.model;
 
 UPDATE invoiceitems_products
 SET brand = 'Cole Haan'
@@ -246,31 +250,31 @@ WHERE invoiceitems_products.brand = '-Altair-'
 
 UPDATE invoiceitems_products
 SET brand = invoiceitems_products.brand
-FROM inventory
+FROM frame_inventory
 WHERE invoiceitems_products.brand = '-Etnia-'
-        AND inventory.manufacturer = 'Etnia Barcelona'
-        AND invoiceitems_products.model = inventory.model;
+        AND frame_inventory.manufacturer = 'Etnia Barcelona'
+        AND invoiceitems_products.model = frame_inventory.model;
 
 UPDATE invoiceitems_products
-SET brand = inventory.brand
-FROM inventory
+SET brand = frame_inventory.brand
+FROM frame_inventory
 WHERE invoiceitems_products.brand = '-Luxottica-'
-        AND inventory.manufacturer = 'Luxottica'
-        AND invoiceitems_products.model = inventory.model;
+        AND frame_inventory.manufacturer = 'Luxottica'
+        AND invoiceitems_products.model = frame_inventory.model;
 
 UPDATE invoiceitems_products
 SET brand = invoiceitems_products.brand
-FROM inventory
+FROM frame_inventory
 WHERE invoiceitems_products.brand = '-Morel-'
-        AND inventory.manufacturer = 'Morel'
-        AND invoiceitems_products.model = inventory.model;
+        AND frame_inventory.manufacturer = 'Morel'
+        AND invoiceitems_products.model = frame_inventory.model;
 
 UPDATE invoiceitems_products
 SET brand = invoiceitems_products.brand
-FROM inventory
+FROM frame_inventory
 WHERE invoiceitems_products.brand = '-Ramassia-'
-        AND inventory.manufacturer = 'Ramassia'
-        AND invoiceitems_products.model = inventory.model;
+        AND frame_inventory.manufacturer = 'Ramassia'
+        AND invoiceitems_products.model = frame_inventory.model;
 
 
 -- --------------------------------------------------------------------------------------------------------------------
@@ -291,7 +295,7 @@ SET model = SUBSTRING(model, 3)
 WHERE manufacturer = 'Luxottica'
         AND model ~ 'r.[0-9 ]+';
 
-UPDATE inventory
+UPDATE frame_inventory
 SET model = SUBSTRING(model, 3)
 WHERE manufacturer = 'Luxottica'
         AND model ~ 'r.[0-9 ]+';
@@ -306,7 +310,7 @@ UPDATE frame_sales
 SET model = TRIM(model)
 WHERE manufacturer = 'Luxottica';
 
-UPDATE inventory
+UPDATE frame_inventory
 SET model = TRIM(model)
 WHERE manufacturer = 'Luxottica';
 
@@ -335,11 +339,11 @@ FROM model_spell_check msc
 WHERE iip.brand = msc.brand
         AND iip.model = msc.model_prev;
         
-UPDATE inventory
+UPDATE frame_inventory
 SET model = msc.model_sp
 FROM model_spell_check msc
-WHERE inventory.brand = msc.brand
-        AND inventory.model = msc.model_prev;
+WHERE frame_inventory.brand = msc.brand
+        AND frame_inventory.model = msc.model_prev;
 
 
 -- --------------------------------------------------------------------------------------------------------------------
@@ -446,7 +450,7 @@ WHERE iip.invoice_id = invoices.invoice_id;
 -- This way they will be categorized as "Active / Goggle Insert / Color-Blind" 
 --        instead of "Value ($150-$300), Independent"
 
-UPDATE inventory
+UPDATE frame_inventory
 SET brand = 'Zeal Ski'
 WHERE model = 'rx goggle insert';
 
@@ -633,21 +637,37 @@ DROP TABLE IF EXISTS frame_sales_dup;
 
 
 -- --------------------------------------------------------------------------------------------------------------------
+--  Fill in patient data
+-- --------------------------------------------------------------------------------------------------------------------
+
+ALTER TABLE patients ADD COLUMN dob DATE;
+ALTER TABLE patients ADD COLUMN gender VARCHAR;
+
+UPDATE patients
+SET dob = invoices.pt_dob,
+        gender = invoices.pt_gender
+FROM invoices
+WHERE patients.patient_id = invoices.patient_id;
+
+
+-- --------------------------------------------------------------------------------------------------------------------
 --  Create save point before moving on to the next step.
 -- --------------------------------------------------------------------------------------------------------------------
 
 DROP TABLE IF EXISTS save2_frame_sales;
-DROP TABLE IF EXISTS save2_inventory;
+DROP TABLE IF EXISTS save2_frame_inventory;
 DROP TABLE IF EXISTS save2_invoiceitems_other;
 DROP TABLE IF EXISTS save2_invoiceitems_products;
 DROP TABLE IF EXISTS save2_invoiceitems_services;
 DROP TABLE IF EXISTS save2_invoices;
+DROP TABLE IF EXISTS save2_patients;
 DROP TABLE IF EXISTS save2_weekly_inventory;
 
 CREATE TABLE save2_frame_sales AS TABLE frame_sales;
-CREATE TABLE save2_frame_inventory AS TABLE inventory;
+CREATE TABLE save2_frame_inventory AS TABLE frame_inventory;
 CREATE TABLE save2_invoiceitems_other AS TABLE invoiceitems_other;
 CREATE TABLE save2_invoiceitems_products AS TABLE invoiceitems_products;
 CREATE TABLE save2_invoiceitems_services AS TABLE invoiceitems_services;
 CREATE TABLE save2_invoices AS TABLE invoices;
+CREATE TABLE save2_patients AS TABLE patients;
 CREATE TABLE save2_weekly_inventory AS TABLE weekly_inventory;

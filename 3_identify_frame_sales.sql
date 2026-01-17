@@ -9,13 +9,14 @@
 -----------------------------------------------------------------------------------------------------------------------
 */
 
+/*
 
 -- --------------------------------------------------------------------------------------------------------------------
 --  LOAD from the previous save point.
 -- --------------------------------------------------------------------------------------------------------------------
 
 DROP TABLE IF EXISTS frame_sales;
-DROP TABLE IF EXISTS inventory;
+DROP TABLE IF EXISTS frame_inventory;
 DROP TABLE IF EXISTS invoiceitems_other;
 DROP TABLE IF EXISTS invoiceitems_products;
 DROP TABLE IF EXISTS invoiceitems_services;
@@ -23,11 +24,12 @@ DROP TABLE IF EXISTS invoices;
 DROP TABLE IF EXISTS weekly_inventory;
 
 CREATE TABLE frame_sales AS TABLE save2_frame_sales;
-CREATE TABLE frame_inventory AS TABLE save2_inventory;
+CREATE TABLE frame_inventory AS TABLE save2_frame_inventory;
 CREATE TABLE invoiceitems_other AS TABLE save2_invoiceitems_other;
 CREATE TABLE invoiceitems_products AS TABLE save2_invoiceitems_products;
 CREATE TABLE invoiceitems_services AS TABLE save2_invoiceitems_services;
 CREATE TABLE invoices AS TABLE save2_invoices;
+CREATE TABLE patients AS TABLE save2_patients;
 CREATE TABLE weekly_inventory AS TABLE save2_weekly_inventory;
 
 -- Restart primary keys on all tables. These dont automatically copy over from "AS TABLE"
@@ -54,6 +56,7 @@ SELECT setval(pg_get_serial_sequence('weekly_inventory', 'weeklyinventory_id'),
               false)
     FROM weekly_inventory;
 
+*/
 
 -- --------------------------------------------------------------------------------------------------------------------
 -- Indicate which groups of invoices refer to the same frame orders.
@@ -1955,12 +1958,12 @@ WHERE frame_orders.framesale_id IS NOT NULL
 --  Many of those remaining could have been invoiced, but not removed from inventory. Create a new frame sale for each.
 
 UPDATE frame_orders
-SET inventory_id = inventory.inventory_id
+SET inventory_id = frame_inventory.inventory_id
 FROM frame_inventory
 WHERE frame_orders.framesale_id IS NULL
-        AND inventory.location = frame_orders.product_location
-        AND inventory.brand = frame_orders.brand
-        AND inventory.model = frame_orders.model;
+        AND frame_inventory.location = frame_orders.product_location
+        AND frame_inventory.brand = frame_orders.brand
+        AND frame_inventory.model = frame_orders.model;
 
 INSERT INTO frame_sales (location, brand, model,
                         color, color_code,
@@ -1969,12 +1972,12 @@ INSERT INTO frame_sales (location, brand, model,
                         eye, bridge, temple,
                         retail, wholesale,
                         avg_age)
-SELECT inventory.location, inventory.brand, inventory.model,
-        inventory.color, inventory.color_code,
-        inventory.inventory_id, frame_orders.frameorder_id,
+SELECT frame_inventory.location, frame_inventory.brand, frame_inventory.model,
+        frame_inventory.color, frame_inventory.color_code,
+        frame_inventory.inventory_id, frame_orders.frameorder_id,
         frame_orders.post_date,
-        inventory.eye, inventory.bridge, inventory.temple,
-        inventory.retail, inventory.wholesale,
+        frame_inventory.eye, frame_inventory.bridge, frame_inventory.temple,
+        frame_inventory.retail, frame_inventory.wholesale,
         0
         FROM frame_orders
 INNER JOIN frame_inventory
@@ -1997,7 +2000,7 @@ WHERE frame_orders.framesale_id IS NULL
 UPDATE frame_orders
 SET inventory_id = frame_inventory.inventory_id,
     product_location = frame_inventory.location
-FROM inventory
+FROM frame_inventory
 WHERE frame_orders.framesale_id IS NULL
         AND frame_inventory.brand = frame_orders.brand
         AND frame_inventory.model = frame_orders.model;
@@ -2017,7 +2020,7 @@ SELECT frame_inventory.location, frame_inventory.brand, frame_inventory.model,
         frame_inventory.retail, frame_inventory.wholesale,
         0
         FROM frame_orders
-INNER JOIN inventory
+INNER JOIN frame_inventory
         ON frame_inventory.inventory_id = frame_orders.inventory_id
 WHERE frame_orders.framesale_id IS NULL;
 
