@@ -9,7 +9,7 @@
 -----------------------------------------------------------------------------------------------------------------------
 */
 
-/*
+
 
 -- --------------------------------------------------------------------------------------------------------------------
 --  LOAD from the previous save point.
@@ -21,6 +21,7 @@ DROP TABLE IF EXISTS invoiceitems_other;
 DROP TABLE IF EXISTS invoiceitems_products;
 DROP TABLE IF EXISTS invoiceitems_services;
 DROP TABLE IF EXISTS invoices;
+DROP TABLE IF EXISTS patients;
 DROP TABLE IF EXISTS weekly_inventory;
 
 CREATE TABLE frame_sales AS TABLE save2_frame_sales;
@@ -56,7 +57,6 @@ SELECT setval(pg_get_serial_sequence('weekly_inventory', 'weeklyinventory_id'),
               false)
     FROM weekly_inventory;
 
-*/
 
 -- --------------------------------------------------------------------------------------------------------------------
 -- Indicate which groups of invoices refer to the same frame orders.
@@ -94,12 +94,12 @@ WHERE iip.service_date = fo.service_date
     AND iip.model = fo.model
     AND iip.patient_id = fo.patient_id;
 
-ALTER TABLE frame_orders ADD COLUMN invoiceitem_id_1 INTEGER;
-ALTER TABLE frame_orders ADD COLUMN invoiceitem_id_2 INTEGER;
-ALTER TABLE frame_orders ADD COLUMN invoiceitem_id_3 INTEGER;
-ALTER TABLE frame_orders ADD COLUMN invoiceitem_id_4 INTEGER;
-ALTER TABLE frame_orders ADD COLUMN invoiceitem_id_5 INTEGER;
-ALTER TABLE frame_orders ADD COLUMN invoiceitem_id_6 INTEGER;
+ALTER TABLE frame_orders ADD COLUMN invoiceitem_id_1 INTEGER DEFAULT 0;
+ALTER TABLE frame_orders ADD COLUMN invoiceitem_id_2 INTEGER DEFAULT 0;
+ALTER TABLE frame_orders ADD COLUMN invoiceitem_id_3 INTEGER DEFAULT 0;
+ALTER TABLE frame_orders ADD COLUMN invoiceitem_id_4 INTEGER DEFAULT 0;
+ALTER TABLE frame_orders ADD COLUMN invoiceitem_id_5 INTEGER DEFAULT 0;
+ALTER TABLE frame_orders ADD COLUMN invoiceitem_id_6 INTEGER DEFAULT 0;
 
 ALTER TABLE frame_orders ADD COLUMN paid_1 NUMERIC(6, 2);
 ALTER TABLE frame_orders ADD COLUMN paid_2 NUMERIC(6, 2);
@@ -107,14 +107,6 @@ ALTER TABLE frame_orders ADD COLUMN paid_3 NUMERIC(6, 2);
 ALTER TABLE frame_orders ADD COLUMN paid_4 NUMERIC(6, 2);
 ALTER TABLE frame_orders ADD COLUMN paid_5 NUMERIC(6, 2);
 ALTER TABLE frame_orders ADD COLUMN paid_6 NUMERIC(6, 2);
-
-UPDATE frame_orders
-SET invoiceitem_id_1 = 0,
-    invoiceitem_id_2 = 0,
-    invoiceitem_id_3 = 0,
-    invoiceitem_id_4 = 0,
-    invoiceitem_id_5 = 0,
-    invoiceitem_id_6 = 0;
 
 UPDATE frame_orders fo
 SET invoiceitem_id_1 = iip.invoiceitem_id,
@@ -196,29 +188,29 @@ WHERE fo.service_date = iip.service_date
 -- Identify the frame orders that may contain sales of multiple similar frames.
 -- --------------------------------------------------------------------------------------------------------------------
 
-ALTER TABLE frame_orders ADD COLUMN invoice_total NUMERIC(7, 2);
+ALTER TABLE frame_orders ADD COLUMN total_paid NUMERIC(7, 2);
 
 UPDATE frame_orders
-SET invoice_total = paid_1;
+SET total_paid = paid_1;
 
 UPDATE frame_orders
-SET invoice_total = invoice_total + paid_2
+SET total_paid = total_paid + paid_2
 WHERE paid_2 IS NOT NULL;
 
 UPDATE frame_orders
-SET invoice_total = invoice_total + paid_3
+SET total_paid = total_paid + paid_3
 WHERE paid_3 IS NOT NULL;
 
 UPDATE frame_orders
-SET invoice_total = invoice_total + paid_4
+SET total_paid = total_paid + paid_4
 WHERE paid_4 IS NOT NULL;
 
 UPDATE frame_orders
-SET invoice_total = invoice_total + paid_5
+SET total_paid = total_paid + paid_5
 WHERE paid_5 IS NOT NULL;
 
 UPDATE frame_orders
-SET invoice_total = invoice_total + paid_6
+SET total_paid = total_paid + paid_6
 WHERE paid_6 IS NOT NULL;
 
 
@@ -237,7 +229,7 @@ INSERT INTO frame_orders_duplicates
 SELECT iip.* FROM frame_orders fo
 INNER JOIN invoiceitems_products iip 
     ON fo.frameorder_id = iip.frameorder_id
-WHERE fo.invoice_total > fo.unit_price
+WHERE fo.total_paid > fo.unit_price
 ORDER BY iip.frameorder_id;
 
 DELETE FROM frame_orders_duplicates
@@ -263,11 +255,11 @@ SET count = fodc.count
 FROM fod_count fodc
 WHERE fod.frameorder_id = fodc.frameorder_id;
 
-ALTER TABLE fod_count ADD COLUMN invoice_total NUMERIC(6, 2);
+ALTER TABLE fod_count ADD COLUMN total_paid NUMERIC(6, 2);
 ALTER TABLE fod_count ADD COLUMN unit_price NUMERIC(6, 2);
 
 UPDATE fod_count fodc
-SET invoice_total = fo.invoice_total,
+SET total_paid = fo.total_paid,
     unit_price = fo.unit_price
 FROM frame_orders fo 
 WHERE fo.frameorder_id = fodc.frameorder_id;
@@ -310,11 +302,11 @@ SET count = fodc.count
 FROM fod_count fodc
 WHERE fod.frameorder_id = fodc.frameorder_id;
 
-ALTER TABLE fod_count ADD COLUMN invoice_total NUMERIC(6, 2);
+ALTER TABLE fod_count ADD COLUMN total_paid NUMERIC(6, 2);
 ALTER TABLE fod_count ADD COLUMN unit_price NUMERIC(6, 2);
 
 UPDATE fod_count fodc
-SET invoice_total = fo.invoice_total,
+SET total_paid = fo.total_paid,
     unit_price = fo.unit_price
 FROM frame_orders fo 
 WHERE fo.frameorder_id = fodc.frameorder_id;
@@ -1414,7 +1406,7 @@ DROP TABLE IF EXISTS frame_sales_dup;
     
 
 -- --------------------------------------------------------------------------------------------------------------------
---  Clean up the remaining duplicates
+--  CLEAN UP the remaining duplicates
 -- --------------------------------------------------------------------------------------------------------------------
 
 --  The previous sorting process is pretty ugly and not *entirely* lock-tight. There are a few remaining duplicates
@@ -1934,7 +1926,7 @@ DROP TABLE IF EXISTS frame_orders_match;
 
 DELETE FROM frame_orders
 WHERE framesale_id IS NULL
-        AND invoice_total / unit_price < 0.25;
+        AND total_paid / unit_price < 0.25;
 
 
 -- --------------------------------------------------------------------------------------------------------------------
@@ -2056,13 +2048,93 @@ WHERE framesale_id IS NULL;
 
 
 -- --------------------------------------------------------------------------------------------------------------------
+-- Identify the employee & provider for each frame order
+-- --------------------------------------------------------------------------------------------------------------------
+
+ALTER TABLE frame_orders ADD COLUMN employee_id INTEGER;
+
+-- Attach an employee ID to every frame order.
+
+UPDATE frame_orders
+SET employee_id = iip.employee_id
+FROM invoiceitems_products iip
+WHERE frame_orders.frameorder_id = iip.frameorder_id;
+
+-- Remove the employee ID where there could be mutiple employees associated with the order.
+
+UPDATE frame_orders
+SET employee_id = NULL
+FROM invoiceitems_products iip1
+        INNER JOIN invoiceitems_products iip2
+        ON iip1.frameorder_id = iip2.frameorder_id
+WHERE frame_orders.frameorder_id = iip1.frameorder_id
+        AND iip1.employee_id != iip2.employee_id;
+        
+-- Where there could be multiple employees for the same order, choose the employee related 
+--      to the invoice for insurance.
+
+UPDATE frame_orders
+SET employee_id = iip1.employee_id
+FROM invoiceitems_products iip1
+        INNER JOIN invoiceitems_products iip2
+        ON iip1.frameorder_id = iip2.frameorder_id
+WHERE frame_orders.frameorder_id = iip1.frameorder_id
+        AND frame_orders.employee_id IS NULL
+        AND iip1.payor_type = 'Insurance'
+        AND iip2.payor_type = 'Patient';
+        
+--  SELECT * FROM frame_orders WHERE employee_id IS NULL;
+
+--  There are so few left, just assign an provider to these and move on.
+        
+UPDATE frame_orders
+SET employee_id = iip.employee_id
+FROM invoiceitems_products iip
+WHERE frame_orders.employee_id IS NULL
+    AND frame_orders.frameorder_id = iip.frameorder_id;
+
+
+-- Repeat the same process for providers.
+
+ALTER TABLE frame_orders ADD COLUMN provider_id INTEGER;
+
+UPDATE frame_orders
+SET provider_id = iip.provider_id
+FROM invoiceitems_products iip
+WHERE frame_orders.frameorder_id = iip.frameorder_id;
+
+UPDATE frame_orders
+SET provider_id = NULL
+FROM invoiceitems_products iip1
+        INNER JOIN invoiceitems_products iip2
+        ON iip1.frameorder_id = iip2.frameorder_id
+WHERE frame_orders.frameorder_id = iip1.frameorder_id
+        AND iip1.provider_id != iip2.provider_id;
+
+UPDATE frame_orders
+SET provider_id = iip1.provider_id
+FROM invoiceitems_products iip1
+        INNER JOIN invoiceitems_products iip2
+        ON iip1.frameorder_id = iip2.frameorder_id
+WHERE frame_orders.frameorder_id = iip1.frameorder_id
+        AND frame_orders.provider_id IS NULL
+        AND iip1.payor_type = 'Insurance'
+        AND iip2.payor_type = 'Patient';
+        
+UPDATE frame_orders
+SET provider_id = iip.provider_id
+FROM invoiceitems_products iip
+WHERE frame_orders.provider_id IS NULL
+    AND frame_orders.frameorder_id = iip.frameorder_id;
+
+
+-- --------------------------------------------------------------------------------------------------------------------
 -- Clean Up
 -- --------------------------------------------------------------------------------------------------------------------
 
 --      Now that all the frame sales have been identified, drop the frame sales table.
 
 DROP TABLE IF EXISTS frame_sales;
-
 
 --      Pare down frame orders to the necessary/relevant columns.
 
@@ -2073,4 +2145,3 @@ ALTER TABLE frame_orders DROP COLUMN IF EXISTS paid_3;
 ALTER TABLE frame_orders DROP COLUMN IF EXISTS paid_4;
 ALTER TABLE frame_orders DROP COLUMN IF EXISTS paid_5;
 ALTER TABLE frame_orders DROP COLUMN IF EXISTS paid_6;
-ALTER TABLE frame_orders RENAME COLUMN invoice_total TO total_paid;
