@@ -15,6 +15,7 @@
 -- Uset these commands via psql in gitbash or similar terminal to load the data from csv files to the database.
 
 /*
+\COPY contacts_inventory FROM 'F:/OpticalSales/Import-CSV/ContactsInventory.csv' DELIMITER ',' CSV HEADER;
 \COPY frame_sales FROM 'F:/OpticalSales/Import-CSV/FrameSales-FullCombined.csv' DELIMITER ',' CSV HEADER;
 \COPY frame_inventory FROM 'F:/OpticalSales/Import-CSV/FrameInventory.csv' DELIMITER ',' CSV HEADER;
 \COPY invoiceitems_other FROM 'F:/OpticalSales/Import-CSV/InvoiceItems-Other.csv' DELIMITER ',' CSV HEADER;
@@ -355,6 +356,7 @@ ALTER TABLE weekly_inventory DROP COLUMN blank_col;
 --  Create save point before moving on to the next step.
 -- --------------------------------------------------------------------------------------------------------------------
 
+DROP TABLE IF EXISTS save1_contacts_inventory;
 DROP TABLE IF EXISTS save1_frame_sales;
 DROP TABLE IF EXISTS save1_frame_inventory;
 DROP TABLE IF EXISTS save1_invoiceitems_other;
@@ -363,6 +365,7 @@ DROP TABLE IF EXISTS save1_invoiceitems_services;
 DROP TABLE IF EXISTS save1_invoices;
 DROP TABLE IF EXISTS save1_weekly_inventory;
 
+CREATE TABLE save1_contacts_inventory AS TABLE contacts_inventory;
 CREATE TABLE save1_frame_sales AS TABLE frame_sales;
 CREATE TABLE save1_frame_inventory AS TABLE frame_inventory;
 CREATE TABLE save1_invoiceitems_other AS TABLE invoiceitems_other;

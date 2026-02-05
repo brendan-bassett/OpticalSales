@@ -7,12 +7,12 @@
 -----------------------------------------------------------------------------------------------------------------------
 */
 
-/*
 
 -- --------------------------------------------------------------------------------------------------------------------
 --  LOAD source data from the previous save point.
 -- --------------------------------------------------------------------------------------------------------------------
 
+DROP TABLE IF EXISTS contacts_inventory;
 DROP TABLE IF EXISTS frame_sales;
 DROP TABLE IF EXISTS frame_inventory;
 DROP TABLE IF EXISTS invoiceitems_other;
@@ -22,16 +22,16 @@ DROP TABLE IF EXISTS invoices;
 DROP TABLE IF EXISTS patients;
 DROP TABLE IF EXISTS weekly_inventory;
 
+CREATE TABLE contacts_inventory AS TABLE save13_contacts_inventory;
 CREATE TABLE frame_sales AS TABLE save13_frame_sales;
 CREATE TABLE frame_inventory AS TABLE save13_frame_inventory;
 CREATE TABLE invoiceitems_other AS TABLE save13_invoiceitems_other;
 CREATE TABLE invoiceitems_products AS TABLE save13_invoiceitems_products;
 CREATE TABLE invoiceitems_services AS TABLE save13_invoiceitems_services;
 CREATE TABLE invoices AS TABLE save13_invoices;
-CREATE TABLE invoices AS TABLE save13_patients;
+CREATE TABLE patients AS TABLE save13_patients;
 CREATE TABLE weekly_inventory AS TABLE save13_weekly_inventory;
 
-*/
 
 -- --------------------------------------------------------------------------------------------------------------------
 --   Clean up null values
@@ -59,10 +59,10 @@ WHERE patient_id IS NULL;
     -- Fill in missing brands in inventory
 
 UPDATE frame_inventory
-SET brand = conversion_manufacturers.brand
-FROM conversion_manufacturers
+SET brand = conversion_framemanufacturers.brand
+FROM conversion_framemanufacturers
 WHERE frame_inventory.brand IS NULL
-    AND frame_inventory.manufacturer = conversion_manufacturers.manufacturer_new;
+    AND frame_inventory.manufacturer = conversion_framemanufacturers.manufacturer_new;
     
 
     -- Fill in missing manufacturers for clip-ons
@@ -87,6 +87,9 @@ SET model = REGEXP_REPLACE(model, '[^a-zA-Z0-9 ]+', '', 'g');
 UPDATE frame_sales
 SET model = REGEXP_REPLACE(model, '[^a-zA-Z0-9 ]+', '', 'g');
 
+UPDATE contacts_inventory
+SET model = REGEXP_REPLACE(model, '[^a-zA-Z0-9 ]+', '', 'g');
+
 UPDATE frame_inventory
 SET model = REGEXP_REPLACE(model, '[^a-zA-Z0-9 ]+', '', 'g');
 
@@ -98,6 +101,9 @@ SET model = LOWER(model);
 UPDATE frame_sales
 SET model = LOWER(model);
 
+UPDATE contacts_inventory
+SET model = LOWER(model);
+
 UPDATE frame_inventory
 SET model = LOWER(model);
 
@@ -107,6 +113,9 @@ UPDATE invoiceitems_products
 SET model = TRIM(model);
 
 UPDATE frame_sales
+SET model = TRIM(model);
+
+UPDATE contacts_inventory
 SET model = TRIM(model);
 
 UPDATE frame_inventory
@@ -124,9 +133,9 @@ SET model = TRIM(model);
 ALTER TABLE frame_sales ADD COLUMN brand VARCHAR;
 
 UPDATE frame_sales
-SET brand = conversion_manufacturers.brand
-FROM conversion_manufacturers
-WHERE frame_sales.manufacturer = conversion_manufacturers.manufacturer_new;
+SET brand = conversion_framemanufacturers.brand
+FROM conversion_framemanufacturers
+WHERE frame_sales.manufacturer = conversion_framemanufacturers.manufacturer_new;
 
 -- Sort through the manufacturers with multiple brands
 
@@ -176,10 +185,10 @@ WHERE frame_sales.brand = '-Ramassia-'
 -- Fill in missing brands within Weekly Inventory
 
 UPDATE weekly_inventory
-SET brand = conversion_manufacturers.brand
-FROM conversion_manufacturers
+SET brand = conversion_framemanufacturers.brand
+FROM conversion_framemanufacturers
 WHERE weekly_inventory.brand IS NULL
-        AND weekly_inventory.manufacturer = conversion_manufacturers.manufacturer_new;
+        AND weekly_inventory.manufacturer = conversion_framemanufacturers.manufacturer_new;
 
 -- Sort through the manufacturers with multiple brands
 
@@ -228,10 +237,10 @@ WHERE weekly_inventory.brand = '-Ramassia-'
 -- Fill in missing brands within Invoice Items - Products
 
 UPDATE invoiceitems_products
-SET brand = conversion_manufacturers.brand
-FROM conversion_manufacturers
+SET brand = conversion_framemanufacturers.brand
+FROM conversion_framemanufacturers
 WHERE invoiceitems_products.brand IS NULL
-        AND invoiceitems_products.manufacturer = conversion_manufacturers.manufacturer_new;
+        AND invoiceitems_products.manufacturer = conversion_framemanufacturers.manufacturer_new;
 
 -- Sort through the manufacturers with multiple brands
 
@@ -416,21 +425,67 @@ WHERE i.patient_id = emp.patient_id;
 
 
 -- --------------------------------------------------------------------------------------------------------------------
---  Add a subtotal "paid" column for each invoice item.
+--   Clean up pricing & invoice columns in the invoice items.
 -- --------------------------------------------------------------------------------------------------------------------
 
-ALTER TABLE invoiceitems_products ADD COLUMN paid NUMERIC(6, 2);
-ALTER TABLE invoiceitems_other ADD COLUMN paid NUMERIC(6, 2);
-ALTER TABLE invoiceitems_services ADD COLUMN paid NUMERIC(6, 2);
+
+--  Add a subtotal "full_price" column for each invoice item.
+
+ALTER TABLE invoiceitems_products ADD COLUMN full_price NUMERIC(8, 2);
+ALTER TABLE invoiceitems_other ADD COLUMN full_price NUMERIC(8, 2);
+ALTER TABLE invoiceitems_services ADD COLUMN full_price NUMERIC(8, 2);
 
 UPDATE invoiceitems_products
-SET paid = unit_price + discounts + adjustments;
+SET full_price = unit_price * qty;
 
 UPDATE invoiceitems_other
-SET paid = unit_price + discounts + adjustments;
+SET full_price = unit_price * qty;
 
 UPDATE invoiceitems_services
-SET paid = unit_price + discounts + adjustments;
+SET full_price = unit_price * qty;
+
+
+--  Add a "paid" column for each invoice item.
+
+ALTER TABLE invoiceitems_products ADD COLUMN paid NUMERIC(8, 2);
+ALTER TABLE invoiceitems_other ADD COLUMN paid NUMERIC(8, 2);
+ALTER TABLE invoiceitems_services ADD COLUMN paid NUMERIC(8, 2);
+
+UPDATE invoiceitems_products
+SET paid = extended_price + adjustments;
+
+UPDATE invoiceitems_other
+SET paid = extended_price + adjustments;
+
+UPDATE invoiceitems_services
+SET paid = extended_price + adjustments;
+
+
+--      So now we have the folowing order of operations for pricing, discounts, etc of each product invoice item.
+
+--      unit_price * qty = full_price
+--      full_price - discounts = extended_price
+--      extended_price - adjustments = paid
+
+--      "paid" is the amount that the insurance or patient payor is expected to pay for this item.
+--      It does not represent the actual payment on this item if there still remains a balance due.
+
+
+--      *** Remove confusing/unnecessary columns. ***
+
+--      "Balance" here represents the amount due after a payment is applied TO THIS ITEM DIRECTLY.
+--      Payments can be applied either to an invoice item on the individual line, or as a whole to the entire invoice.
+--      This means that the "balance" column can be misleading. We will drop it then so it doesnt create confusion later.
+
+ALTER TABLE invoiceitems_products DROP COLUMN balance;
+ALTER TABLE invoiceitems_other DROP COLUMN balance;
+ALTER TABLE invoiceitems_services DROP COLUMN balance;
+
+--      Retail & Wholesale indicates the value of the product at the time the data was sourced,
+--      NOT THE ACTUAL AMOUNT AT THE TIME OF TRANSACTION. These can also be misleading, so we will drop them.
+
+ALTER TABLE invoiceitems_products DROP COLUMN retail;
+ALTER TABLE invoiceitems_products DROP COLUMN wholesale;
 
 
 -- --------------------------------------------------------------------------------------------------------------------
@@ -654,6 +709,7 @@ WHERE patients.patient_id = invoices.patient_id;
 --  Create save point before moving on to the next step.
 -- --------------------------------------------------------------------------------------------------------------------
 
+DROP TABLE IF EXISTS save2_contacts_inventory;
 DROP TABLE IF EXISTS save2_frame_sales;
 DROP TABLE IF EXISTS save2_frame_inventory;
 DROP TABLE IF EXISTS save2_invoiceitems_other;
@@ -663,6 +719,7 @@ DROP TABLE IF EXISTS save2_invoices;
 DROP TABLE IF EXISTS save2_patients;
 DROP TABLE IF EXISTS save2_weekly_inventory;
 
+CREATE TABLE save2_contacts_inventory AS TABLE contacts_inventory;
 CREATE TABLE save2_frame_sales AS TABLE frame_sales;
 CREATE TABLE save2_frame_inventory AS TABLE frame_inventory;
 CREATE TABLE save2_invoiceitems_other AS TABLE invoiceitems_other;

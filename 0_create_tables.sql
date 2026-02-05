@@ -13,6 +13,15 @@
 -- --------------------------------------------------------------------------------------------------------------------
 	
 
+DROP TABLE IF EXISTS contacts_inventory;
+CREATE TABLE contacts_inventory (
+
+    model VARCHAR,
+    modality VARCHAR,
+    category VARCHAR,
+    qty SMALLINT
+);
+
 DROP TABLE IF EXISTS frame_sales;
 CREATE TABLE frame_sales (
 

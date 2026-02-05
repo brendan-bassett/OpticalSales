@@ -1,7 +1,7 @@
 
 /*
 -----------------------------------------------------------------------------------------------------------------------
-        4. Identify Exams
+        3.1 IDENTIFY EXAMS
             
        Group the invoice items that represent individual exams, along with their commonly associated services.
 -----------------------------------------------------------------------------------------------------------------------
@@ -427,34 +427,40 @@ FROM invoiceitems_services ii
 WHERE exams.exam_item_id_1 = ii.invoiceitem_id;
 
 UPDATE exams
-SET exam_paid = exam_paid + ii.paid
+SET exam_paid = ii.paid
 FROM invoiceitems_services ii
-WHERE exams.exam_item_id_1 = ii.invoiceitem_id;
+WHERE exams.exam_item_id_1 = ii.invoiceitem_id
+        AND ii.paid IS NOT NULL;
 
 UPDATE exams
 SET exam_paid = exam_paid + ii.paid
 FROM invoiceitems_services ii
-WHERE exams.exam_item_id_2 = ii.invoiceitem_id;
+WHERE exams.exam_item_id_2 = ii.invoiceitem_id
+        AND ii.paid IS NOT NULL;
 
 UPDATE exams
 SET exam_paid = exam_paid + ii.paid
 FROM invoiceitems_services ii
-WHERE exams.exam_item_id_3 = ii.invoiceitem_id;
+WHERE exams.exam_item_id_3 = ii.invoiceitem_id
+        AND ii.paid IS NOT NULL;
 
 UPDATE exams
 SET exam_paid = exam_paid + ii.paid
 FROM invoiceitems_services ii
-WHERE exams.exam_item_id_4 = ii.invoiceitem_id;
+WHERE exams.exam_item_id_4 = ii.invoiceitem_id
+        AND ii.paid IS NOT NULL;
 
 UPDATE exams
 SET exam_paid = exam_paid + ii.paid
 FROM invoiceitems_services ii
-WHERE exams.exam_item_id_5 = ii.invoiceitem_id;
+WHERE exams.exam_item_id_5 = ii.invoiceitem_id
+        AND ii.paid IS NOT NULL;
 
 UPDATE exams
 SET exam_paid = exam_paid + ii.paid
 FROM invoiceitems_services ii
-WHERE exams.exam_item_id_6 = ii.invoiceitem_id;
+WHERE exams.exam_item_id_6 = ii.invoiceitem_id
+        AND ii.paid IS NOT NULL;
 
 
 -- Refractions
@@ -465,34 +471,40 @@ FROM invoiceitems_services ii
 WHERE exams.refraction_item_id_1 = ii.invoiceitem_id;
 
 UPDATE exams
-SET refraction_paid = refraction_paid + ii.paid
+SET refraction_paid = ii.paid
 FROM invoiceitems_services ii
-WHERE exams.refraction_item_id_1 = ii.invoiceitem_id;
+WHERE exams.refraction_item_id_1 = ii.invoiceitem_id
+        AND ii.paid IS NOT NULL;
 
 UPDATE exams
 SET refraction_paid = refraction_paid + ii.paid
 FROM invoiceitems_services ii
-WHERE exams.refraction_item_id_2 = ii.invoiceitem_id;
+WHERE exams.refraction_item_id_2 = ii.invoiceitem_id
+        AND ii.paid IS NOT NULL;
 
 UPDATE exams
 SET refraction_paid = refraction_paid + ii.paid
 FROM invoiceitems_services ii
-WHERE exams.refraction_item_id_3 = ii.invoiceitem_id;
+WHERE exams.refraction_item_id_3 = ii.invoiceitem_id
+        AND ii.paid IS NOT NULL;
 
 UPDATE exams
 SET refraction_paid = refraction_paid + ii.paid
 FROM invoiceitems_services ii
-WHERE exams.refraction_item_id_4 = ii.invoiceitem_id;
+WHERE exams.refraction_item_id_4 = ii.invoiceitem_id
+        AND ii.paid IS NOT NULL;
 
 UPDATE exams
 SET refraction_paid = refraction_paid + ii.paid
 FROM invoiceitems_services ii
-WHERE exams.refraction_item_id_5 = ii.invoiceitem_id;
+WHERE exams.refraction_item_id_5 = ii.invoiceitem_id
+        AND ii.paid IS NOT NULL;
 
 UPDATE exams
 SET refraction_paid = refraction_paid + ii.paid
 FROM invoiceitems_services ii
-WHERE exams.refraction_item_id_6 = ii.invoiceitem_id;
+WHERE exams.refraction_item_id_6 = ii.invoiceitem_id
+        AND ii.paid IS NOT NULL;
 
 
 -- CL FIT
@@ -503,34 +515,40 @@ FROM invoiceitems_services ii
 WHERE exams.clfit_item_id_1 = ii.invoiceitem_id;
 
 UPDATE exams
-SET clfit_paid = clfit_paid + ii.paid
+SET clfit_paid = ii.paid
 FROM invoiceitems_services ii
-WHERE exams.clfit_item_id_1 = ii.invoiceitem_id;
+WHERE exams.clfit_item_id_1 = ii.invoiceitem_id
+        AND ii.paid IS NOT NULL;
 
 UPDATE exams
 SET clfit_paid = clfit_paid + ii.paid
 FROM invoiceitems_services ii
-WHERE exams.clfit_item_id_2 = ii.invoiceitem_id;
+WHERE exams.clfit_item_id_2 = ii.invoiceitem_id
+        AND ii.paid IS NOT NULL;
 
 UPDATE exams
 SET clfit_paid = clfit_paid + ii.paid
 FROM invoiceitems_services ii
-WHERE exams.clfit_item_id_3 = ii.invoiceitem_id;
+WHERE exams.clfit_item_id_3 = ii.invoiceitem_id
+        AND ii.paid IS NOT NULL;
 
 UPDATE exams
 SET clfit_paid = clfit_paid + ii.paid
 FROM invoiceitems_services ii
-WHERE exams.clfit_item_id_4 = ii.invoiceitem_id;
+WHERE exams.clfit_item_id_4 = ii.invoiceitem_id
+        AND ii.paid IS NOT NULL;
 
 UPDATE exams
 SET clfit_paid = clfit_paid + ii.paid
 FROM invoiceitems_services ii
-WHERE exams.clfit_item_id_5 = ii.invoiceitem_id;
+WHERE exams.clfit_item_id_5 = ii.invoiceitem_id
+        AND ii.paid IS NOT NULL;
 
 UPDATE exams
 SET clfit_paid = clfit_paid + ii.paid
 FROM invoiceitems_services ii
-WHERE exams.clfit_item_id_6 = ii.invoiceitem_id;
+WHERE exams.clfit_item_id_6 = ii.invoiceitem_id
+        AND ii.paid IS NOT NULL;
 
 
 -- Imaging
@@ -541,31 +559,129 @@ FROM invoiceitems_services ii
 WHERE exams.imaging_item_id_1 = ii.invoiceitem_id;
 
 UPDATE exams
-SET imaging_paid = imaging_paid + ii.paid
+SET imaging_paid = ii.paid
 FROM invoiceitems_services ii
-WHERE exams.imaging_item_id_1 = ii.invoiceitem_id;
+WHERE exams.imaging_item_id_1 = ii.invoiceitem_id
+        AND ii.paid IS NOT NULL;
 
 UPDATE exams
 SET imaging_paid = imaging_paid + ii.paid
 FROM invoiceitems_services ii
-WHERE exams.imaging_item_id_2 = ii.invoiceitem_id;
+WHERE exams.imaging_item_id_2 = ii.invoiceitem_id
+        AND ii.paid IS NOT NULL;
 
 UPDATE exams
 SET imaging_paid = imaging_paid + ii.paid
 FROM invoiceitems_services ii
-WHERE exams.imaging_item_id_3 = ii.invoiceitem_id;
+WHERE exams.imaging_item_id_3 = ii.invoiceitem_id
+        AND ii.paid IS NOT NULL;
 
 UPDATE exams
 SET imaging_paid = imaging_paid + ii.paid
 FROM invoiceitems_services ii
-WHERE exams.imaging_item_id_4 = ii.invoiceitem_id;
+WHERE exams.imaging_item_id_4 = ii.invoiceitem_id
+        AND ii.paid IS NOT NULL;
 
 UPDATE exams
 SET imaging_paid = imaging_paid + ii.paid
 FROM invoiceitems_services ii
-WHERE exams.imaging_item_id_5 = ii.invoiceitem_id;
+WHERE exams.imaging_item_id_5 = ii.invoiceitem_id
+        AND ii.paid IS NOT NULL;
 
 UPDATE exams
 SET imaging_paid = imaging_paid + ii.paid
 FROM invoiceitems_services ii
-WHERE exams.imaging_item_id_6 = ii.invoiceitem_id;
+WHERE exams.imaging_item_id_6 = ii.invoiceitem_id
+        AND ii.paid IS NOT NULL;
+
+
+-- --------------------------------------------------------------------------------------------------------------------
+-- Identify the location
+-- --------------------------------------------------------------------------------------------------------------------
+
+ALTER TABLE exams ADD COLUMN location VARCHAR;
+
+UPDATE exams
+SET location = iis.location
+FROM invoiceitems_services iis
+WHERE exams.exam_item_id_1 = iis.invoiceitem_id;
+
+
+-- --------------------------------------------------------------------------------------------------------------------
+-- Attach exam ID to each invoice item
+-- --------------------------------------------------------------------------------------------------------------------
+
+ALTER TABLE invoiceitems_services ADD COLUMN IF NOT EXISTS exam_id INTEGER;
+
+UPDATE invoiceitems_services
+SET exam_id = exams.exam_id
+FROM exams
+WHERE invoiceitems_services.invoiceitem_id = exams.exam_item_id_1
+        OR invoiceitems_services.invoiceitem_id = exams.exam_item_id_2
+        OR invoiceitems_services.invoiceitem_id = exams.exam_item_id_3
+        OR invoiceitems_services.invoiceitem_id = exams.exam_item_id_4
+        OR invoiceitems_services.invoiceitem_id = exams.exam_item_id_5
+        OR invoiceitems_services.invoiceitem_id = exams.exam_item_id_6;
+        
+UPDATE invoiceitems_services
+SET exam_id = exams.exam_id
+FROM exams
+WHERE invoiceitems_services.invoiceitem_id = exams.refraction_item_id_1
+        OR invoiceitems_services.invoiceitem_id = exams.refraction_item_id_2
+        OR invoiceitems_services.invoiceitem_id = exams.refraction_item_id_3
+        OR invoiceitems_services.invoiceitem_id = exams.refraction_item_id_4
+        OR invoiceitems_services.invoiceitem_id = exams.refraction_item_id_5
+        OR invoiceitems_services.invoiceitem_id = exams.refraction_item_id_6;
+        
+UPDATE invoiceitems_services
+SET exam_id = exams.exam_id
+FROM exams
+WHERE invoiceitems_services.invoiceitem_id = exams.clfit_item_id_1
+        OR invoiceitems_services.invoiceitem_id = exams.clfit_item_id_2
+        OR invoiceitems_services.invoiceitem_id = exams.clfit_item_id_3
+        OR invoiceitems_services.invoiceitem_id = exams.clfit_item_id_4
+        OR invoiceitems_services.invoiceitem_id = exams.clfit_item_id_5
+        OR invoiceitems_services.invoiceitem_id = exams.clfit_item_id_6;
+
+UPDATE invoiceitems_services
+SET exam_id = exams.exam_id
+FROM exams
+WHERE invoiceitems_services.invoiceitem_id = exams.imaging_item_id_1
+        OR invoiceitems_services.invoiceitem_id = exams.imaging_item_id_2
+        OR invoiceitems_services.invoiceitem_id = exams.imaging_item_id_3
+        OR invoiceitems_services.invoiceitem_id = exams.imaging_item_id_4
+        OR invoiceitems_services.invoiceitem_id = exams.imaging_item_id_5
+        OR invoiceitems_services.invoiceitem_id = exams.imaging_item_id_6;
+
+
+-- --------------------------------------------------------------------------------------------------------------------
+-- Clean up unnecessary columns
+-- --------------------------------------------------------------------------------------------------------------------
+
+ALTER TABLE exams DROP COLUMN IF EXISTS exam_item_id_1;
+ALTER TABLE exams DROP COLUMN IF EXISTS exam_item_id_2;
+ALTER TABLE exams DROP COLUMN IF EXISTS exam_item_id_3;
+ALTER TABLE exams DROP COLUMN IF EXISTS exam_item_id_4;
+ALTER TABLE exams DROP COLUMN IF EXISTS exam_item_id_5;
+ALTER TABLE exams DROP COLUMN IF EXISTS exam_item_id_6;
+
+ALTER TABLE exams DROP COLUMN IF EXISTS refraction_item_id_1;
+ALTER TABLE exams DROP COLUMN IF EXISTS refraction_item_id_2;
+ALTER TABLE exams DROP COLUMN IF EXISTS refraction_item_id_3;
+ALTER TABLE exams DROP COLUMN IF EXISTS refraction_item_id_4;
+ALTER TABLE exams DROP COLUMN IF EXISTS refraction_item_id_5;
+ALTER TABLE exams DROP COLUMN IF EXISTS refraction_item_id_6;
+
+ALTER TABLE exams DROP COLUMN IF EXISTS clfit_item_id_1;
+ALTER TABLE exams DROP COLUMN IF EXISTS clfit_item_id_2;
+ALTER TABLE exams DROP COLUMN IF EXISTS clfit_item_id_3;
+ALTER TABLE exams DROP COLUMN IF EXISTS clfit_item_id_4;
+ALTER TABLE exams DROP COLUMN IF EXISTS clfit_item_id_5;
+ALTER TABLE exams DROP COLUMN IF EXISTS clfit_item_id_6;
+
+ALTER TABLE exams DROP COLUMN IF EXISTS imaging_item_id_1;
+ALTER TABLE exams DROP COLUMN IF EXISTS imaging_item_id_2;
+ALTER TABLE exams DROP COLUMN IF EXISTS imaging_item_id_3;
+ALTER TABLE exams DROP COLUMN IF EXISTS imaging_item_id_4;
+ALTER TABLE exams DROP COLUMN IF EXISTS imaging_item_id_5;
+ALTER TABLE exams DROP COLUMN IF EXISTS imaging_item_id_6;

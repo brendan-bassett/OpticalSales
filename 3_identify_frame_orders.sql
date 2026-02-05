@@ -2,14 +2,14 @@
 
 /*
 -----------------------------------------------------------------------------------------------------------------------
-        3. IDENTIFY FRAME SALES
+        3.1 IDENTIFY FRAME ORDERS
             
-       Group the invoice items that represent individual frame sales. Then identify the inventory item that corresponds
-        to each sale.
+       Group the invoice items that represent individual frame orders. Then identify the inventory item that 
+        corresponds to each order.
 -----------------------------------------------------------------------------------------------------------------------
 */
 
-
+/*
 
 -- --------------------------------------------------------------------------------------------------------------------
 --  LOAD from the previous save point.
@@ -57,6 +57,7 @@ SELECT setval(pg_get_serial_sequence('weekly_inventory', 'weeklyinventory_id'),
               false)
     FROM weekly_inventory;
 
+*/
 
 -- --------------------------------------------------------------------------------------------------------------------
 -- Indicate which groups of invoices refer to the same frame orders.
@@ -94,12 +95,12 @@ WHERE iip.service_date = fo.service_date
     AND iip.model = fo.model
     AND iip.patient_id = fo.patient_id;
 
-ALTER TABLE frame_orders ADD COLUMN invoiceitem_id_1 INTEGER DEFAULT 0;
-ALTER TABLE frame_orders ADD COLUMN invoiceitem_id_2 INTEGER DEFAULT 0;
-ALTER TABLE frame_orders ADD COLUMN invoiceitem_id_3 INTEGER DEFAULT 0;
-ALTER TABLE frame_orders ADD COLUMN invoiceitem_id_4 INTEGER DEFAULT 0;
-ALTER TABLE frame_orders ADD COLUMN invoiceitem_id_5 INTEGER DEFAULT 0;
-ALTER TABLE frame_orders ADD COLUMN invoiceitem_id_6 INTEGER DEFAULT 0;
+ALTER TABLE frame_orders ADD COLUMN invoiceitem_id_1 INTEGER DEFAULT -1;
+ALTER TABLE frame_orders ADD COLUMN invoiceitem_id_2 INTEGER DEFAULT -1;
+ALTER TABLE frame_orders ADD COLUMN invoiceitem_id_3 INTEGER DEFAULT -1;
+ALTER TABLE frame_orders ADD COLUMN invoiceitem_id_4 INTEGER DEFAULT -1;
+ALTER TABLE frame_orders ADD COLUMN invoiceitem_id_5 INTEGER DEFAULT -1;
+ALTER TABLE frame_orders ADD COLUMN invoiceitem_id_6 INTEGER DEFAULT -1;
 
 ALTER TABLE frame_orders ADD COLUMN paid_1 NUMERIC(6, 2);
 ALTER TABLE frame_orders ADD COLUMN paid_2 NUMERIC(6, 2);
@@ -188,7 +189,7 @@ WHERE fo.service_date = iip.service_date
 -- Identify the frame orders that may contain sales of multiple similar frames.
 -- --------------------------------------------------------------------------------------------------------------------
 
-ALTER TABLE frame_orders ADD COLUMN total_paid NUMERIC(7, 2);
+ALTER TABLE frame_orders ADD COLUMN total_paid NUMERIC(7, 2) DEFAULT 0.00;
 
 UPDATE frame_orders
 SET total_paid = paid_1;
@@ -255,7 +256,7 @@ SET count = fodc.count
 FROM fod_count fodc
 WHERE fod.frameorder_id = fodc.frameorder_id;
 
-ALTER TABLE fod_count ADD COLUMN total_paid NUMERIC(6, 2);
+ALTER TABLE fod_count ADD COLUMN total_paid NUMERIC(8, 2);
 ALTER TABLE fod_count ADD COLUMN unit_price NUMERIC(6, 2);
 
 UPDATE fod_count fodc
@@ -302,7 +303,7 @@ SET count = fodc.count
 FROM fod_count fodc
 WHERE fod.frameorder_id = fodc.frameorder_id;
 
-ALTER TABLE fod_count ADD COLUMN total_paid NUMERIC(6, 2);
+ALTER TABLE fod_count ADD COLUMN total_paid NUMERIC(8, 2);
 ALTER TABLE fod_count ADD COLUMN unit_price NUMERIC(6, 2);
 
 UPDATE fod_count fodc
@@ -365,9 +366,9 @@ CREATE TABLE fod_3 (
     payor_type_1 VARCHAR,
     payor_type_2 VARCHAR,
     payor_type_3 VARCHAR,
-    paid_1 NUMERIC(6, 2),
-    paid_2 NUMERIC(6, 2),
-    paid_3 NUMERIC(6, 2)
+    paid_1 NUMERIC(8, 2),
+    paid_2 NUMERIC(8, 2),
+    paid_3 NUMERIC(8, 2)
 );
 
 INSERT INTO fod_3
@@ -1928,6 +1929,8 @@ DELETE FROM frame_orders
 WHERE framesale_id IS NULL
         AND total_paid / unit_price < 0.25;
 
+--       87 frame orders are dropped here.
+
 
 -- --------------------------------------------------------------------------------------------------------------------
 -- Match each frame order with a corresponding frame inventory number.
@@ -2048,6 +2051,22 @@ WHERE framesale_id IS NULL;
 
 
 -- --------------------------------------------------------------------------------------------------------------------
+--      Clean up frame order IDs in the invoice items table
+-- --------------------------------------------------------------------------------------------------------------------
+
+UPDATE invoiceitems_products iip
+SET frameorder_id = frame_orders.frameorder_id
+FROM frame_orders
+WHERE iip.type = 'Eyeglass Frames'
+        AND (iip.invoiceitem_id = frame_orders.invoiceitem_id_1
+                OR iip.invoiceitem_id = frame_orders.invoiceitem_id_2
+                OR iip.invoiceitem_id = frame_orders.invoiceitem_id_3
+                OR iip.invoiceitem_id = frame_orders.invoiceitem_id_4
+                OR iip.invoiceitem_id = frame_orders.invoiceitem_id_5
+                OR iip.invoiceitem_id = frame_orders.invoiceitem_id_6);
+
+
+-- --------------------------------------------------------------------------------------------------------------------
 -- Identify the employee & provider for each frame order
 -- --------------------------------------------------------------------------------------------------------------------
 
@@ -2129,6 +2148,60 @@ WHERE frame_orders.provider_id IS NULL
 
 
 -- --------------------------------------------------------------------------------------------------------------------
+--      Identify primary payor
+-- --------------------------------------------------------------------------------------------------------------------
+
+ALTER TABLE frame_orders DROP COLUMN IF EXISTS primary_payor;
+ALTER TABLE frame_orders ADD COLUMN primary_payor VARCHAR DEFAULT 'Patient';
+
+UPDATE frame_orders
+SET primary_payor = 'Insurance'
+FROM invoiceitems_products iip
+WHERE frame_orders.frameorder_id = iip.frameorder_id
+        AND iip.payor_type = 'Insurance'
+        AND iip.paid > 0.00;
+
+UPDATE frame_orders
+SET primary_payor = iip.insurance_name
+FROM invoiceitems_products iip
+WHERE frame_orders.primary_payor = 'Insurance'
+        AND frame_orders.frameorder_id = iip.frameorder_id
+        AND iip.payor_type = 'Insurance'
+        AND iip.paid > 0.00;
+
+UPDATE frame_orders
+SET primary_payor = 'Private Pay'
+WHERE frame_orders.primary_payor = 'Patient';
+
+SELECT COUNT(*), primary_payor FROM frame_orders
+GROUP BY primary_payor
+ORDER BY COUNT(*) DESC;
+
+
+-- --------------------------------------------------------------------------------------------------------------------
+--      Total the amount paid by patient vs insurance
+-- --------------------------------------------------------------------------------------------------------------------
+
+ALTER TABLE frame_orders DROP COLUMN IF EXISTS pt_paid;
+ALTER TABLE frame_orders ADD COLUMN pt_paid NUMERIC(6, 2) DEFAULT 0.00;
+
+ALTER TABLE frame_orders DROP COLUMN IF EXISTS insurance_paid;
+ALTER TABLE frame_orders ADD COLUMN insurance_paid NUMERIC(6, 2) DEFAULT 0.00;
+
+UPDATE frame_orders
+SET pt_paid = pt_paid + iip.paid
+FROM invoiceitems_products iip
+WHERE frame_orders.frameorder_id = iip.frameorder_id
+        AND iip.payor_type = 'Patient';
+        
+UPDATE frame_orders
+SET insurance_paid = insurance_paid + iip.paid
+FROM invoiceitems_products iip
+WHERE frame_orders.frameorder_id = iip.frameorder_id
+        AND iip.payor_type = 'Insurance';
+
+
+-- --------------------------------------------------------------------------------------------------------------------
 -- Clean Up
 -- --------------------------------------------------------------------------------------------------------------------
 
@@ -2139,9 +2212,40 @@ DROP TABLE IF EXISTS frame_sales;
 --      Pare down frame orders to the necessary/relevant columns.
 
 ALTER TABLE frame_orders DROP COLUMN IF EXISTS framesale_id;
+
 ALTER TABLE frame_orders DROP COLUMN IF EXISTS paid_1;
 ALTER TABLE frame_orders DROP COLUMN IF EXISTS paid_2;
 ALTER TABLE frame_orders DROP COLUMN IF EXISTS paid_3;
 ALTER TABLE frame_orders DROP COLUMN IF EXISTS paid_4;
 ALTER TABLE frame_orders DROP COLUMN IF EXISTS paid_5;
 ALTER TABLE frame_orders DROP COLUMN IF EXISTS paid_6;
+
+ALTER TABLE frame_orders DROP COLUMN IF EXISTS invoiceitem_id_1;
+ALTER TABLE frame_orders DROP COLUMN IF EXISTS invoiceitem_id_2;
+ALTER TABLE frame_orders DROP COLUMN IF EXISTS invoiceitem_id_3;
+ALTER TABLE frame_orders DROP COLUMN IF EXISTS invoiceitem_id_4;
+ALTER TABLE frame_orders DROP COLUMN IF EXISTS invoiceitem_id_5;
+ALTER TABLE frame_orders DROP COLUMN IF EXISTS invoiceitem_id_6;
+
+-- ------------------------------------------
+--------------------------------------------------------------------------
+--  Create save point before moving on to the next step.
+-- --------------------------------------------------------------------------------------------------------------------
+
+DROP TABLE IF EXISTS save3_contacts_inventory;
+DROP TABLE IF EXISTS save3_frame_inventory;
+DROP TABLE IF EXISTS save3_invoiceitems_other;
+DROP TABLE IF EXISTS save3_invoiceitems_products;
+DROP TABLE IF EXISTS save3_invoiceitems_services;
+DROP TABLE IF EXISTS save3_invoices;
+DROP TABLE IF EXISTS save3_patients;
+DROP TABLE IF EXISTS save3_weekly_inventory;
+
+CREATE TABLE save3_contacts_inventory AS TABLE contacts_inventory;
+CREATE TABLE save3_frame_inventory AS TABLE frame_inventory;
+CREATE TABLE save3_invoiceitems_other AS TABLE invoiceitems_other;
+CREATE TABLE save3_invoiceitems_products AS TABLE invoiceitems_products;
+CREATE TABLE save3_invoiceitems_services AS TABLE invoiceitems_services;
+CREATE TABLE save3_invoices AS TABLE invoices;
+CREATE TABLE save3_patients AS TABLE patients;
+CREATE TABLE save3_weekly_inventory AS TABLE weekly_inventory;
