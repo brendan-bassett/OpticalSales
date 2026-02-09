@@ -74,7 +74,6 @@ CREATE TABLE exams (
     provider_id INTEGER,
     location VARCHAR,
 
-    private_pay BOOLEAN DEFAULT False,
     total_price NUMERIC(6, 2) DEFAULT 0.00,
     total_paid NUMERIC(6, 2) DEFAULT 0.00,
     patient_paid NUMERIC(6, 2) DEFAULT 0.00,
@@ -475,7 +474,7 @@ WHERE insurance_name_secondary = 'Medicare';
 --  Determine which exams are private pay
 
 UPDATE exams
-SET private_pay = True
+SET insurance_name_primary = 'Private Pay'
 WHERE insurance_name_primary IS NULL;
 
 
@@ -548,7 +547,7 @@ SET exam_paid_insurance_primary = (SELECT SUM(ii.paid)
                                     FROM invoiceitems_exams_paid_insurance ii
                                     WHERE exams.exam_id = ii.exam_id
                                         AND exams.insurance_name_primary = ii.insurance_name)
-WHERE exams.private_pay = False;
+WHERE exams.insurance_name_primary != 'Private Pay';
 
 
 UPDATE exams
@@ -556,21 +555,21 @@ SET refraction_paid_insurance_primary = (SELECT SUM(ii.paid)
                                         FROM invoiceitems_refractions_paid_insurance ii
                                         WHERE exams.exam_id = ii.exam_id
                                             AND exams.insurance_name_primary = ii.insurance_name)
-WHERE exams.private_pay = False;
+WHERE exams.insurance_name_primary != 'Private Pay';
 
 UPDATE exams
 SET clfit_paid_insurance_primary = (SELECT SUM(ii.paid) 
                                     FROM invoiceitems_clfits_paid_insurance ii
                                     WHERE exams.exam_id = ii.exam_id
                                         AND exams.insurance_name_primary = ii.insurance_name)
-WHERE exams.private_pay = False;
+WHERE exams.insurance_name_primary != 'Private Pay';
 
 UPDATE exams
 SET imaging_paid_insurance_primary = (SELECT SUM(ii.paid) 
                                     FROM invoiceitems_imaging_paid_insurance ii
                                     WHERE exams.exam_id = ii.exam_id
                                         AND exams.insurance_name_primary = ii.insurance_name)
-WHERE exams.private_pay = False;
+WHERE exams.insurance_name_primary != 'Private Pay';
 
 UPDATE exams
 SET other_paid_insurance_primary_1 = (SELECT SUM(ii.paid) 
@@ -578,7 +577,7 @@ SET other_paid_insurance_primary_1 = (SELECT SUM(ii.paid)
                                     WHERE exams.exam_id = ii.exam_id
                                         AND exams.other_code_1 = ii.code
                                         AND exams.insurance_name_primary = ii.insurance_name)
-WHERE exams.private_pay = False;
+WHERE exams.insurance_name_primary != 'Private Pay';
 
 UPDATE exams
 SET other_paid_insurance_primary_2 = (SELECT SUM(ii.paid) 
@@ -586,7 +585,7 @@ SET other_paid_insurance_primary_2 = (SELECT SUM(ii.paid)
                                     WHERE exams.exam_id = ii.exam_id
                                         AND exams.other_code_2 = ii.code
                                         AND exams.insurance_name_primary = ii.insurance_name)
-WHERE exams.private_pay = False;
+WHERE exams.insurance_name_primary != 'Private Pay';
 
 UPDATE exams
 SET other_paid_insurance_primary_3 = (SELECT SUM(ii.paid) 
@@ -594,7 +593,7 @@ SET other_paid_insurance_primary_3 = (SELECT SUM(ii.paid)
                                     WHERE exams.exam_id = ii.exam_id
                                         AND exams.other_code_3 = ii.code
                                         AND exams.insurance_name_primary = ii.insurance_name)
-WHERE exams.private_pay = False;
+WHERE exams.insurance_name_primary != 'Private Pay';
 
 
 UPDATE exams SET exam_paid_insurance_primary = 0.00 WHERE exam_paid_insurance_primary IS NULL;
@@ -622,7 +621,7 @@ SET exam_paid_insurance_secondary = (SELECT SUM(ii.paid)
                                     FROM invoiceitems_exams_paid_insurance ii
                                     WHERE exams.exam_id = ii.exam_id
                                         AND exams.insurance_name_secondary = ii.insurance_name)
-WHERE exams.private_pay = False
+WHERE exams.insurance_name_primary != 'Private Pay'
     AND exams.insurance_name_secondary IS NOT NULL;
 
 
@@ -631,7 +630,7 @@ SET refraction_paid_insurance_secondary = (SELECT SUM(ii.paid)
                                         FROM invoiceitems_refractions_paid_insurance ii
                                         WHERE exams.exam_id = ii.exam_id
                                             AND exams.insurance_name_secondary = ii.insurance_name)
-WHERE exams.private_pay = False
+WHERE exams.insurance_name_primary != 'Private Pay'
     AND exams.insurance_name_secondary IS NOT NULL;
 
 UPDATE exams
@@ -639,7 +638,7 @@ SET clfit_paid_insurance_secondary = (SELECT SUM(ii.paid)
                                     FROM invoiceitems_clfits_paid_insurance ii
                                     WHERE exams.exam_id = ii.exam_id
                                         AND exams.insurance_name_secondary = ii.insurance_name)
-WHERE exams.private_pay = False
+WHERE exams.insurance_name_primary != 'Private Pay'
     AND exams.insurance_name_secondary IS NOT NULL;
 
 UPDATE exams
@@ -647,7 +646,7 @@ SET imaging_paid_insurance_secondary = (SELECT SUM(ii.paid)
                                     FROM invoiceitems_imaging_paid_insurance ii
                                     WHERE exams.exam_id = ii.exam_id
                                         AND exams.insurance_name_secondary = ii.insurance_name)
-WHERE exams.private_pay = False
+WHERE exams.insurance_name_primary != 'Private Pay'
     AND exams.insurance_name_secondary IS NOT NULL;
 
 UPDATE exams
@@ -656,7 +655,7 @@ SET other_paid_insurance_secondary_1 = (SELECT SUM(ii.paid)
                                     WHERE exams.exam_id = ii.exam_id
                                         AND exams.other_code_1 = ii.code
                                         AND exams.insurance_name_secondary = ii.insurance_name)
-WHERE exams.private_pay = False
+WHERE exams.insurance_name_primary != 'Private Pay'
     AND exams.insurance_name_secondary IS NOT NULL;
 
 UPDATE exams
@@ -665,7 +664,7 @@ SET other_paid_insurance_secondary_2 = (SELECT SUM(ii.paid)
                                     WHERE exams.exam_id = ii.exam_id
                                         AND exams.other_code_2 = ii.code
                                         AND exams.insurance_name_secondary = ii.insurance_name)
-WHERE exams.private_pay = False
+WHERE exams.insurance_name_primary != 'Private Pay'
     AND exams.insurance_name_secondary IS NOT NULL;
 
 UPDATE exams
@@ -674,7 +673,7 @@ SET other_paid_insurance_secondary_3 = (SELECT SUM(ii.paid)
                                     WHERE exams.exam_id = ii.exam_id
                                         AND exams.other_code_3 = ii.code
                                         AND exams.insurance_name_secondary = ii.insurance_name)
-WHERE exams.private_pay = False
+WHERE exams.insurance_name_primary != 'Private Pay'
     AND exams.insurance_name_secondary IS NOT NULL;
 
 
@@ -709,35 +708,6 @@ SET exam_paid = exam_paid_patient + exam_paid_insurance_primary + exam_paid_insu
 
 UPDATE exams
 SET total_paid = patient_paid + insurance_paid_primary + insurance_paid_secondary;
-
-
--- --------------------------------------------------------------------------------------------------------------------
--- Determine whether the patient purchased contacts, frames, or prescription lenses
--- --------------------------------------------------------------------------------------------------------------------
-
-ALTER TABLE exams ADD COLUMN frames_purchased BOOLEAN DEFAULT False;
-ALTER TABLE exams ADD COLUMN lenses_purchased BOOLEAN DEFAULT False;
-ALTER TABLE exams ADD COLUMN contacts_purchased BOOLEAN DEFAULT False;
-
-UPDATE exams
-SET frames_purchased = True
-FROM frame_orders
-WHERE exams.patient_id = frame_orders.patient_id
-        AND frame_orders.post_date - exams.service_date < 365;
-
-UPDATE exams
-SET lenses_purchased = True
-FROM invoiceitems_lenses iip
-WHERE iip.type = 'Eyeglass Lenses'
-        AND exams.patient_id = iip.patient_id
-        AND iip.post_date - exams.service_date < 365;
-        
-UPDATE exams
-SET contacts_purchased = True
-FROM contacts_orders
-WHERE exams.clfit_code IS NOT NULL
-        AND exams.patient_id = contacts_orders.patient_id
-        AND contacts_orders.date_beginning - exams.service_date < 365;
 
 
 -- --------------------------------------------------------------------------------------------------------------------
@@ -817,6 +787,37 @@ SET other_price_3 = NULL,
     other_paid_insurance_secondary_3 = NULL
 WHERE other_code_3 IS NULL;
 
+
+-- --------------------------------------------------------------------------------------------------------------------
+-- Determine whether the patient purchased contacts, frames, or prescription lenses
+-- --------------------------------------------------------------------------------------------------------------------
+
+ALTER TABLE exams ADD COLUMN frames_purchased BOOLEAN DEFAULT False;
+ALTER TABLE exams ADD COLUMN lenses_purchased BOOLEAN DEFAULT False;
+ALTER TABLE exams ADD COLUMN contacts_purchased BOOLEAN DEFAULT False;
+
+UPDATE exams
+SET frames_purchased = True
+FROM frame_orders
+WHERE exams.patient_id = frame_orders.patient_id
+        AND frame_orders.post_date - exams.service_date < 365;
+
+UPDATE exams
+SET lenses_purchased = True
+FROM invoiceitems_lenses iip
+WHERE iip.type = 'Eyeglass Lenses'
+        AND exams.patient_id = iip.patient_id
+        AND iip.post_date - exams.service_date < 365;
+        
+UPDATE exams
+SET contacts_purchased = True
+FROM contacts_orders
+WHERE exams.clfit_code IS NOT NULL
+        AND exams.patient_id = contacts_orders.patient_id
+        AND contacts_orders.date_beginning - exams.service_date < 365;
+
+
+SELECT * FROM exams LIMIT 100;
 
 -- --------------------------------------------------------------------------------------------------------------------
 -- Clean Up
