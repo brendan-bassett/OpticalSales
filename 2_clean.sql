@@ -32,7 +32,6 @@ CREATE TABLE invoices AS TABLE save13_invoices;
 CREATE TABLE patients AS TABLE save13_patients;
 CREATE TABLE weekly_inventory AS TABLE save13_weekly_inventory;
 
-
 -- --------------------------------------------------------------------------------------------------------------------
 --   Clean up null values
 -- --------------------------------------------------------------------------------------------------------------------
@@ -193,7 +192,7 @@ WHERE weekly_inventory.brand IS NULL
 -- Sort through the manufacturers with multiple brands
 
 UPDATE weekly_inventory
-SET brand = weekly_inventory.brand
+SET brand = frame_inventory.brand
 FROM frame_inventory
 WHERE weekly_inventory.brand = '-Altair-'
         AND frame_inventory.manufacturer = 'Altair'
@@ -206,7 +205,7 @@ WHERE weekly_inventory.brand = '-Altair-'
         AND weekly_inventory.model = 'ch5050';
 
 UPDATE weekly_inventory
-SET brand = weekly_inventory.brand
+SET brand = frame_inventory.brand
 FROM frame_inventory
 WHERE weekly_inventory.brand = '-Etnia-'
         AND frame_inventory.manufacturer = 'Etnia Barcelona'
@@ -220,14 +219,14 @@ WHERE weekly_inventory.brand = '-Luxottica-'
         AND weekly_inventory.model = frame_inventory.model;
 
 UPDATE weekly_inventory
-SET brand = weekly_inventory.brand
+SET brand = frame_inventory.brand
 FROM frame_inventory
 WHERE weekly_inventory.brand = '-Morel-'
         AND frame_inventory.manufacturer = 'Morel'
         AND weekly_inventory.model = frame_inventory.model;
 
 UPDATE weekly_inventory
-SET brand = weekly_inventory.brand
+SET brand = frame_inventory.brand
 FROM frame_inventory
 WHERE weekly_inventory.brand = '-Ramassia-'
         AND frame_inventory.manufacturer = 'Ramassia'
@@ -245,7 +244,7 @@ WHERE invoiceitems_products.brand IS NULL
 -- Sort through the manufacturers with multiple brands
 
 UPDATE invoiceitems_products
-SET brand = invoiceitems_products.brand
+SET brand = frame_inventory.brand
 FROM frame_inventory
 WHERE invoiceitems_products.brand = '-Altair-'
         AND frame_inventory.manufacturer = 'Altair'
@@ -258,7 +257,7 @@ WHERE invoiceitems_products.brand = '-Altair-'
         AND invoiceitems_products.model = 'ch5050';
 
 UPDATE invoiceitems_products
-SET brand = invoiceitems_products.brand
+SET brand = frame_inventory.brand
 FROM frame_inventory
 WHERE invoiceitems_products.brand = '-Etnia-'
         AND frame_inventory.manufacturer = 'Etnia Barcelona'
@@ -272,14 +271,14 @@ WHERE invoiceitems_products.brand = '-Luxottica-'
         AND invoiceitems_products.model = frame_inventory.model;
 
 UPDATE invoiceitems_products
-SET brand = invoiceitems_products.brand
+SET brand = frame_inventory.brand
 FROM frame_inventory
 WHERE invoiceitems_products.brand = '-Morel-'
         AND frame_inventory.manufacturer = 'Morel'
         AND invoiceitems_products.model = frame_inventory.model;
 
 UPDATE invoiceitems_products
-SET brand = invoiceitems_products.brand
+SET brand = frame_inventory.brand
 FROM frame_inventory
 WHERE invoiceitems_products.brand = '-Ramassia-'
         AND frame_inventory.manufacturer = 'Ramassia'
@@ -584,26 +583,7 @@ VALUES ('polarized custom clip',
 
 
 -- --------------------------------------------------------------------------------------------------------------------
---   Convert DOB to age
--- --------------------------------------------------------------------------------------------------------------------
-
-ALTER TABLE invoices DROP COLUMN IF EXISTS pt_dob_var;
-ALTER TABLE invoices RENAME COLUMN pt_dob TO pt_dob_var;
-ALTER TABLE invoices ADD COLUMN pt_dob DATE;
-
-UPDATE invoices
-SET pt_dob = CAST(pt_dob_var AS DATE);
-
-ALTER TABLE invoices ADD COLUMN pt_age SMALLINT;
-
-UPDATE invoices
-SET pt_age = EXTRACT(YEAR FROM AGE(pt_dob, service_date));
-
-ALTER TABLE invoices DROP COLUMN IF EXISTS pt_dob_var;
-
-
--- --------------------------------------------------------------------------------------------------------------------
---   Split duplicates within frame_sales.
+--   Split duplicates within Frame Sales.
 -- --------------------------------------------------------------------------------------------------------------------
 
 DROP TABLE IF EXISTS frame_sales_dup;
@@ -692,6 +672,102 @@ DROP TABLE IF EXISTS frame_sales_dup;
 
 
 -- --------------------------------------------------------------------------------------------------------------------
+--   Further refine contact lens pack sizing
+-- --------------------------------------------------------------------------------------------------------------------
+
+-- Some smaller packaging is getting identified as larger packaging. Sort through these by price.
+
+UPDATE invoiceitems_products
+SET pack_size = 30
+WHERE type = 'Contact Lenses'
+        AND model = 'acuvue 1day moist'
+        AND unit_price < 68;
+
+UPDATE invoiceitems_products
+SET pack_size = 30
+WHERE type = 'Contact Lenses'
+        AND model = 'acuvue 1day moist for astigmatism'
+        AND unit_price < 90;
+
+UPDATE invoiceitems_products
+SET pack_size = 12
+WHERE type = 'Contact Lenses'
+        AND model = 'acuvue oasys biweekly'
+        AND unit_price < 130;
+
+UPDATE invoiceitems_products
+SET pack_size = 30
+WHERE type = 'Contact Lenses'
+        AND model = 'dailies total one'
+        AND unit_price < 95;
+
+UPDATE invoiceitems_products
+SET pack_size = 30
+WHERE type = 'Contact Lenses'
+        AND model = 'soflens daily'
+        AND unit_price < 105;
+
+
+-- --------------------------------------------------------------------------------------------------------------------
+-- Separate the invoice items for contacts and frames.
+-- --------------------------------------------------------------------------------------------------------------------
+
+DROP TABLE IF EXISTS invoiceitems_contacts;
+CREATE TABLE invoiceitems_contacts AS TABLE invoiceitems_products;
+
+DELETE FROM invoiceitems_contacts
+WHERE type != 'Contact Lenses';
+
+
+DROP TABLE IF EXISTS invoiceitems_frames;
+CREATE TABLE invoiceitems_frames AS TABLE invoiceitems_products;
+
+DELETE FROM invoiceitems_frames
+WHERE type != 'Eyeglass Frames';
+
+
+DROP TABLE IF EXISTS invoiceitems_lenses;
+CREATE TABLE invoiceitems_lenses AS TABLE invoiceitems_products WITH NO DATA;
+
+INSERT INTO invoiceitems_lenses
+SELECT * FROM invoiceitems_products
+WHERE type = 'Eyeglass Lenses'
+        OR type = 'Eyeglass Lens Treatments';
+
+
+DROP TABLE IF EXISTS invoiceitems_otherproducts;
+CREATE TABLE invoiceitems_otherproducts AS TABLE invoiceitems_products WITH NO DATA;
+
+INSERT INTO invoiceitems_otherproducts
+SELECT * FROM invoiceitems_products
+WHERE type != 'Eyeglass Lenses'
+        AND type != 'Eyeglass Lens Treatments'
+        AND type != 'Eyeglass Frames'
+        AND type != 'Contact Lenses';
+
+DROP TABLE IF EXISTS invoiceitems_products;
+
+
+-- --------------------------------------------------------------------------------------------------------------------
+--   Convert DOB to age
+-- --------------------------------------------------------------------------------------------------------------------
+
+ALTER TABLE invoices DROP COLUMN IF EXISTS pt_dob_var;
+ALTER TABLE invoices RENAME COLUMN pt_dob TO pt_dob_var;
+ALTER TABLE invoices ADD COLUMN pt_dob DATE;
+
+UPDATE invoices
+SET pt_dob = CAST(pt_dob_var AS DATE);
+
+ALTER TABLE invoices ADD COLUMN pt_age SMALLINT;
+
+UPDATE invoices
+SET pt_age = EXTRACT(YEAR FROM AGE(pt_dob, service_date));
+
+ALTER TABLE invoices DROP COLUMN IF EXISTS pt_dob_var;
+
+
+-- --------------------------------------------------------------------------------------------------------------------
 --  Fill in patient data
 -- --------------------------------------------------------------------------------------------------------------------
 
@@ -712,8 +788,11 @@ WHERE patients.patient_id = invoices.patient_id;
 DROP TABLE IF EXISTS save2_contacts_inventory;
 DROP TABLE IF EXISTS save2_frame_sales;
 DROP TABLE IF EXISTS save2_frame_inventory;
+DROP TABLE IF EXISTS save2_invoiceitems_contacts;
+DROP TABLE IF EXISTS save2_invoiceitems_frames;
+DROP TABLE IF EXISTS save2_invoiceitems_lenses;
 DROP TABLE IF EXISTS save2_invoiceitems_other;
-DROP TABLE IF EXISTS save2_invoiceitems_products;
+DROP TABLE IF EXISTS save2_invoiceitems_otherproducts;
 DROP TABLE IF EXISTS save2_invoiceitems_services;
 DROP TABLE IF EXISTS save2_invoices;
 DROP TABLE IF EXISTS save2_patients;
@@ -722,8 +801,11 @@ DROP TABLE IF EXISTS save2_weekly_inventory;
 CREATE TABLE save2_contacts_inventory AS TABLE contacts_inventory;
 CREATE TABLE save2_frame_sales AS TABLE frame_sales;
 CREATE TABLE save2_frame_inventory AS TABLE frame_inventory;
+CREATE TABLE save2_invoiceitems_contacts AS TABLE invoiceitems_contacts;
+CREATE TABLE save2_invoiceitems_frames AS TABLE invoiceitems_frames;
+CREATE TABLE save2_invoiceitems_lenses AS TABLE invoiceitems_lenses;
 CREATE TABLE save2_invoiceitems_other AS TABLE invoiceitems_other;
-CREATE TABLE save2_invoiceitems_products AS TABLE invoiceitems_products;
+CREATE TABLE save2_invoiceitems_otherproducts AS TABLE invoiceitems_otherproducts;
 CREATE TABLE save2_invoiceitems_services AS TABLE invoiceitems_services;
 CREATE TABLE save2_invoices AS TABLE invoices;
 CREATE TABLE save2_patients AS TABLE patients;

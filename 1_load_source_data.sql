@@ -15,14 +15,14 @@
 -- Uset these commands via psql in gitbash or similar terminal to load the data from csv files to the database.
 
 /*
-\COPY contacts_inventory FROM 'F:/OpticalSales/Import-CSV/ContactsInventory.csv' DELIMITER ',' CSV HEADER;
-\COPY frame_sales FROM 'F:/OpticalSales/Import-CSV/FrameSales-FullCombined.csv' DELIMITER ',' CSV HEADER;
-\COPY frame_inventory FROM 'F:/OpticalSales/Import-CSV/FrameInventory.csv' DELIMITER ',' CSV HEADER;
-\COPY invoiceitems_other FROM 'F:/OpticalSales/Import-CSV/InvoiceItems-Other.csv' DELIMITER ',' CSV HEADER;
-\COPY invoiceitems_products FROM 'F:/OpticalSales/Import-CSV/InvoiceItems-Products.csv' DELIMITER ',' CSV HEADER;
-\COPY invoiceitems_services FROM 'F:/OpticalSales/Import-CSV/InvoiceItems-Services.csv' DELIMITER ',' CSV HEADER;
-\COPY invoices FROM 'F:/OpticalSales/Import-CSV/Invoices.csv' DELIMITER ',' CSV HEADER;
-\COPY weekly_inventory FROM 'F:/OpticalSales/Import-CSV/WeeklyInventory-FullCombined.csv' DELIMITER ',' CSV HEADER;
+        \COPY contacts_inventory FROM 'F:/OpticalSales/Import-CSV/ContactsInventory.csv' DELIMITER ',' CSV HEADER;
+        \COPY frame_sales FROM 'F:/OpticalSales/Import-CSV/FrameSales-FullCombined.csv' DELIMITER ',' CSV HEADER;
+        \COPY frame_inventory FROM 'F:/OpticalSales/Import-CSV/FrameInventory.csv' DELIMITER ',' CSV HEADER;
+        \COPY invoiceitems_other FROM 'F:/OpticalSales/Import-CSV/InvoiceItems-Other.csv' DELIMITER ',' CSV HEADER;
+        \COPY invoiceitems_products FROM 'F:/OpticalSales/Import-CSV/InvoiceItems-Products.csv' DELIMITER ',' CSV HEADER;
+        \COPY invoiceitems_services FROM 'F:/OpticalSales/Import-CSV/InvoiceItems-Services.csv' DELIMITER ',' CSV HEADER;
+        \COPY invoices FROM 'F:/OpticalSales/Import-CSV/Invoices.csv' DELIMITER ',' CSV HEADER;
+        \COPY weekly_inventory FROM 'F:/OpticalSales/Import-CSV/WeeklyInventory-FullCombined.csv' DELIMITER ',' CSV HEADER;
 */
 
 

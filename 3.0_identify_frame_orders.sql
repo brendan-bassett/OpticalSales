@@ -2,7 +2,7 @@
 
 /*
 -----------------------------------------------------------------------------------------------------------------------
-        3.1 IDENTIFY FRAME ORDERS
+        3.0 IDENTIFY FRAME ORDERS
             
        Group the invoice items that represent individual frame orders. Then identify the inventory item that 
         corresponds to each order.
@@ -17,8 +17,11 @@
 
 DROP TABLE IF EXISTS frame_sales;
 DROP TABLE IF EXISTS frame_inventory;
+DROP TABLE IF EXISTS invoiceitems_contacts;
+DROP TABLE IF EXISTS invoiceitems_frames;
+DROP TABLE IF EXISTS invoiceitems_lenses;
 DROP TABLE IF EXISTS invoiceitems_other;
-DROP TABLE IF EXISTS invoiceitems_products;
+DROP TABLE IF EXISTS invoiceitems_otherproducts;
 DROP TABLE IF EXISTS invoiceitems_services;
 DROP TABLE IF EXISTS invoices;
 DROP TABLE IF EXISTS patients;
@@ -26,8 +29,11 @@ DROP TABLE IF EXISTS weekly_inventory;
 
 CREATE TABLE frame_sales AS TABLE save2_frame_sales;
 CREATE TABLE frame_inventory AS TABLE save2_frame_inventory;
+CREATE TABLE invoiceitems_contacts AS TABLE save2_invoiceitems_contacts;
+CREATE TABLE invoiceitems_frames AS TABLE save2_invoiceitems_frames;
+CREATE TABLE invoiceitems_lenses AS TABLE save2_invoiceitems_lenses;
 CREATE TABLE invoiceitems_other AS TABLE save2_invoiceitems_other;
-CREATE TABLE invoiceitems_products AS TABLE save2_invoiceitems_products;
+CREATE TABLE invoiceitems_otherproducts AS TABLE save2_invoiceitems_otherproducts;
 CREATE TABLE invoiceitems_services AS TABLE save2_invoiceitems_services;
 CREATE TABLE invoices AS TABLE save2_invoices;
 CREATE TABLE patients AS TABLE save2_patients;
@@ -37,8 +43,11 @@ CREATE TABLE weekly_inventory AS TABLE save2_weekly_inventory;
 
 ALTER TABLE frame_sales ADD PRIMARY KEY (framesale_id);
 ALTER TABLE frame_inventory ADD PRIMARY KEY (inventory_id);
-ALTER TABLE invoiceitems_products ADD PRIMARY KEY (invoiceitem_id);
+ALTER TABLE invoiceitems_contacts ADD PRIMARY KEY (invoiceitem_id);
+ALTER TABLE invoiceitems_frames ADD PRIMARY KEY (invoiceitem_id);
+ALTER TABLE invoiceitems_lenses ADD PRIMARY KEY (invoiceitem_id);
 ALTER TABLE invoiceitems_other ADD PRIMARY KEY (invoiceitem_id);
+ALTER TABLE invoiceitems_otherproducts ADD PRIMARY KEY (invoiceitem_id);
 ALTER TABLE invoiceitems_services ADD PRIMARY KEY (invoiceitem_id);
 ALTER TABLE invoices ADD PRIMARY KEY (invoice_id);
 ALTER TABLE weekly_inventory ADD PRIMARY KEY (weeklyinventory_id);
@@ -75,19 +84,18 @@ CREATE TABLE frame_orders (
     patient_id BIGINT
 );
 
+ALTER TABLE invoiceitems_frames DROP COLUMN IF EXISTS frameorder_id;
+ALTER TABLE invoiceitems_frames ADD COLUMN frameorder_id INTEGER;
+
+
 INSERT INTO frame_orders
 SELECT count(*), service_date, post_date, brand, model, product_location, patient_id
-FROM invoiceitems_products
-WHERE type = 'Eyeglass Frames'
+FROM invoiceitems_frames
 GROUP BY service_date, post_date, brand, model, product_location, patient_id;
 
 ALTER TABLE frame_orders ADD COLUMN frameorder_id SERIAL;
 
-ALTER TABLE invoiceitems_products DROP COLUMN IF EXISTS frameorder_id;
-ALTER TABLE invoiceitems_products ADD COLUMN frameorder_id INTEGER;
-
-
-UPDATE invoiceitems_products iip
+UPDATE invoiceitems_frames iip
 SET frameorder_id = fo.frameorder_id
 FROM frame_orders fo
 WHERE iip.service_date = fo.service_date
@@ -112,7 +120,7 @@ ALTER TABLE frame_orders ADD COLUMN paid_6 NUMERIC(6, 2);
 UPDATE frame_orders fo
 SET invoiceitem_id_1 = iip.invoiceitem_id,
     paid_1 = iip.paid
-FROM invoiceitems_products iip
+FROM invoiceitems_frames iip
 WHERE fo.service_date = iip.service_date
     AND iip.post_date = fo.post_date
     AND fo.model= iip.model
@@ -122,7 +130,7 @@ WHERE fo.service_date = iip.service_date
 UPDATE frame_orders fo
 SET invoiceitem_id_2 = iip.invoiceitem_id,
     paid_2 = iip.paid
-FROM invoiceitems_products iip
+FROM invoiceitems_frames iip
 WHERE fo.service_date = iip.service_date
     AND iip.post_date = fo.post_date
     AND fo.model= iip.model
@@ -133,7 +141,7 @@ WHERE fo.service_date = iip.service_date
 UPDATE frame_orders fo
 SET invoiceitem_id_3 = iip.invoiceitem_id,
     paid_3 = iip.paid
-FROM invoiceitems_products iip
+FROM invoiceitems_frames iip
 WHERE fo.service_date = iip.service_date
     AND iip.post_date = fo.post_date
     AND fo.model= iip.model
@@ -145,7 +153,7 @@ WHERE fo.service_date = iip.service_date
 UPDATE frame_orders fo
 SET invoiceitem_id_4 = iip.invoiceitem_id,
     paid_4 = iip.paid
-FROM invoiceitems_products iip
+FROM invoiceitems_frames iip
 WHERE fo.service_date = iip.service_date
     AND iip.post_date = fo.post_date
     AND fo.model= iip.model
@@ -158,7 +166,7 @@ WHERE fo.service_date = iip.service_date
 UPDATE frame_orders fo
 SET invoiceitem_id_5 = iip.invoiceitem_id,
     paid_5 = iip.paid
-FROM invoiceitems_products iip
+FROM invoiceitems_frames iip
 WHERE fo.service_date = iip.service_date
     AND iip.post_date = fo.post_date
     AND fo.model= iip.model
@@ -172,7 +180,7 @@ WHERE fo.service_date = iip.service_date
 UPDATE frame_orders fo
 SET invoiceitem_id_6 = iip.invoiceitem_id,
     paid_6 = iip.paid
-FROM invoiceitems_products iip
+FROM invoiceitems_frames iip
 WHERE fo.service_date = iip.service_date
     AND iip.post_date = fo.post_date
     AND fo.model= iip.model
@@ -219,16 +227,16 @@ ALTER TABLE frame_orders ADD COLUMN unit_price NUMERIC(6, 2);
 
 UPDATE frame_orders fo
 SET unit_price = iip.unit_price
-FROM invoiceitems_products iip
+FROM invoiceitems_frames iip
 WHERE fo.frameorder_id = iip.frameorder_id;
 
 DROP TABLE IF EXISTS frame_orders_duplicates;
-CREATE TABLE frame_orders_duplicates AS TABLE invoiceitems_products;
+CREATE TABLE frame_orders_duplicates AS TABLE invoiceitems_frames;
 TRUNCATE TABLE frame_orders_duplicates;
 
 INSERT INTO frame_orders_duplicates
 SELECT iip.* FROM frame_orders fo
-INNER JOIN invoiceitems_products iip 
+INNER JOIN invoiceitems_frames iip 
     ON fo.frameorder_id = iip.frameorder_id
 WHERE fo.total_paid > fo.unit_price
 ORDER BY iip.frameorder_id;
@@ -335,7 +343,7 @@ SELECT count, service_date, post_date, brand, model, product_location, patient_i
 FROM frame_orders_duplicates fod
 WHERE fod.count = 2;
 
-UPDATE invoiceitems_products iip
+UPDATE invoiceitems_frames iip
 SET frameorder_id = fo.frameorder_id
 FROM frame_orders_duplicates fod
     INNER JOIN frame_orders fo 
@@ -443,7 +451,7 @@ WHERE fod_3.payor_type_1 = 'Patient'
     AND fod_3.payor_type_2 = 'Patient'
     AND fod_3.payor_type_3 = 'Patient';
     
-UPDATE invoiceitems_products iip
+UPDATE invoiceitems_frames iip
 SET frameorder_id = fo.frameorder_id
 FROM fod_3
 INNER JOIN frame_orders_duplicates fod
@@ -780,9 +788,9 @@ WHERE fod_3.payor_type_3 = 'Insurance'
     AND fod_3.paid_1 < fod_3.paid_2;
     
 
--- Update the corresponding entries in invoiceitems_products to match the new order numbers.
+-- Update the corresponding entries in invoiceitems_frames to match the new order numbers.
 
-UPDATE invoiceitems_products iip
+UPDATE invoiceitems_frames iip
 SET frameorder_id = fo.frameorder_id
 FROM fod_3
 INNER JOIN frame_orders_duplicates fod
@@ -793,7 +801,7 @@ INNER JOIN frame_orders fo
 WHERE 
     fod.invoiceitem_id = iip.invoiceitem_id;    
 
-UPDATE invoiceitems_products iip
+UPDATE invoiceitems_frames iip
 SET frameorder_id = fo.frameorder_id
 FROM fod_3
 INNER JOIN frame_orders_duplicates fod
@@ -926,7 +934,7 @@ INNER JOIN frame_orders_duplicates fod
 WHERE fo.invoiceitem_id_1 = fod_4.invoiceitem_id_insurance_2;
     
 
-UPDATE invoiceitems_products iip
+UPDATE invoiceitems_frames iip
 SET frameorder_id = fo.frameorder_id
 FROM fod_4
 INNER JOIN frame_orders_duplicates fod
@@ -936,7 +944,7 @@ INNER JOIN frame_orders fo
 WHERE 
     fod.invoiceitem_id = iip.invoiceitem_id;    
     
-UPDATE invoiceitems_products iip
+UPDATE invoiceitems_frames iip
 SET frameorder_id = fo.frameorder_id
 FROM fod_4
 INNER JOIN frame_orders_duplicates fod
@@ -963,15 +971,14 @@ SELECT COUNT(*) FROM frame_sales;   --  RESULT:  14045
 -- --------------------------------------------------------------------------------------------------------------------
 
 DROP TABLE IF EXISTS iip_dropped;
-CREATE TABLE iip_dropped AS TABLE invoiceitems_products;
+CREATE TABLE iip_dropped AS TABLE invoiceitems_frames;
 TRUNCATE TABLE iip_dropped;
 
 INSERT INTO iip_dropped
-SELECT iip.* FROM invoiceitems_products iip
+SELECT iip.* FROM invoiceitems_frames iip
 LEFT JOIN frame_orders fo
     ON fo.frameorder_id = iip.frameorder_id
-WHERE iip.type = 'Eyeglass Frames'
-    AND fo.frameorder_id IS NULL;
+WHERE fo.frameorder_id IS NULL;
 
 SELECT * FROM iip_dropped;
 
@@ -2054,16 +2061,15 @@ WHERE framesale_id IS NULL;
 --      Clean up frame order IDs in the invoice items table
 -- --------------------------------------------------------------------------------------------------------------------
 
-UPDATE invoiceitems_products iip
+UPDATE invoiceitems_frames iip
 SET frameorder_id = frame_orders.frameorder_id
 FROM frame_orders
-WHERE iip.type = 'Eyeglass Frames'
-        AND (iip.invoiceitem_id = frame_orders.invoiceitem_id_1
-                OR iip.invoiceitem_id = frame_orders.invoiceitem_id_2
-                OR iip.invoiceitem_id = frame_orders.invoiceitem_id_3
-                OR iip.invoiceitem_id = frame_orders.invoiceitem_id_4
-                OR iip.invoiceitem_id = frame_orders.invoiceitem_id_5
-                OR iip.invoiceitem_id = frame_orders.invoiceitem_id_6);
+WHERE iip.invoiceitem_id = frame_orders.invoiceitem_id_1
+    OR iip.invoiceitem_id = frame_orders.invoiceitem_id_2
+    OR iip.invoiceitem_id = frame_orders.invoiceitem_id_3
+    OR iip.invoiceitem_id = frame_orders.invoiceitem_id_4
+    OR iip.invoiceitem_id = frame_orders.invoiceitem_id_5
+    OR iip.invoiceitem_id = frame_orders.invoiceitem_id_6;
 
 
 -- --------------------------------------------------------------------------------------------------------------------
@@ -2076,15 +2082,15 @@ ALTER TABLE frame_orders ADD COLUMN employee_id INTEGER;
 
 UPDATE frame_orders
 SET employee_id = iip.employee_id
-FROM invoiceitems_products iip
+FROM invoiceitems_frames iip
 WHERE frame_orders.frameorder_id = iip.frameorder_id;
 
 -- Remove the employee ID where there could be mutiple employees associated with the order.
 
 UPDATE frame_orders
 SET employee_id = NULL
-FROM invoiceitems_products iip1
-        INNER JOIN invoiceitems_products iip2
+FROM invoiceitems_frames iip1
+        INNER JOIN invoiceitems_frames iip2
         ON iip1.frameorder_id = iip2.frameorder_id
 WHERE frame_orders.frameorder_id = iip1.frameorder_id
         AND iip1.employee_id != iip2.employee_id;
@@ -2094,8 +2100,8 @@ WHERE frame_orders.frameorder_id = iip1.frameorder_id
 
 UPDATE frame_orders
 SET employee_id = iip1.employee_id
-FROM invoiceitems_products iip1
-        INNER JOIN invoiceitems_products iip2
+FROM invoiceitems_frames iip1
+        INNER JOIN invoiceitems_frames iip2
         ON iip1.frameorder_id = iip2.frameorder_id
 WHERE frame_orders.frameorder_id = iip1.frameorder_id
         AND frame_orders.employee_id IS NULL
@@ -2108,7 +2114,7 @@ WHERE frame_orders.frameorder_id = iip1.frameorder_id
         
 UPDATE frame_orders
 SET employee_id = iip.employee_id
-FROM invoiceitems_products iip
+FROM invoiceitems_frames iip
 WHERE frame_orders.employee_id IS NULL
     AND frame_orders.frameorder_id = iip.frameorder_id;
 
@@ -2119,21 +2125,21 @@ ALTER TABLE frame_orders ADD COLUMN provider_id INTEGER;
 
 UPDATE frame_orders
 SET provider_id = iip.provider_id
-FROM invoiceitems_products iip
+FROM invoiceitems_frames iip
 WHERE frame_orders.frameorder_id = iip.frameorder_id;
 
 UPDATE frame_orders
 SET provider_id = NULL
-FROM invoiceitems_products iip1
-        INNER JOIN invoiceitems_products iip2
+FROM invoiceitems_frames iip1
+        INNER JOIN invoiceitems_frames iip2
         ON iip1.frameorder_id = iip2.frameorder_id
 WHERE frame_orders.frameorder_id = iip1.frameorder_id
         AND iip1.provider_id != iip2.provider_id;
 
 UPDATE frame_orders
 SET provider_id = iip1.provider_id
-FROM invoiceitems_products iip1
-        INNER JOIN invoiceitems_products iip2
+FROM invoiceitems_frames iip1
+        INNER JOIN invoiceitems_frames iip2
         ON iip1.frameorder_id = iip2.frameorder_id
 WHERE frame_orders.frameorder_id = iip1.frameorder_id
         AND frame_orders.provider_id IS NULL
@@ -2142,7 +2148,7 @@ WHERE frame_orders.frameorder_id = iip1.frameorder_id
         
 UPDATE frame_orders
 SET provider_id = iip.provider_id
-FROM invoiceitems_products iip
+FROM invoiceitems_frames iip
 WHERE frame_orders.provider_id IS NULL
     AND frame_orders.frameorder_id = iip.frameorder_id;
 
@@ -2156,14 +2162,14 @@ ALTER TABLE frame_orders ADD COLUMN primary_payor VARCHAR DEFAULT 'Patient';
 
 UPDATE frame_orders
 SET primary_payor = 'Insurance'
-FROM invoiceitems_products iip
+FROM invoiceitems_frames iip
 WHERE frame_orders.frameorder_id = iip.frameorder_id
         AND iip.payor_type = 'Insurance'
         AND iip.paid > 0.00;
 
 UPDATE frame_orders
 SET primary_payor = iip.insurance_name
-FROM invoiceitems_products iip
+FROM invoiceitems_frames iip
 WHERE frame_orders.primary_payor = 'Insurance'
         AND frame_orders.frameorder_id = iip.frameorder_id
         AND iip.payor_type = 'Insurance'
@@ -2190,13 +2196,13 @@ ALTER TABLE frame_orders ADD COLUMN insurance_paid NUMERIC(6, 2) DEFAULT 0.00;
 
 UPDATE frame_orders
 SET pt_paid = pt_paid + iip.paid
-FROM invoiceitems_products iip
+FROM invoiceitems_frames iip
 WHERE frame_orders.frameorder_id = iip.frameorder_id
         AND iip.payor_type = 'Patient';
         
 UPDATE frame_orders
 SET insurance_paid = insurance_paid + iip.paid
-FROM invoiceitems_products iip
+FROM invoiceitems_frames iip
 WHERE frame_orders.frameorder_id = iip.frameorder_id
         AND iip.payor_type = 'Insurance';
 
@@ -2227,15 +2233,19 @@ ALTER TABLE frame_orders DROP COLUMN IF EXISTS invoiceitem_id_4;
 ALTER TABLE frame_orders DROP COLUMN IF EXISTS invoiceitem_id_5;
 ALTER TABLE frame_orders DROP COLUMN IF EXISTS invoiceitem_id_6;
 
--- ------------------------------------------
---------------------------------------------------------------------------
+
+-- --------------------------------------------------------------------------------------------------------------------
 --  Create save point before moving on to the next step.
 -- --------------------------------------------------------------------------------------------------------------------
 
 DROP TABLE IF EXISTS save3_contacts_inventory;
 DROP TABLE IF EXISTS save3_frame_inventory;
+DROP TABLE IF EXISTS save3_frame_orders;
+DROP TABLE IF EXISTS save3_invoiceitems_contacts;
+DROP TABLE IF EXISTS save3_invoiceitems_frames;
+DROP TABLE IF EXISTS save3_invoiceitems_lenses;
 DROP TABLE IF EXISTS save3_invoiceitems_other;
-DROP TABLE IF EXISTS save3_invoiceitems_products;
+DROP TABLE IF EXISTS save3_invoiceitems_otherproducts;
 DROP TABLE IF EXISTS save3_invoiceitems_services;
 DROP TABLE IF EXISTS save3_invoices;
 DROP TABLE IF EXISTS save3_patients;
@@ -2243,8 +2253,12 @@ DROP TABLE IF EXISTS save3_weekly_inventory;
 
 CREATE TABLE save3_contacts_inventory AS TABLE contacts_inventory;
 CREATE TABLE save3_frame_inventory AS TABLE frame_inventory;
+CREATE TABLE save3_frame_orders AS TABLE frame_orders;
+CREATE TABLE save3_invoiceitems_contacts AS TABLE invoiceitems_contacts;
+CREATE TABLE save3_invoiceitems_frames AS TABLE invoiceitems_frames;
+CREATE TABLE save3_invoiceitems_lenses AS TABLE invoiceitems_lenses;
 CREATE TABLE save3_invoiceitems_other AS TABLE invoiceitems_other;
-CREATE TABLE save3_invoiceitems_products AS TABLE invoiceitems_products;
+CREATE TABLE save3_invoiceitems_otherproducts AS TABLE invoiceitems_otherproducts;
 CREATE TABLE save3_invoiceitems_services AS TABLE invoiceitems_services;
 CREATE TABLE save3_invoices AS TABLE invoices;
 CREATE TABLE save3_patients AS TABLE patients;
