@@ -525,14 +525,31 @@ WHERE date_end < date_beginning; -- This will probably result in 0, but we shoul
 
 
 -- --------------------------------------------------------------------------------------------------------------------
+--      Identify primary payor
+-- --------------------------------------------------------------------------------------------------------------------
+
+ALTER TABLE contacts_orders DROP COLUMN IF EXISTS primary_payor;
+ALTER TABLE contacts_orders ADD COLUMN primary_payor VARCHAR DEFAULT 'Private Pay';
+
+UPDATE contacts_orders
+SET primary_payor = ii.insurance_name
+FROM invoiceitems_contacts ii
+WHERE contacts_orders.contactsorder_id = ii.contactsorder_id
+    AND ii.payor_type = 'Insurance'
+    AND ii.paid > 0.00;
+
+
+SELECT COUNT(*), primary_payor FROM contacts_orders
+GROUP BY primary_payor
+ORDER BY COUNT(*) DESC;
+
+
+
+-- --------------------------------------------------------------------------------------------------------------------
 --  Show Results
 -- --------------------------------------------------------------------------------------------------------------------
 
-SELECT COUNT(*) as cl_orders_count FROM contacts_orders;
-
-SELECT * FROM invoiceitems_contacts
-WHERE contactsorder_id IS NULL
-    AND contactsgroup_id IS NOT NULL;
+SELECT COUNT(*) as "Count of Contacts Orders" FROM contacts_orders;
 
 
 -- --------------------------------------------------------------------------------------------------------------------
