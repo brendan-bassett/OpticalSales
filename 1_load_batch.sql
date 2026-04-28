@@ -1,9 +1,11 @@
 
 /*
 -----------------------------------------------------------------------------------------------------------------------
-        1. LOAD SOURCE DATA
+        1. LOAD BATCH
             
-        Load the data from CSV files and convert the columns into more usable data types.
+        Create tables for source batch data
+        Load data from files
+        Simple data type conversions
 -----------------------------------------------------------------------------------------------------------------------
 */
 

@@ -1,17 +1,20 @@
 
 /*
 -----------------------------------------------------------------------------------------------------------------------
-        0. CREATE SOURCE TABLES
+        0. CREATE TABLES
 
-        Initialize the source data tables
+        Create static tables
+        Load data from files
+        Simple data type conversions
 -----------------------------------------------------------------------------------------------------------------------
 */
 
 
 -- --------------------------------------------------------------------------------------------------------------------
---   Create source tables
+--   Create static tables
 -- --------------------------------------------------------------------------------------------------------------------
 	
+--  These tables may change with each batch. They need to be refreshed entirely, rather than added to.
 
 DROP TABLE IF EXISTS source_contacts_inventory;
 CREATE TABLE source_contacts_inventory (
@@ -21,6 +24,31 @@ CREATE TABLE source_contacts_inventory (
     category VARCHAR,
     qty SMALLINT
 );
+	
+DROP TABLE IF EXISTS source_frame_inventory;
+CREATE TABLE source_frame_inventory (
+
+    location VARCHAR,
+    manufacturer VARCHAR,
+    brand VARCHAR,
+    model VARCHAR,
+    color VARCHAR,
+    color_code VARCHAR,
+    eye REAL,
+    bridge REAL,
+    temple REAL,
+    inventory_id INTEGER,
+    sku VARCHAR,
+    retail VARCHAR,
+    wholesale VARCHAR
+);
+
+
+-- --------------------------------------------------------------------------------------------------------------------
+--   Create source tables for batch data
+-- --------------------------------------------------------------------------------------------------------------------
+	
+--  These tables are where we receive the next batch of data.
 
 DROP TABLE IF EXISTS source_frame_sales;
 CREATE TABLE source_frame_sales (
@@ -47,24 +75,6 @@ CREATE TABLE source_frame_sales (
     actual_cost VARCHAR,
     wholesale VARCHAR,	
     avg_age VARCHAR
-);
-	
-DROP TABLE IF EXISTS source_frame_inventory;
-CREATE TABLE source_frame_inventory (
-
-    location VARCHAR,
-    manufacturer VARCHAR,
-    brand VARCHAR,
-    model VARCHAR,
-    color VARCHAR,
-    color_code VARCHAR,
-    eye REAL,
-    bridge REAL,
-    temple REAL,
-    inventory_id INTEGER,
-    sku VARCHAR,
-    retail VARCHAR,
-    wholesale VARCHAR
 );
 
 DROP TABLE IF EXISTS source_ii_adhoc;
