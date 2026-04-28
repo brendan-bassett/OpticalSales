@@ -9,15 +9,43 @@
 
 
 -- --------------------------------------------------------------------------------------------------------------------
---   Import CSV data
+--   Load Static Data
 -- --------------------------------------------------------------------------------------------------------------------
-	
--- Uset these commands via psql in gitbash or similar terminal to load the data from csv files to the database.
+
+-- Make a custom function for loading static table data
+
+CREATE OR REPLACE FUNCTION load_static(file_name VARCHAR, table_name VARCHAR)
+RETURNS VARCHAR
+LANGUAGE plpgsql
+AS
+
+$$
+
+DECLARE
+    s TEXT;
+
+BEGIN
+
+    s :=  format('COPY %1$I FROM ''C:\Users\Public\Documents\Optical-Data\' + file_name%2$I + ''' DELIMITER '','' CSV HEADER', 
+                table_name, 
+                file_name);
+
+        RAISE INFO '%', s;
+        EXECUTE s;
+
+END;
+
+$$;
+
+SELECT * FROM load_static (file_name => 'FrameInventory.csv', table_name => 'frame_inventory');
+SELECT * FROM load_static (file_name => 'ContactsInventory.csv', table_name => 'contacts_inventory');
+
+
+
+COPY frame_sales FROM 'C:\Users\Public\Documents\Optical-Data\FrameSales-FullCombined.csv' delimiter ',' csv header;
+COPY invoiceitems_adhoc FROM 'C:\Users\Public\Documents\Optical-Data\InvoiceItems-Adhoc.csv' delimiter ',' csv header;
 
 /*
-        \COPY contacts_inventory FROM 'F:/OpticalSales/Import-CSV/ContactsInventory.csv' DELIMITER ',' CSV HEADER;
-        \COPY frame_sales FROM 'F:/OpticalSales/Import-CSV/FrameSales-FullCombined.csv' DELIMITER ',' CSV HEADER;
-        \COPY frame_inventory FROM 'F:/OpticalSales/Import-CSV/FrameInventory.csv' DELIMITER ',' CSV HEADER;
         \COPY invoiceitems_other FROM 'F:/OpticalSales/Import-CSV/InvoiceItems-Other.csv' DELIMITER ',' CSV HEADER;
         \COPY invoiceitems_products FROM 'F:/OpticalSales/Import-CSV/InvoiceItems-Products.csv' DELIMITER ',' CSV HEADER;
         \COPY invoiceitems_services FROM 'F:/OpticalSales/Import-CSV/InvoiceItems-Services.csv' DELIMITER ',' CSV HEADER;

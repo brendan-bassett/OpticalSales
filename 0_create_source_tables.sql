@@ -1,20 +1,20 @@
 
 /*
 -----------------------------------------------------------------------------------------------------------------------
-        0. CREATE TABLES
+        0. CREATE SOURCE TABLES
 
-        Initialize the tables so the data can be loaded into them.
+        Initialize the source data tables
 -----------------------------------------------------------------------------------------------------------------------
 */
 
 
 -- --------------------------------------------------------------------------------------------------------------------
---   Create tables
+--   Create source tables
 -- --------------------------------------------------------------------------------------------------------------------
 	
 
-DROP TABLE IF EXISTS contacts_inventory;
-CREATE TABLE contacts_inventory (
+DROP TABLE IF EXISTS source_contacts_inventory;
+CREATE TABLE source_contacts_inventory (
 
     model VARCHAR,
     modality VARCHAR,
@@ -22,8 +22,8 @@ CREATE TABLE contacts_inventory (
     qty SMALLINT
 );
 
-DROP TABLE IF EXISTS frame_sales;
-CREATE TABLE frame_sales (
+DROP TABLE IF EXISTS source_frame_sales;
+CREATE TABLE source_frame_sales (
 
     post_date VARCHAR,
     location VARCHAR,	
@@ -49,8 +49,8 @@ CREATE TABLE frame_sales (
     avg_age VARCHAR
 );
 	
-DROP TABLE IF EXISTS frame_inventory;
-CREATE TABLE frame_inventory (
+DROP TABLE IF EXISTS source_frame_inventory;
+CREATE TABLE source_frame_inventory (
 
     location VARCHAR,
     manufacturer VARCHAR,
@@ -67,8 +67,8 @@ CREATE TABLE frame_inventory (
     wholesale VARCHAR
 );
 
-DROP TABLE IF EXISTS invoiceitems_adhoc;
-CREATE TABLE invoiceitems_adhoc (
+DROP TABLE IF EXISTS source_ii_adhoc;
+CREATE TABLE source_ii_adhoc (
     invoiceitem_id INTEGER,
     invoice_id INTEGER,
     post_date DATE,
@@ -83,8 +83,8 @@ CREATE TABLE invoiceitems_adhoc (
     employee_id INTEGER
 );
 
-DROP TABLE IF EXISTS invoiceitems_contacts;
-CREATE TABLE invoiceitems_contacts (
+DROP TABLE IF EXISTS source_ii_contacts;
+CREATE TABLE source_ii_contacts (
     invoiceitem_id INTEGER,
     invoice_id INTEGER,
     post_date DATE,
@@ -104,8 +104,8 @@ CREATE TABLE invoiceitems_contacts (
     product_location VARCHAR
 );
 
-DROP TABLE IF EXISTS invoiceitems_glasses;
-CREATE TABLE invoiceitems_glasses (
+DROP TABLE IF EXISTS source_ii_glasses;
+CREATE TABLE source_ii_glasses (
     invoiceitem_id INTEGER,
     invoice_id INTEGER,
     post_date DATE,
@@ -125,8 +125,8 @@ CREATE TABLE invoiceitems_glasses (
     product_location VARCHAR
 );
 
-DROP TABLE IF EXISTS invoiceitems_other;
-CREATE TABLE invoiceitems_other (
+DROP TABLE IF EXISTS source_ii_other;
+CREATE TABLE source_ii_other (
     invoiceitem_id INTEGER,
     invoice_id INTEGER,
     post_date DATE,
@@ -141,8 +141,8 @@ CREATE TABLE invoiceitems_other (
     employee_id INTEGER
 );
 
-DROP TABLE IF EXISTS invoiceitems_otherproducts;
-CREATE TABLE invoiceitems_contacts (
+DROP TABLE IF EXISTS source_ii_otherproducts;
+CREATE TABLE source_ii_otherproducts (
     invoiceitem_id INTEGER,
     invoice_id INTEGER,
     post_date DATE,
@@ -162,8 +162,8 @@ CREATE TABLE invoiceitems_contacts (
     product_location VARCHAR
 );
 
-DROP TABLE IF EXISTS invoiceitems_services;
-CREATE TABLE invoiceitems_services (
+DROP TABLE IF EXISTS source_ii_services;
+CREATE TABLE source_ii_services (
 
     invoiceitem_id INTEGER,
     invoice_id INTEGER,
@@ -184,8 +184,8 @@ CREATE TABLE invoiceitems_services (
     product_location VARCHAR
 );
 
-DROP TABLE IF EXISTS invoices;
-CREATE TABLE invoices (
+DROP TABLE IF EXISTS source_invoices;
+CREATE TABLE source_invoices (
 
     service_date DATE,
     location VARCHAR,
@@ -205,8 +205,8 @@ CREATE TABLE invoices (
     provider_id INTEGER
 );
 
-DROP TABLE IF EXISTS weekly_inventory;
-CREATE TABLE weekly_inventory (
+DROP TABLE IF EXISTS source_weekly_inventory;
+CREATE TABLE source_weekly_inventory (
 
     post_date VARCHAR,
     location VARCHAR,	
