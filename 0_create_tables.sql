@@ -67,98 +67,142 @@ CREATE TABLE frame_inventory (
     wholesale VARCHAR
 );
 
-DROP TABLE IF EXISTS invoiceitems_other;
-CREATE TABLE invoiceitems_other (
-
-    payor_type VARCHAR,
-    insurance_name VARCHAR,
-    service_date DATE,
-    location VARCHAR,
-    invoice_id BIGINT,
-    service_code VARCHAR,
+DROP TABLE IF EXISTS invoiceitems_adhoc;
+CREATE TABLE invoiceitems_adhoc (
+    invoiceitem_id INTEGER,
+    invoice_id INTEGER,
     post_date DATE,
-    item_desc VARCHAR,
+    code VARCHAR
+    description	VARCHAR,
     unit_price VARCHAR,
-    qty SMALLINT,
+    qty INTEGER,
     extended_price VARCHAR,
     discounts VARCHAR,
     adjustments VARCHAR,
     balance VARCHAR,
-    patient_id BIGINT,
-    employee_id INTEGER,
-    provider_id BIGINT
+    employee_id INTEGER
 );
 
-DROP TABLE IF EXISTS invoiceitems_products;
-CREATE TABLE invoiceitems_products (
-
-    service_date DATE,
-    location VARCHAR,
-    payor_type VARCHAR,
-    insurance_name VARCHAR,     -- "Insurance Payor Insurance Type" incorrectly exported. Should have been insurance name.
-    invoice_id BIGINT,
+DROP TABLE IF EXISTS invoiceitems_contacts;
+CREATE TABLE invoiceitems_contacts (
+    invoiceitem_id INTEGER,
+    invoice_id INTEGER,
     post_date DATE,
-    item_code VARCHAR,
+    code VARCHAR
+    description	VARCHAR,
     unit_price VARCHAR,
-    qty SMALLINT,
+    qty INTEGER,
     extended_price VARCHAR,
     discounts VARCHAR,
     adjustments VARCHAR,
     balance VARCHAR,
-    product_location VARCHAR,
-    type VARCHAR,       -- "product category name" in import csv
+    employee_id INTEGER,
+    product_category VARCHAR,
     manufacturer VARCHAR,
     brand VARCHAR,
     model VARCHAR,
-    retail VARCHAR,
-    wholesale VARCHAR,
-    patient_id BIGINT,
-    employee_id INTEGER,
-    provider_id BIGINT
+    product_location VARCHAR
 );
-	
-DROP TABLE IF EXISTS invoiceitems_services;
-CREATE TABLE invoiceitems_services (
 
-    service_date DATE,
-    location VARCHAR,
-    payor_type VARCHAR,
-    insurance_name VARCHAR,
-    invoice_id BIGINT,
-    code VARCHAR,
-    description VARCHAR,
-    retail VARCHAR,
+DROP TABLE IF EXISTS invoiceitems_glasses;
+CREATE TABLE invoiceitems_glasses (
+    invoiceitem_id INTEGER,
+    invoice_id INTEGER,
     post_date DATE,
+    code VARCHAR
+    description	VARCHAR,
     unit_price VARCHAR,
-    qty SMALLINT,
+    qty INTEGER,
     extended_price VARCHAR,
     discounts VARCHAR,
     adjustments VARCHAR,
     balance VARCHAR,
-    patient_id BIGINT,
     employee_id INTEGER,
-    provider_id BIGINT
+    product_category VARCHAR,
+    manufacturer VARCHAR,
+    brand VARCHAR,
+    model VARCHAR,
+    product_location VARCHAR
+);
+
+DROP TABLE IF EXISTS invoiceitems_other;
+CREATE TABLE invoiceitems_other (
+    invoiceitem_id INTEGER,
+    invoice_id INTEGER,
+    post_date DATE,
+    code VARCHAR
+    description	VARCHAR,
+    unit_price VARCHAR,
+    qty INTEGER,
+    extended_price VARCHAR,
+    discounts VARCHAR,
+    adjustments VARCHAR,
+    balance VARCHAR,
+    employee_id INTEGER
+);
+
+DROP TABLE IF EXISTS invoiceitems_otherproducts;
+CREATE TABLE invoiceitems_contacts (
+    invoiceitem_id INTEGER,
+    invoice_id INTEGER,
+    post_date DATE,
+    code VARCHAR
+    description	VARCHAR,
+    unit_price VARCHAR,
+    qty INTEGER,
+    extended_price VARCHAR,
+    discounts VARCHAR,
+    adjustments VARCHAR,
+    balance VARCHAR,
+    employee_id INTEGER,
+    product_category VARCHAR,
+    manufacturer VARCHAR,
+    brand VARCHAR,
+    model VARCHAR,
+    product_location VARCHAR
+);
+
+DROP TABLE IF EXISTS invoiceitems_services;
+CREATE TABLE invoiceitems_services (
+
+    invoiceitem_id INTEGER,
+    invoice_id INTEGER,
+    post_date DATE,
+    code VARCHAR
+    description	VARCHAR,
+    unit_price VARCHAR,
+    qty INTEGER,
+    extended_price VARCHAR,
+    discounts VARCHAR,
+    adjustments VARCHAR,
+    balance VARCHAR,
+    employee_id INTEGER,
+    product_category VARCHAR,
+    manufacturer VARCHAR,
+    brand VARCHAR,
+    model VARCHAR,
+    product_location VARCHAR
 );
 
 DROP TABLE IF EXISTS invoices;
 CREATE TABLE invoices (
 
     service_date DATE,
-    invoice_date DATE,
     location VARCHAR,
     payor_type VARCHAR,
-    insurance_name VARCHAR,
-    invoice_id BIGINT,
-    subtotal VARCHAR,
-    discounts VARCHAR,
-    tax VARCHAR,
-    total VARCHAR,
-    adjustments VARCHAR,
-    paid_amount VARCHAR,
-    patient_id BIGINT,
-    pt_dob VARCHAR,
+    insurance_type VARCHAR,
+    insurance_name VARCHAR,	
+    patient_id INTEGER,
+    pt_dob DATE,
     pt_gender VARCHAR,
-    provider_id BIGINT
+    sub-total VARCHAR,
+    discounts VARCHAR,
+    adjustments VARCHAR,
+    total VARCHAR,
+    paid_amount VARCHAR,
+    balance VARCHAR,
+    invoice_id INTEGER,
+    provider_id INTEGER
 );
 
 DROP TABLE IF EXISTS weekly_inventory;
