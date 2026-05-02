@@ -16,7 +16,6 @@
 */
 	
     
-/*
 -- --------------------------------------------------------------------------------------------------------------------
 --  Load from previous save point
 -- --------------------------------------------------------------------------------------------------------------------
@@ -54,9 +53,7 @@ CREATE TABLE batch_ii_other AS TABLE save0_batch_ii_other;
 CREATE TABLE batch_ii_otherproducts AS TABLE save0_batch_ii_otherproducts;
 CREATE TABLE batch_ii_services AS TABLE save0_batch_ii_services;
 CREATE TABLE batch_invoices AS TABLE save0_batch_invoices;
-CREATE TABLE patients AS TABLE save0_patients;
 CREATE TABLE batch_weekly_inventory AS TABLE save0_batch_weekly_inventory;
-*/
 
     
 -- --------------------------------------------------------------------------------------------------------------------
@@ -125,6 +122,13 @@ CREATE TABLE conversion_locations (
     location_new VARCHAR
 );
 		
+DROP TABLE IF EXISTS conversion_othermodels;
+CREATE TABLE conversion_othermodels (
+
+    model_og VARCHAR,
+    model_new VARCHAR
+);
+		
 
 --  DYNAMIC CONVERSION TABLES
 --      These conversion tables are filled dynamically based on the information within each batch.
@@ -156,8 +160,9 @@ CREATE TABLE IF NOT EXISTS conversion_patients (
 		
         
 -- --------------------------------------------------------------------------------------------------------------------
---   Create function for loading data
+--   Load the conversion data
 -- --------------------------------------------------------------------------------------------------------------------
+
 
 CREATE OR REPLACE FUNCTION load_conversion_file (file_name VARCHAR, table_name VARCHAR)
     
@@ -195,10 +200,6 @@ CREATE OR REPLACE FUNCTION load_conversion_file (file_name VARCHAR, table_name V
 $$;
 
 
--- --------------------------------------------------------------------------------------------------------------------
---   Load the data
--- --------------------------------------------------------------------------------------------------------------------
-
 SELECT * FROM load_conversion_file (file_name => 'Conversion - Contacts-Manufacturers', 
                                         table_name => 'conversion_contactsmanufacturers');
                                         
@@ -219,6 +220,9 @@ SELECT * FROM load_conversion_file (file_name => 'Conversion - Insurance-Provide
                                         
 SELECT * FROM load_conversion_file (file_name => 'Conversion - Locations', 
                                         table_name => 'conversion_locations');
+
+SELECT * FROM load_conversion_file (file_name => 'Conversion - Other-Models', 
+                                        table_name => 'conversion_othermodels');
 
 
 -- --------------------------------------------------------------------------------------------------------------------
@@ -335,6 +339,95 @@ WHERE conversion_employees.patient_id_og = conversion_patients.patient_id_og;
 
 
 -- Leave the senquences in case we need to add more rows to the source data.
+
+
+-- --------------------------------------------------------------------------------------------------------------------
+--   Standardize manufacturer, brand, model, and service names, and descriptions
+-- --------------------------------------------------------------------------------------------------------------------
+
+CREATE OR REPLACE FUNCTION standardize_string (table_name VARCHAR, column_name VARCHAR)
+    
+    RETURNS VARCHAR
+    
+    LANGUAGE plpgsql
+    AS
+
+    $$
+
+    DECLARE
+        s TEXT;
+
+    BEGIN
+
+            -- remove all non-alphanumeric characters, but keep spaces
+
+        EXECUTE format('UPDATE %1$I SET %2$I = REGEXP_REPLACE(%2$I, ''[^a-zA-Z0-9 ]+'', '''', ''g'');', 
+                    table_name,
+                    column_name);
+                    
+            -- convert to lower case
+
+        EXECUTE format('UPDATE %1$I SET %2$I = LOWER(%2$I);', 
+                    table_name,
+                    column_name);
+
+            -- trim extra spaces off front and end
+
+        EXECUTE format('UPDATE %1$I SET %2$I = TRIM(%2$I);', 
+                    table_name,
+                    column_name);
+
+
+        s := 'standardize_string() :: table_name: ' || table_name || '   column_name: ' || column_name;
+
+        RAISE INFO '%', s;
+
+        RETURN s;
+
+    END;
+
+$$;
+
+SELECT * FROM standardize_string (table_name => 'contacts_inventory', column_name => 'model');
+SELECT * FROM standardize_string (table_name => 'frame_inventory', column_name => 'model');
+SELECT * FROM standardize_string (table_name => 'batch_frame_sales', column_name => 'model');
+SELECT * FROM standardize_string (table_name => 'batch_ii_contacts', column_name => 'model');
+SELECT * FROM standardize_string (table_name => 'batch_ii_glasses', column_name => 'model');
+SELECT * FROM standardize_string (table_name => 'batch_ii_otherproducts', column_name => 'model');
+
+SELECT * FROM standardize_string (table_name => 'frame_inventory', column_name => 'manufacturer');
+SELECT * FROM standardize_string (table_name => 'batch_frame_sales', column_name => 'manufacturer');
+SELECT * FROM standardize_string (table_name => 'batch_ii_contacts', column_name => 'manufacturer');
+SELECT * FROM standardize_string (table_name => 'batch_ii_glasses', column_name => 'manufacturer');
+SELECT * FROM standardize_string (table_name => 'batch_ii_otherproducts', column_name => 'manufacturer');
+
+SELECT * FROM standardize_string (table_name => 'frame_inventory', column_name => 'brand');
+SELECT * FROM standardize_string (table_name => 'batch_ii_contacts', column_name => 'brand');
+SELECT * FROM standardize_string (table_name => 'batch_ii_glasses', column_name => 'brand');
+SELECT * FROM standardize_string (table_name => 'batch_ii_otherproducts', column_name => 'brand');
+
+SELECT * FROM standardize_string (table_name => 'batch_ii_adhoc', column_name => 'description');
+SELECT * FROM standardize_string (table_name => 'batch_ii_other', column_name => 'description');
+SELECT * FROM standardize_string (table_name => 'batch_ii_services', column_name => 'description');
+
+
+SELECT * FROM standardize_string (table_name => 'conversion_contactsmanufacturers', column_name => 'manufacturer_og');
+SELECT * FROM standardize_string (table_name => 'conversion_contactsmanufacturers', column_name => 'manufacturer_new');
+
+SELECT * FROM standardize_string (table_name => 'conversion_contactsmodels', column_name => 'model_og');
+SELECT * FROM standardize_string (table_name => 'conversion_contactsmodels', column_name => 'model_new');
+
+SELECT * FROM standardize_string (table_name => 'conversion_framebrands', column_name => 'brandname_og');
+SELECT * FROM standardize_string (table_name => 'conversion_framebrands', column_name => 'brandname_new');
+
+SELECT * FROM standardize_string (table_name => 'conversion_framemanufacturers', column_name => 'manufacturer_og');
+SELECT * FROM standardize_string (table_name => 'conversion_framemanufacturers', column_name => 'manufacturer_new');
+
+SELECT * FROM standardize_string (table_name => 'conversion_insuranceproviders', column_name => 'insuranceprovider_og');
+SELECT * FROM standardize_string (table_name => 'conversion_insuranceproviders', column_name => 'insuranceprovider_new');
+
+SELECT * FROM standardize_string (table_name => 'conversion_othermodels', column_name => 'model_og');
+SELECT * FROM standardize_string (table_name => 'conversion_othermodels', column_name => 'model_new');
 
 
 -- --------------------------------------------------------------------------------------------------------------------
@@ -808,24 +901,17 @@ WHERE manufacturer_old = c.manufacturer_og;
 
 ALTER TABLE batch_ii_otherproducts DROP COLUMN manufacturer_old;
 
-    -- Convert Frame Brand name
+    -- Convert Model
 
-ALTER TABLE batch_ii_otherproducts RENAME COLUMN brand TO brand_old;
-ALTER TABLE batch_ii_otherproducts ADD COLUMN brand VARCHAR;
-
-UPDATE batch_ii_otherproducts
-SET brand = c.brandname_new
-FROM conversion_framebrands c
-WHERE brand_old = c.brandname_og;
-
-ALTER TABLE batch_ii_otherproducts DROP COLUMN brand_old;
-
-    -- Convert Contacts Model name
+ALTER TABLE batch_ii_otherproducts RENAME COLUMN model TO model_old;
+ALTER TABLE batch_ii_otherproducts ADD COLUMN model VARCHAR;
 
 UPDATE batch_ii_otherproducts
 SET model = c.model_new
-FROM conversion_contactsmodels c
-WHERE model = c.model_og;
+FROM conversion_othermodels c
+WHERE model_old = c.model_og;
+
+ALTER TABLE batch_ii_otherproducts DROP COLUMN model_old;
 
 
 --   Invoice Items - Services
@@ -871,6 +957,18 @@ ALTER TABLE batch_ii_services DROP COLUMN employee_id_old;
 --   Weekly Inventory
 -- ---------------------------
 	
+    -- Convert Inventory ID
+
+ALTER TABLE batch_weekly_inventory RENAME COLUMN inventory_id TO id_old;
+ALTER TABLE batch_weekly_inventory ADD COLUMN inventory_id INTEGER;
+
+UPDATE batch_weekly_inventory
+SET inventory_id = c.inventory_id_new
+FROM conversion_inventory c
+WHERE id_old = c.inventory_id_og;
+
+ALTER TABLE batch_weekly_inventory DROP COLUMN id_old;
+
     -- Convert Location
 
 ALTER TABLE batch_weekly_inventory RENAME COLUMN location TO location_old;
@@ -883,29 +981,20 @@ WHERE location_old = c.location_og;
 
 ALTER TABLE batch_weekly_inventory DROP COLUMN location_old;
 
-    -- Convert Brand
+-- Drop all data contained in frame_inventory
 
-ALTER TABLE batch_weekly_inventory RENAME COLUMN brand TO brand_old;
-ALTER TABLE batch_weekly_inventory ADD COLUMN brand VARCHAR;
+ALTER TABLE batch_weekly_inventory DROP COLUMN brand;
+ALTER TABLE batch_weekly_inventory DROP COLUMN manufacturer;
+ALTER TABLE batch_weekly_inventory DROP COLUMN retail;
+ALTER TABLE batch_weekly_inventory DROP COLUMN wholesale;
+ALTER TABLE batch_weekly_inventory DROP COLUMN model;
+ALTER TABLE batch_weekly_inventory DROP COLUMN color;
+ALTER TABLE batch_weekly_inventory DROP COLUMN color_code;
+ALTER TABLE batch_weekly_inventory DROP COLUMN eye;
+ALTER TABLE batch_weekly_inventory DROP COLUMN bridge;
+ALTER TABLE batch_weekly_inventory DROP COLUMN temple;
 
-UPDATE batch_weekly_inventory
-SET brand = c.brandname_new
-FROM conversion_framebrands c
-WHERE brand_old = c.brandname_og;
-
-ALTER TABLE batch_weekly_inventory DROP COLUMN brand_old;
-
-    -- Convert Manufacturer
-
-ALTER TABLE batch_weekly_inventory RENAME COLUMN manufacturer TO manufacturer_old;
-ALTER TABLE batch_weekly_inventory ADD COLUMN manufacturer VARCHAR;
-
-UPDATE batch_weekly_inventory
-SET manufacturer = c.manufacturer_new
-FROM conversion_framemanufacturers c
-WHERE manufacturer_old = c.manufacturer_og;
-
-ALTER TABLE batch_weekly_inventory DROP COLUMN manufacturer_old;
+ALTER TABLE batch_weekly_inventory RENAME COLUMN post_date TO status_date;
 
 
 -- --------------------------------------------------------------------------------------------------------------------
@@ -979,5 +1068,4 @@ CREATE TABLE save1_batch_ii_other AS TABLE batch_ii_other;
 CREATE TABLE save1_batch_ii_otherproducts AS TABLE batch_ii_otherproducts;
 CREATE TABLE save1_batch_ii_services AS TABLE batch_ii_services;
 CREATE TABLE save1_batch_invoices AS TABLE batch_invoices;
-CREATE TABLE save1_patients AS TABLE patients;
 CREATE TABLE save1_batch_weekly_inventory AS TABLE batch_weekly_inventory;

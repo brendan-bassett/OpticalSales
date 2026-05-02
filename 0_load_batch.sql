@@ -380,18 +380,19 @@ SELECT * FROM load_batch_file (batch_name => (SELECT * FROM batch_name),
                                 file_name => 'InvoiceItems-Glasses',
                                 table_name => 'batch_ii_glasses');
                                 
--- SELECT * FROM load_batch_file (batch_name => (SELECT * FROM batch_name), 
---                                 file_name => 'InvoiceItems-Other',
---                                 table_name => 'batch_ii_other');
+SELECT * FROM load_batch_file (batch_name => (SELECT * FROM batch_name), 
+                                 file_name => 'InvoiceItems-Other',
+                                 table_name => 'batch_ii_other');
 
 SELECT * FROM load_batch_file (batch_name => (SELECT * FROM batch_name), 
                                 file_name => 'InvoiceItems-OtherProducts',
                                 table_name => 'batch_ii_otherproducts');
 
--- SELECT * FROM load_batch_file (batch_name => (SELECT * FROM batch_name), 
---                                 file_name => 'InvoiceItems-Services',
---                                 table_name => 'batch_ii_services');
-
+/*
+SELECT * FROM load_batch_file (batch_name => (SELECT * FROM batch_name), 
+                                 file_name => 'InvoiceItems-Services',
+                                 table_name => 'batch_ii_services');
+*/
 
 SELECT * FROM load_batch_file (batch_name => (SELECT * FROM batch_name), 
                                 file_name => 'Invoices',
@@ -876,5 +877,4 @@ CREATE TABLE save0_batch_ii_other AS TABLE batch_ii_other;
 CREATE TABLE save0_batch_ii_otherproducts AS TABLE batch_ii_otherproducts;
 CREATE TABLE save0_batch_ii_services AS TABLE batch_ii_services;
 CREATE TABLE save0_batch_invoices AS TABLE batch_invoices;
-CREATE TABLE save0_patients AS TABLE patients;
 CREATE TABLE save0_batch_weekly_inventory AS TABLE batch_weekly_inventory;
