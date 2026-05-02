@@ -38,7 +38,8 @@ CREATE TABLE contacts_inventory (
     model VARCHAR,
     modality VARCHAR,
     category VARCHAR,
-    qty SMALLINT
+    qty SMALLINT,
+    inventory_id INTEGER
 );
 	
 DROP TABLE IF EXISTS frame_inventory;
@@ -257,12 +258,11 @@ CREATE TABLE batch_weekly_inventory (
 -- --------------------------------------------------------------------------------------------------------------------
 --   Create functions for loading data
 -- --------------------------------------------------------------------------------------------------------------------
-	
 
 CREATE OR REPLACE FUNCTION load_static_file (file_name VARCHAR, table_name VARCHAR)
     
     RETURNS TABLE ( 
-	c BIGINT
+	    row_count BIGINT
     )
     
     LANGUAGE plpgsql
@@ -288,7 +288,7 @@ CREATE OR REPLACE FUNCTION load_static_file (file_name VARCHAR, table_name VARCH
         RAISE INFO '%', s;
         EXECUTE s;
 
-        RETURN QUERY EXECUTE format('SELECT COUNT(*) AS "' || table_name || ' rows loaded" FROM %1$I;', table_name);
+        RETURN QUERY EXECUTE format('SELECT COUNT(*) FROM %1$I;', table_name);
 
     END;
 
@@ -298,7 +298,7 @@ $$;
 CREATE OR REPLACE FUNCTION load_batch_file (batch_name VARCHAR, file_name VARCHAR, table_name VARCHAR)
 
     RETURNS TABLE ( 
-        c BIGINT
+	    row_count BIGINT
     )
 
     LANGUAGE plpgsql
@@ -329,19 +329,19 @@ CREATE OR REPLACE FUNCTION load_batch_file (batch_name VARCHAR, file_name VARCHA
 
         s :=  format('ALTER TABLE %1$I ADD COLUMN %2$I VARCHAR',
                     table_name,
-                    batch_name);
+                    'batch_name');
 
         RAISE INFO '%', s;
         EXECUTE s;
 
         s :=  format('UPDATE %1$I SET %2$I = ' || batch_name,
                     table_name,
-                    batch_name);
+                    'batch_name');
 
         RAISE INFO '%', s;
         EXECUTE s;
 
-        RETURN QUERY EXECUTE format('SELECT COUNT(*) AS "' || table_name || ' rows loaded" FROM %1$I;', table_name);
+        RETURN QUERY EXECUTE format('SELECT COUNT(*) FROM %1$I;', table_name);
 
     END;
 
@@ -354,8 +354,8 @@ $$;
 
 -- These files are OUTSIDE the batch folder and will be refreshed completely.
 
-SELECT * FROM load_static_file (file_name => 'FrameInventory', table_name => 'frame_inventory');
-SELECT * FROM load_static_file (file_name => 'ContactsInventory', table_name => 'contacts_inventory');
+SELECT * FROM load_static_file (file_name => 'Frame-Inventory', table_name => 'frame_inventory');
+SELECT * FROM load_static_file (file_name => 'Contacts-Inventory', table_name => 'contacts_inventory');
 
 
 -- --------------------------------------------------------------------------------------------------------------------
@@ -837,3 +837,44 @@ ALTER TABLE batch_weekly_inventory DROP COLUMN description;
 ALTER TABLE batch_weekly_inventory DROP COLUMN upc;
 ALTER TABLE batch_weekly_inventory DROP COLUMN sku;
 ALTER TABLE batch_weekly_inventory DROP COLUMN blank_col;
+
+
+-- --------------------------------------------------------------------------------------------------------------------
+--    Create save point
+-- --------------------------------------------------------------------------------------------------------------------
+
+DROP TABLE IF EXISTS save0_contacts_inventory;
+DROP TABLE IF EXISTS save0_frame_inventory;
+
+DROP TABLE IF EXISTS save0_employees;
+DROP TABLE IF EXISTS save0_patients;
+DROP TABLE IF EXISTS save0_providers;
+
+DROP TABLE IF EXISTS save0_batch_frame_sales;
+DROP TABLE IF EXISTS save0_batch_ii_adhoc;
+DROP TABLE IF EXISTS save0_batch_ii_contacts;
+DROP TABLE IF EXISTS save0_batch_ii_glasses;
+DROP TABLE IF EXISTS save0_batch_ii_other;
+DROP TABLE IF EXISTS save0_batch_ii_otherproducts;
+DROP TABLE IF EXISTS save0_batch_ii_services;
+DROP TABLE IF EXISTS save0_batch_invoices;
+DROP TABLE IF EXISTS save0_batch_weekly_inventory;
+
+
+CREATE TABLE save0_contacts_inventory AS TABLE contacts_inventory;
+CREATE TABLE save0_frame_inventory AS TABLE frame_inventory;
+
+CREATE TABLE save0_employees AS TABLE employees;
+CREATE TABLE save0_patients AS TABLE patients;
+CREATE TABLE save0_providers AS TABLE providers;
+
+CREATE TABLE save0_batch_frame_sales AS TABLE batch_frame_sales;
+CREATE TABLE save0_batch_ii_adhoc AS TABLE batch_ii_adhoc;
+CREATE TABLE save0_batch_ii_contacts AS TABLE batch_ii_contacts;
+CREATE TABLE save0_batch_ii_glasses AS TABLE batch_ii_glasses;
+CREATE TABLE save0_batch_ii_other AS TABLE batch_ii_other;
+CREATE TABLE save0_batch_ii_otherproducts AS TABLE batch_ii_otherproducts;
+CREATE TABLE save0_batch_ii_services AS TABLE batch_ii_services;
+CREATE TABLE save0_batch_invoices AS TABLE batch_invoices;
+CREATE TABLE save0_patients AS TABLE patients;
+CREATE TABLE save0_batch_weekly_inventory AS TABLE batch_weekly_inventory;

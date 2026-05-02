@@ -1,5 +1,1 @@
-Import-CSV/*
 Credentials.txt
-1.1_create_conversion_tables.sql
-1.2_load_conversion_tables.sql
-1.3_convert_source_data.sql
