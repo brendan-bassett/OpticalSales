@@ -77,7 +77,7 @@ CREATE TABLE conversion_contactsmodels (
 
     model_og VARCHAR,
     model_new VARCHAR,
-    qty SMALLINT
+    pack_size SMALLINT
 );
 		
 DROP TABLE IF EXISTS conversion_framebrands;
@@ -511,17 +511,23 @@ WHERE location_old = c.location_og;
 
 ALTER TABLE batch_frame_sales DROP COLUMN location_old;
 
-    -- Convert Manufacturer
+--      Drop all data already contained in frame_inventory
 
-ALTER TABLE batch_frame_sales RENAME COLUMN manufacturer TO manufacturer_old;
-ALTER TABLE batch_frame_sales ADD COLUMN manufacturer VARCHAR;
+ALTER TABLE batch_frame_sales DROP COLUMN manufacturer;
+ALTER TABLE batch_frame_sales DROP COLUMN retail;
+ALTER TABLE batch_frame_sales DROP COLUMN wholesale;
+ALTER TABLE batch_frame_sales DROP COLUMN model;
+ALTER TABLE batch_frame_sales DROP COLUMN color;
+ALTER TABLE batch_frame_sales DROP COLUMN color_code;
+ALTER TABLE batch_frame_sales DROP COLUMN eye;
+ALTER TABLE batch_frame_sales DROP COLUMN bridge;
+ALTER TABLE batch_frame_sales DROP COLUMN temple;
+
+ALTER TABLE batch_frame_sales RENAME COLUMN post_date TO start_date;
+ALTER TABLE batch_frame_sales ADD COLUMN end_date DATE;
 
 UPDATE batch_frame_sales
-SET manufacturer = c.manufacturer_new
-FROM conversion_framemanufacturers c
-WHERE manufacturer_old = c.manufacturer_og;
-
-ALTER TABLE batch_frame_sales DROP COLUMN manufacturer_old;
+SET end_date = start_date + 6;
 
 
 --   Invoices
@@ -696,11 +702,15 @@ ALTER TABLE batch_ii_contacts DROP COLUMN manufacturer_old;
 
     -- Convert Model
 
+        -- split model into name & pack size separately
+
 ALTER TABLE batch_ii_contacts RENAME COLUMN model TO model_old;
 ALTER TABLE batch_ii_contacts ADD COLUMN model VARCHAR;
+ALTER TABLE batch_ii_contacts ADD COLUMN pack_size VARCHAR;
 
 UPDATE batch_ii_contacts
-SET brand = c.model_new
+SET model = c.model_new,
+    pack_size = c.pack_size
 FROM conversion_contactsmodels c
 WHERE model_old = c.model_og;
 
@@ -981,7 +991,8 @@ WHERE location_old = c.location_og;
 
 ALTER TABLE batch_weekly_inventory DROP COLUMN location_old;
 
--- Drop all data contained in frame_inventory
+
+-- Drop all data already contained in frame_inventory
 
 ALTER TABLE batch_weekly_inventory DROP COLUMN brand;
 ALTER TABLE batch_weekly_inventory DROP COLUMN manufacturer;

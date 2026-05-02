@@ -23,7 +23,7 @@ CREATE TEMPORARY TABLE batch_name (
     batch_name VARCHAR
 );
 
-INSERT INTO batch_name VALUES ('2022');     -- This must match the name of the folder the batch data is in.
+INSERT INTO batch_name VALUES ('2025');     -- This must match the name of the folder the batch data is in.
 
 
 -- --------------------------------------------------------------------------------------------------------------------
@@ -201,12 +201,7 @@ CREATE TABLE batch_ii_services (
     discounts VARCHAR,
     adjustments VARCHAR,
     balance VARCHAR,
-    employee_id INTEGER,
-    product_category VARCHAR,
-    manufacturer VARCHAR,
-    brand VARCHAR,
-    model VARCHAR,
-    product_location VARCHAR
+    employee_id INTEGER
 );
 
 DROP TABLE IF EXISTS batch_invoices;

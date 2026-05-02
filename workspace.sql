@@ -6,5 +6,3 @@
         A place to run shorter groups of queries.
 -----------------------------------------------------------------------------------------------------------------------
 */
-
-SELECT DISTINCT model FROM batch_ii_otherproducts;

@@ -88,59 +88,6 @@ WHERE product_category = 'Eyeglass Frames'
 
 --      *** DO NOT MOVE *** this needs to happen before "Fix model spelling inconsistencies"
 
--- Add a brand colummn into Frame Sales
-
-ALTER TABLE batch_frame_sales ADD COLUMN brand VARCHAR;
-
-UPDATE batch_frame_sales
-SET brand = conversion_framemanufacturers.brand
-FROM conversion_framemanufacturers
-WHERE batch_frame_sales.manufacturer = conversion_framemanufacturers.manufacturer_new;
-
--- Sort through the manufacturers with multiple brands
-
-UPDATE batch_frame_sales
-SET brand = frame_inventory.brand
-FROM frame_inventory
-WHERE batch_frame_sales.brand = '-Altair-'
-        AND frame_inventory.manufacturer = 'Altair'
-        AND batch_frame_sales.model = frame_inventory.model;
-
-UPDATE batch_frame_sales
-SET brand = 'Cole Haan'
-WHERE batch_frame_sales.brand = '-Altair-'
-        AND batch_frame_sales.manufacturer = 'Altair'
-        AND batch_frame_sales.model = 'ch5050';
-
-UPDATE batch_frame_sales
-SET brand = frame_inventory.brand
-FROM frame_inventory
-WHERE batch_frame_sales.brand = '-Etnia-'
-        AND frame_inventory.manufacturer = 'Etnia Barcelona'
-        AND batch_frame_sales.model = frame_inventory.model;
-
-UPDATE batch_frame_sales
-SET brand = frame_inventory.brand
-FROM frame_inventory
-WHERE batch_frame_sales.brand = '-Luxottica-'
-        AND frame_inventory.manufacturer = 'Luxottica'
-        AND batch_frame_sales.model = frame_inventory.model;
-
-UPDATE batch_frame_sales
-SET brand = frame_inventory.brand
-FROM frame_inventory
-WHERE batch_frame_sales.brand = '-Morel-'
-        AND frame_inventory.manufacturer = 'Morel'
-        AND batch_frame_sales.model = frame_inventory.model;
-
-UPDATE batch_frame_sales
-SET brand = frame_inventory.brand
-FROM frame_inventory
-WHERE batch_frame_sales.brand = '-Ramassia-'
-        AND frame_inventory.manufacturer = 'Ramassia'
-        AND batch_frame_sales.model = frame_inventory.model;
-
-
 -- Sort through the manufacturers with multiple brands
 
 UPDATE batch_ii_glasses
@@ -198,23 +145,15 @@ SET model = SUBSTRING(model, 3)
 WHERE manufacturer = 'Luxottica'
         AND model ~ 'r.[0-9 ]+';
 
-UPDATE batch_frame_sales
-SET model = SUBSTRING(model, 3)
-WHERE manufacturer = 'Luxottica'
-        AND model ~ 'r.[0-9 ]+';
-
 UPDATE frame_inventory
 SET model = SUBSTRING(model, 3)
 WHERE manufacturer = 'Luxottica'
         AND model ~ 'r.[0-9 ]+';
 
+
 -- Trim extra spaces off front and end
 
 UPDATE batch_ii_glasses
-SET model = TRIM(model)
-WHERE manufacturer = 'Luxottica';
-
-UPDATE batch_frame_sales
 SET model = TRIM(model)
 WHERE manufacturer = 'Luxottica';
 
@@ -234,12 +173,6 @@ CREATE TEMPORARY TABLE model_spell_check (
 
 INSERT INTO model_spell_check
 VALUES ('Moscot', 'boychick', 'boychik');
-
-UPDATE batch_frame_sales
-SET model = msc.model_sp
-FROM model_spell_check msc
-WHERE batch_frame_sales.brand = msc.brand
-        AND batch_frame_sales.model = msc.model_prev;
 
 UPDATE batch_ii_glasses ii
 SET model = msc.model_sp
@@ -266,10 +199,6 @@ SET brand = 'Zeal Ski'
 WHERE model = 'rx goggle insert';
 
 UPDATE batch_ii_glasses
-SET brand = 'Zeal Ski'
-WHERE model = 'rx goggle insert';
-
-UPDATE batch_frame_sales
 SET brand = 'Zeal Ski'
 WHERE model = 'rx goggle insert';
 
@@ -494,86 +423,39 @@ ALTER TABLE batch_weekly_inventory ADD COLUMN weeklyinventory_id SERIAL PRIMARY 
 --   Split duplicates within Frame Sales.
 -- --------------------------------------------------------------------------------------------------------------------
 
+-- create a temporary table for identifying duplicate frame sales
+
 DROP TABLE IF EXISTS batch_frame_sales_dup;
 CREATE TEMPORARY TABLE batch_frame_sales_dup AS TABLE batch_frame_sales;
+
+
+-- Remove the invoice, invoice items, and frame sales that indicate large, singular bulk orders.
+
+DELETE FROM batch_frame_sales_dup WHERE qty_sold > 3;
+
+DELETE FROM batch_invoices i
+USING batch_ii_glasses g
+WHERE g.qty > 3
+    AND i.invoice_id = g.invoice_id;
+
+DELETE FROM batch_ii_glasses WHERE qty > 3;
+
 
 DELETE FROM batch_frame_sales_dup
 WHERE qty_sold = 1;
 
-INSERT INTO batch_frame_sales (post_date,
-                            location,
-                            manufacturer,
-                            brand,
-                            model,
-                            color,
-                            color_code,
-                            inventory_id,
-                            qty_sold,
-                            eye,
-                            bridge,
-                            temple,
-                            retail,
-                            wholesale,
-                            avg_age)
-SELECT post_date,
-    location,
-    manufacturer,
-    brand,
-    model,
-    color,
-    color_code,
-    inventory_id,
-    qty_sold,
-    eye,
-    bridge,
-    temple,
-    retail,
-    wholesale,
-    avg_age
+INSERT INTO batch_frame_sales (inventory_id, qty_sold, batch_name, start_date, avg_age, location, end_date)
+SELECT inventory_id, qty_sold, batch_name, start_date, avg_age, location, end_date   
+                    -- framesale_id will be automatically incremented
 FROM batch_frame_sales_dup
-WHERE qty_sold = 2;
+WHERE qty_sold >= 2;
 
-DELETE FROM batch_frame_sales_dup
-WHERE qty_sold = 2;
+INSERT INTO batch_frame_sales (inventory_id, qty_sold, batch_name, start_date, avg_age, location, end_date)
+SELECT inventory_id, qty_sold, batch_name, start_date, avg_age, location, end_date   
+                    -- framesale_id will be automatically incremented
+FROM batch_frame_sales_dup
+WHERE qty_sold = 3;
 
-
--- Manually clean up the remaining duplicates.
-
--- There are three sales for the RX7047 frame.
-
-INSERT INTO batch_frame_sales (location,
-                            manufacturer,
-                            model,
-                            color,
-                            color_code,
-                            inventory_id,
-                            qty_sold,
-                            post_date,
-                            eye,
-                            bridge,
-                            temple,
-                            retail,
-                            wholesale,
-                            avg_age,
-                            brand)
-VALUES ('Parker', 'Luxottica',	'RX7047', 'Matte Black', '5196', 21809732, 3, CAST('2025-09-07' AS DATE), 56, 17, 145, 239.00, 69.57, 4.3, 'Ray-Ban'),
-        ('Parker', 'Luxottica',	'RX7047', 'Matte Black', '5196', 21809732, 3, CAST('2025-09-07' AS DATE), 56, 17, 145, 239.00, 69.57, 4.3, 'Ray-Ban');
-
-DELETE FROM batch_frame_sales_dup
-WHERE model = 'RX7047';
-
--- Manually remove the invoice, invoice items, and frame sales that indicate a single bulk order.
-
-DELETE FROM batch_ii_products
-WHERE model = 'RB 2140 Polarized'
-        AND post_date = CAST('2025-10-21' AS DATE)
-        AND location = 'Belleview'
-        AND qty > 2;
-
-
-DELETE FROM batch_invoices
-WHERE location = 'Belleview'
-        AND paid_amount > 5000.00;
 
 ALTER TABLE batch_frame_sales DROP COLUMN qty_sold;
 DROP TABLE IF EXISTS batch_frame_sales_dup;
@@ -585,75 +467,52 @@ DROP TABLE IF EXISTS batch_frame_sales_dup;
 
 -- Some smaller packaging is getting identified as larger packaging. Sort through these by price.
 
-UPDATE batch_ii_products
+UPDATE batch_ii_contacts
 SET pack_size = 30
-WHERE type = 'Contact Lenses'
-        AND model = 'acuvue 1day moist'
-        AND unit_price < 68;
+WHERE model = 'acuvue 1day moist'
+    AND unit_price < 68;
 
-UPDATE batch_ii_products
+UPDATE batch_ii_contacts
 SET pack_size = 30
-WHERE type = 'Contact Lenses'
-        AND model = 'acuvue 1day moist for astigmatism'
-        AND unit_price < 90;
+WHERE model = 'acuvue 1day moist for astigmatism'
+    AND unit_price < 90;
 
-UPDATE batch_ii_products
+UPDATE batch_ii_contacts
 SET pack_size = 12
-WHERE type = 'Contact Lenses'
-        AND model = 'acuvue oasys biweekly'
-        AND unit_price < 130;
+WHERE model = 'acuvue oasys biweekly'
+    AND unit_price < 130;
 
-UPDATE batch_ii_products
+UPDATE batch_ii_contacts
 SET pack_size = 30
-WHERE type = 'Contact Lenses'
-        AND model = 'dailies total one'
-        AND unit_price < 95;
+WHERE model = 'dailies total one'
+    AND unit_price < 95;
 
-UPDATE batch_ii_products
+UPDATE batch_ii_contacts
 SET pack_size = 30
-WHERE type = 'Contact Lenses'
-        AND model = 'soflens daily'
-        AND unit_price < 105;
+WHERE model = 'soflens daily'
+    AND unit_price < 105;
 
 
 -- --------------------------------------------------------------------------------------------------------------------
--- Separate the invoice items for contacts and frames.
+-- Separate the invoice items for frames and lenses.
 -- --------------------------------------------------------------------------------------------------------------------
-
-DROP TABLE IF EXISTS batch_ii_contacts;
-CREATE TABLE batch_ii_contacts AS TABLE batch_ii_products;
-
-DELETE FROM batch_ii_contacts
-WHERE type != 'Contact Lenses';
 
 
 DROP TABLE IF EXISTS batch_ii_frames;
-CREATE TABLE batch_ii_frames AS TABLE batch_ii_products;
+CREATE TABLE batch_ii_frames AS TABLE batch_ii_glasses WITH NO DATA;
 
-DELETE FROM batch_ii_frames
-WHERE type != 'Eyeglass Frames';
-
-
-DROP TABLE IF EXISTS batch_ii_lenses;
-CREATE TABLE batch_ii_lenses AS TABLE batch_ii_products WITH NO DATA;
-
-INSERT INTO batch_ii_lenses
-SELECT * FROM batch_ii_products
-WHERE type = 'Eyeglass Lenses'
-        OR type = 'Eyeglass Lens Treatments';
+INSERT INTO batch_ii_frames
+SELECT * FROM batch_ii_glasses
+WHERE product_category = 'Eyeglass Frames';
 
 
-DROP TABLE IF EXISTS batch_ii_otherproducts;
-CREATE TABLE batch_ii_otherproducts AS TABLE batch_ii_products WITH NO DATA;
+DROP TABLE IF EXISTS batch_ii_frames;
+CREATE TABLE batch_ii_frames AS TABLE batch_ii_glasses WITH NO DATA;
 
-INSERT INTO batch_ii_otherproducts
-SELECT * FROM batch_ii_products
-WHERE type != 'Eyeglass Lenses'
-        AND type != 'Eyeglass Lens Treatments'
-        AND type != 'Eyeglass Frames'
-        AND type != 'Contact Lenses';
-
-DROP TABLE IF EXISTS batch_ii_products;
+INSERT INTO batch_ii_frames
+SELECT * FROM batch_ii_glasses
+WHERE product_category = 'Eyeglass Lenses'
+    OR product_category = 'Eyeglass Lens Treatments';
 
 
 -- --------------------------------------------------------------------------------------------------------------------
@@ -690,31 +549,40 @@ WHERE patients.patient_id = batch_invoices.patient_id;
 
 
 -- --------------------------------------------------------------------------------------------------------------------
---  Create save point before moving on to the next step.
+--    Create save point
 -- --------------------------------------------------------------------------------------------------------------------
 
 DROP TABLE IF EXISTS save2_contacts_inventory;
-DROP TABLE IF EXISTS save2_batch_frame_sales;
 DROP TABLE IF EXISTS save2_frame_inventory;
+
+DROP TABLE IF EXISTS save2_employees;
+DROP TABLE IF EXISTS save2_patients;
+DROP TABLE IF EXISTS save2_providers;
+
+DROP TABLE IF EXISTS save2_batch_frame_sales;
+DROP TABLE IF EXISTS save2_batch_ii_adhoc;
 DROP TABLE IF EXISTS save2_batch_ii_contacts;
-DROP TABLE IF EXISTS save2_batch_ii_frames;
-DROP TABLE IF EXISTS save2_batch_ii_lenses;
+DROP TABLE IF EXISTS save2_batch_ii_glasses;
 DROP TABLE IF EXISTS save2_batch_ii_other;
 DROP TABLE IF EXISTS save2_batch_ii_otherproducts;
 DROP TABLE IF EXISTS save2_batch_ii_services;
 DROP TABLE IF EXISTS save2_batch_invoices;
-DROP TABLE IF EXISTS save2_patients;
 DROP TABLE IF EXISTS save2_batch_weekly_inventory;
 
+
 CREATE TABLE save2_contacts_inventory AS TABLE contacts_inventory;
-CREATE TABLE save2_batch_frame_sales AS TABLE batch_frame_sales;
 CREATE TABLE save2_frame_inventory AS TABLE frame_inventory;
+
+CREATE TABLE save2_employees AS TABLE employees;
+CREATE TABLE save2_patients AS TABLE patients;
+CREATE TABLE save2_providers AS TABLE providers;
+
+CREATE TABLE save2_batch_frame_sales AS TABLE batch_frame_sales;
+CREATE TABLE save2_batch_ii_adhoc AS TABLE batch_ii_adhoc;
 CREATE TABLE save2_batch_ii_contacts AS TABLE batch_ii_contacts;
-CREATE TABLE save2_batch_ii_frames AS TABLE batch_ii_frames;
-CREATE TABLE save2_batch_ii_lenses AS TABLE batch_ii_lenses;
+CREATE TABLE save2_batch_ii_glasses AS TABLE batch_ii_glasses;
 CREATE TABLE save2_batch_ii_other AS TABLE batch_ii_other;
 CREATE TABLE save2_batch_ii_otherproducts AS TABLE batch_ii_otherproducts;
 CREATE TABLE save2_batch_ii_services AS TABLE batch_ii_services;
 CREATE TABLE save2_batch_invoices AS TABLE batch_invoices;
-CREATE TABLE save2_patients AS TABLE patients;
 CREATE TABLE save2_batch_weekly_inventory AS TABLE batch_weekly_inventory;
