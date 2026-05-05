@@ -1,15 +1,9 @@
 
 /*
 -----------------------------------------------------------------------------------------------------------------------
-    0. CREATE SOURCE TABLES
+    0. LOAD BATCH
 
-    Declare Batch Variables
-    Create static tables
-    Create batch tables
-    Create functions for loading data
-    Load Static Tables
-    Load batch tables
-    Simple data type conversions
+        Load the source batch data and perform some simple column type changes and formatting.
 -----------------------------------------------------------------------------------------------------------------------
 */
 
@@ -38,10 +32,9 @@ CREATE TABLE contacts_inventory (
     model VARCHAR,
     modality VARCHAR,
     category VARCHAR,
-    qty SMALLINT,
-    inventory_id INTEGER
+    qty SMALLINT
 );
-	
+
 DROP TABLE IF EXISTS frame_inventory;
 CREATE TABLE frame_inventory (
 
@@ -59,6 +52,22 @@ CREATE TABLE frame_inventory (
     retail VARCHAR,
     wholesale VARCHAR
 );
+
+	
+DROP TABLE IF EXISTS framebrandcategory;
+CREATE TABLE framebrandcategory (
+
+    brandname VARCHAR,
+    category CHAR(1)
+);
+
+DROP TABLE IF EXISTS framebrandcategory_key;
+CREATE TABLE framebrandcategory_key (
+
+    category_descritpion VARCHAR,
+    category_code CHAR(1)
+);
+
 
 
 -- --------------------------------------------------------------------------------------------------------------------
@@ -248,11 +257,15 @@ CREATE TABLE batch_weekly_inventory (
     stock SMALLINT,
     blank_col VARCHAR
 );
-	
+
 
 -- --------------------------------------------------------------------------------------------------------------------
---   Create functions for loading data
+--   Load Static Data
 -- --------------------------------------------------------------------------------------------------------------------
+
+-- These files are OUTSIDE the batch folder and will be refreshed completely.
+
+--   Create functions for loading data
 
 CREATE OR REPLACE FUNCTION load_static_file (file_name VARCHAR, table_name VARCHAR)
     
@@ -288,6 +301,21 @@ CREATE OR REPLACE FUNCTION load_static_file (file_name VARCHAR, table_name VARCH
     END;
 
 $$;
+
+SELECT * FROM load_static_file (file_name => 'Contacts-Inventory', table_name => 'contacts_inventory');
+SELECT * FROM load_static_file (file_name => 'Frame-Inventory', table_name => 'frame_inventory');
+
+SELECT * FROM load_static_file (file_name => 'FrameBrand-Category - Category', table_name => 'framebrandcategory');      
+SELECT * FROM load_static_file (file_name => 'FrameBrand-Category - Key', table_name => 'framebrandcategory_key');
+                                        
+
+-- --------------------------------------------------------------------------------------------------------------------
+--   Load Batch Data
+-- --------------------------------------------------------------------------------------------------------------------
+
+-- These files are INSIDE the batch folder and will be added to existing data.
+
+--   Create functions for loading data
 
 
 CREATE OR REPLACE FUNCTION load_batch_file (batch_name VARCHAR, file_name VARCHAR, table_name VARCHAR)
@@ -342,22 +370,7 @@ CREATE OR REPLACE FUNCTION load_batch_file (batch_name VARCHAR, file_name VARCHA
 
 $$;
 
-
--- --------------------------------------------------------------------------------------------------------------------
---   Load Static Data
--- --------------------------------------------------------------------------------------------------------------------
-
--- These files are OUTSIDE the batch folder and will be refreshed completely.
-
-SELECT * FROM load_static_file (file_name => 'Frame-Inventory', table_name => 'frame_inventory');
-SELECT * FROM load_static_file (file_name => 'Contacts-Inventory', table_name => 'contacts_inventory');
-
-
--- --------------------------------------------------------------------------------------------------------------------
---   Load Batch Data
--- --------------------------------------------------------------------------------------------------------------------
-
--- These files are INSIDE the batch folder and will be added to existing data.
+--  Load the data
 
 SELECT * FROM load_batch_file (batch_name => (SELECT * FROM batch_name), 
                                 file_name => 'FrameSales', 
@@ -383,11 +396,9 @@ SELECT * FROM load_batch_file (batch_name => (SELECT * FROM batch_name),
                                 file_name => 'InvoiceItems-OtherProducts',
                                 table_name => 'batch_ii_otherproducts');
 
-/*
 SELECT * FROM load_batch_file (batch_name => (SELECT * FROM batch_name), 
                                  file_name => 'InvoiceItems-Services',
                                  table_name => 'batch_ii_services');
-*/
 
 SELECT * FROM load_batch_file (batch_name => (SELECT * FROM batch_name), 
                                 file_name => 'Invoices',
@@ -841,10 +852,8 @@ ALTER TABLE batch_weekly_inventory DROP COLUMN blank_col;
 
 DROP TABLE IF EXISTS save0_contacts_inventory;
 DROP TABLE IF EXISTS save0_frame_inventory;
-
-DROP TABLE IF EXISTS save0_employees;
-DROP TABLE IF EXISTS save0_patients;
-DROP TABLE IF EXISTS save0_providers;
+DROP TABLE IF EXISTS save0_framebrandcategory;
+DROP TABLE IF EXISTS save0_framebrandcategory_key;
 
 DROP TABLE IF EXISTS save0_batch_frame_sales;
 DROP TABLE IF EXISTS save0_batch_ii_adhoc;
@@ -859,10 +868,8 @@ DROP TABLE IF EXISTS save0_batch_weekly_inventory;
 
 CREATE TABLE save0_contacts_inventory AS TABLE contacts_inventory;
 CREATE TABLE save0_frame_inventory AS TABLE frame_inventory;
-
-CREATE TABLE save0_employees AS TABLE employees;
-CREATE TABLE save0_patients AS TABLE patients;
-CREATE TABLE save0_providers AS TABLE providers;
+CREATE TABLE save0_framebrandcategory AS TABLE framebrandcategory;
+CREATE TABLE save0_framebrandcategory_key AS TABLE framebrandcategory_key;
 
 CREATE TABLE save0_batch_frame_sales AS TABLE batch_frame_sales;
 CREATE TABLE save0_batch_ii_adhoc AS TABLE batch_ii_adhoc;
