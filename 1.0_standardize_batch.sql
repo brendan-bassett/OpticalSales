@@ -106,9 +106,7 @@ CREATE TABLE standardization_otherproductsmodels (
 
 CREATE OR REPLACE FUNCTION load_standardization_file (file_name VARCHAR, table_name VARCHAR)
     
-    RETURNS TABLE ( 
-	    row_count BIGINT
-    )
+    RETURNS VARCHAR
     
     LANGUAGE plpgsql
     AS
@@ -133,7 +131,11 @@ CREATE OR REPLACE FUNCTION load_standardization_file (file_name VARCHAR, table_n
         RAISE INFO '%', s;
         EXECUTE s;
 
-        RETURN QUERY EXECUTE format('SELECT COUNT(*) FROM %1$I;', table_name);
+        s := 'load_standardization_file() :: table_name: ' || table_name || '   file_name: ' || file_name;
+
+        RAISE INFO '%', s;
+
+        RETURN s;
 
     END;
 
@@ -195,6 +197,12 @@ CREATE OR REPLACE FUNCTION format_string (table_name VARCHAR, column_name VARCHA
                     table_name,
                     column_name);
 
+            -- remove all doubled spaces
+
+        EXECUTE format('UPDATE %1$I SET %2$I = REGEXP_REPLACE(%2$I, ''  '', '' '', ''g'');', 
+                    table_name,
+                    column_name);
+                    
 
         s := 'format_string() :: table_name: ' || table_name || '   column_name: ' || column_name;
 
@@ -257,7 +265,7 @@ SELECT * FROM format_string (table_name => 'standardization_otherproductsmodels'
 
 
 -- --------------------------------------------------------------------------------------------------------------------
---   Outdput values that do not match
+--   Show, Then Rename Non-Matching Values
 -- --------------------------------------------------------------------------------------------------------------------
 	
     -- Contacts Manufacturers
@@ -268,6 +276,10 @@ WHERE manufacturer NOT IN (SELECT manufacturer_og FROM standardization_contactsm
 GROUP BY manufacturer
 ORDER BY count DESC;
 
+UPDATE batch_ii_contacts 
+SET manufacturer = 'other'
+WHERE manufacturer NOT IN (SELECT manufacturer_og FROM standardization_contactsmanufacturers);
+
     -- Contacts Models
 
 SELECT model AS "Contacts Model Standardization Mismatch", COUNT(model) AS count 
@@ -275,6 +287,10 @@ FROM batch_ii_contacts
 WHERE model NOT IN (SELECT model_og FROM standardization_contactsmodels)
 GROUP BY model
 ORDER BY count DESC;
+
+UPDATE batch_ii_contacts 
+SET model = 'other'
+WHERE model NOT IN (SELECT model_og FROM standardization_contactsmodels);
 
     -- Frame Brands
 
@@ -285,6 +301,11 @@ WHERE product_category = 'Eyeglass Frames'
 GROUP BY brand
 ORDER BY count DESC;
 
+UPDATE batch_ii_glasses 
+SET brand = 'other'
+WHERE product_category = 'Eyeglass Frames'
+    AND brand NOT IN (SELECT brandname_og FROM standardization_framebrands);
+
     -- Frame Manufacturers
 
 SELECT manufacturer AS "Frame Manufacturer Standardization Mismatch", COUNT(manufacturer) AS count 
@@ -294,6 +315,11 @@ WHERE product_category = 'Eyeglass Frames'
 GROUP BY manufacturer
 ORDER BY count DESC;
 
+UPDATE batch_ii_glasses 
+SET manufacturer = 'other'
+WHERE product_category = 'Eyeglass Frames'
+    AND manufacturer NOT IN (SELECT manufacturer_og FROM standardization_framemanufacturers);
+
     -- Insurance Providers
 
 SELECT insurance_name AS "Insurance Provider Standardization Mismatch", COUNT(insurance_name) AS count 
@@ -302,6 +328,10 @@ WHERE insurance_name NOT IN (SELECT insuranceprovider_og FROM standardization_in
 GROUP BY insurance_name
 ORDER BY count DESC;
 
+UPDATE batch_invoices 
+SET insurance_name = 'other'
+WHERE insurance_name NOT IN (SELECT insuranceprovider_og FROM standardization_insuranceproviders);
+
     -- Other Products Models
 
 SELECT model AS "Other Products Models Standardization Mismatch", COUNT(model) AS count 
@@ -309,6 +339,10 @@ FROM batch_ii_otherproducts
 WHERE model NOT IN (SELECT model_og FROM standardization_otherproductsmodels)
 GROUP BY model
 ORDER BY count DESC;
+
+UPDATE batch_ii_otherproducts 
+SET model = 'other'
+WHERE model NOT IN (SELECT model_og FROM standardization_otherproductsmodels);
 
 
 -- --------------------------------------------------------------------------------------------------------------------
