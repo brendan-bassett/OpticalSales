@@ -1,10 +1,9 @@
 
 /*
 -----------------------------------------------------------------------------------------------------------------------
-        2. CLEAN BATCH
-            
-                Clean up the data in ways other than simple column conversion.
-
+    1.2 CLEAN BATCH
+        
+            Clean up the data in ways other than simple column conversion.
 
 -----------------------------------------------------------------------------------------------------------------------
 */
@@ -15,6 +14,8 @@
 
 DROP TABLE IF EXISTS contacts_inventory;
 DROP TABLE IF EXISTS frame_inventory;
+DROP TABLE IF EXISTS framebrandcategory;
+DROP TABLE IF EXISTS framebrandcategory_key;
 
 DROP TABLE IF EXISTS employees;
 DROP TABLE IF EXISTS patients;
@@ -31,55 +32,85 @@ DROP TABLE IF EXISTS batch_invoices;
 DROP TABLE IF EXISTS batch_weekly_inventory;
 
 
-CREATE TABLE contacts_inventory AS TABLE save1_contacts_inventory;
-CREATE TABLE frame_inventory AS TABLE save1_frame_inventory;
+CREATE TABLE contacts_inventory AS TABLE save11_contacts_inventory;
+CREATE TABLE frame_inventory AS TABLE save11_frame_inventory;
+CREATE TABLE framebrandcategory AS TABLE save11_framebrandcategory;
+CREATE TABLE framebrandcategory_key AS TABLE save11_framebrandcategory_key;
 
-CREATE TABLE employees AS TABLE save1_employees;
-CREATE TABLE patients AS TABLE save1_patients;
-CREATE TABLE providers AS TABLE save1_providers;
+CREATE TABLE employees AS TABLE save11_employees;
+CREATE TABLE patients AS TABLE save11_patients;
+CREATE TABLE providers AS TABLE save11_providers;
 
-CREATE TABLE batch_frame_sales AS TABLE save1_batch_frame_sales;
-CREATE TABLE batch_ii_adhoc AS TABLE save1_batch_ii_adhoc;
-CREATE TABLE batch_ii_contacts AS TABLE save1_batch_ii_contacts;
-CREATE TABLE batch_ii_glasses AS TABLE save1_batch_ii_glasses;
-CREATE TABLE batch_ii_other AS TABLE save1_batch_ii_other;
-CREATE TABLE batch_ii_otherproducts AS TABLE save1_batch_ii_otherproducts;
-CREATE TABLE batch_ii_services AS TABLE save1_batch_ii_services;
-CREATE TABLE batch_invoices AS TABLE save1_batch_invoices;
-CREATE TABLE batch_weekly_inventory AS TABLE save1_batch_weekly_inventory;
+CREATE TABLE batch_frame_sales AS TABLE save11_batch_frame_sales;
+CREATE TABLE batch_ii_adhoc AS TABLE save11_batch_ii_adhoc;
+CREATE TABLE batch_ii_contacts AS TABLE save11_batch_ii_contacts;
+CREATE TABLE batch_ii_glasses AS TABLE save11_batch_ii_glasses;
+CREATE TABLE batch_ii_other AS TABLE save11_batch_ii_other;
+CREATE TABLE batch_ii_otherproducts AS TABLE save11_batch_ii_otherproducts;
+CREATE TABLE batch_ii_services AS TABLE save11_batch_ii_services;
+CREATE TABLE batch_invoices AS TABLE save11_batch_invoices;
+CREATE TABLE batch_weekly_inventory AS TABLE save11_batch_weekly_inventory;
+
+
+-- --------------------------------------------------------------------------------------------------------------------
+-- Separate the invoice items for frames and lenses.
+-- --------------------------------------------------------------------------------------------------------------------
+
+--      *** DO NOT MOVE *** this step needs to happen before "Clean up null values"
+
+DROP TABLE IF EXISTS batch_ii_frames;
+CREATE TABLE batch_ii_frames AS TABLE batch_ii_glasses WITH NO DATA;
+
+INSERT INTO batch_ii_frames
+SELECT * FROM batch_ii_glasses
+WHERE product_category = 'Eyeglass Frames';
+
+
+DROP TABLE IF EXISTS batch_ii_lenses;
+CREATE TABLE batch_ii_lenses AS TABLE batch_ii_glasses WITH NO DATA;
+
+INSERT INTO batch_ii_lenses
+SELECT * FROM batch_ii_glasses
+WHERE product_category = 'Eyeglass Lenses'
+    OR product_category = 'Eyeglass Lens Treatments';
+    
+
+DROP TABLE IF EXISTS batch_ii_glasses;
 
 
 -- --------------------------------------------------------------------------------------------------------------------
 --   Clean up null values
 -- --------------------------------------------------------------------------------------------------------------------
 
+    -- Fill in null patient
+
 --      *** DO NOT MOVE *** this step needs to happen before "Clean up brand columns"
 
 UPDATE batch_invoices SET patient_id = 9999999 WHERE patient_id IS NULL;
 
+
     -- Fill in missing brands in inventory
 
 UPDATE frame_inventory
-SET brand = conversion_framemanufacturers.brand
-FROM conversion_framemanufacturers
+SET brand = standardization_framemanufacturers.brand
+FROM standardization_framemanufacturers
 WHERE frame_inventory.brand IS NULL
-    AND frame_inventory.manufacturer = conversion_framemanufacturers.manufacturer_new;
+    AND frame_inventory.manufacturer = standardization_framemanufacturers.manufacturer_new;
 
-UPDATE batch_ii_glasses
-SET brand = conversion_framemanufacturers.brand
-FROM conversion_framemanufacturers
-WHERE batch_ii_glasses.product_category = 'Eyeglasses Frames'
-    AND batch_ii_glasses.brand IS NULL
-    AND batch_ii_glasses.manufacturer = conversion_framemanufacturers.manufacturer_new;
+UPDATE batch_ii_frames
+SET brand = standardization_framemanufacturers.brand
+FROM standardization_framemanufacturers
+WHERE batch_ii_frames.product_category = 'Eyeglasses Frames'
+    AND batch_ii_frames.brand IS NULL
+    AND batch_ii_frames.manufacturer = standardization_framemanufacturers.manufacturer_new;
 
     
-    -- Fill in missing manufacturers for clip-ons
+    -- Fill in missing manufacturers for clip ons
 
-UPDATE batch_ii_glasses
-SET manufacturer = 'Clip-On'
-WHERE product_category = 'Eyeglass Frames'
-    AND manufacturer IS NULL
-    AND brand = 'Clip-On';
+UPDATE batch_ii_frames
+SET manufacturer = 'clip on'
+WHERE manufacturer IS NULL
+    AND brand = 'clip on';
 
 
 -- --------------------------------------------------------------------------------------------------------------------
@@ -90,46 +121,46 @@ WHERE product_category = 'Eyeglass Frames'
 
 -- Sort through the manufacturers with multiple brands
 
-UPDATE batch_ii_glasses
+UPDATE batch_ii_frames
 SET brand = frame_inventory.brand
 FROM frame_inventory
-WHERE batch_ii_glasses.brand = '-Altair-'
-        AND frame_inventory.manufacturer = 'Altair'
-        AND batch_ii_glasses.model = frame_inventory.model;
+WHERE batch_ii_frames.brand = '-altair-'
+        AND frame_inventory.manufacturer = 'altair'
+        AND batch_ii_frames.model = frame_inventory.model;
 
-UPDATE batch_ii_glasses
-SET brand = 'Cole Haan'
-WHERE batch_ii_glasses.brand = '-Altair-'
-        AND batch_ii_glasses.manufacturer = 'Altair'
-        AND batch_ii_glasses.model = 'ch5050';
+UPDATE batch_ii_frames
+SET brand = 'cole haan'
+WHERE batch_ii_frames.brand = '-altair-'
+        AND batch_ii_frames.manufacturer = 'altair'
+        AND batch_ii_frames.model = 'ch5050';
 
-UPDATE batch_ii_glasses
+UPDATE batch_ii_frames
 SET brand = frame_inventory.brand
 FROM frame_inventory
-WHERE batch_ii_glasses.brand = '-Etnia-'
-        AND frame_inventory.manufacturer = 'Etnia Barcelona'
-        AND batch_ii_glasses.model = frame_inventory.model;
+WHERE batch_ii_frames.brand = '-etnia-'
+        AND frame_inventory.manufacturer = 'etnia barcelona'
+        AND batch_ii_frames.model = frame_inventory.model;
 
-UPDATE batch_ii_glasses
+UPDATE batch_ii_frames
 SET brand = frame_inventory.brand
 FROM frame_inventory
-WHERE batch_ii_glasses.brand = '-Luxottica-'
-        AND frame_inventory.manufacturer = 'Luxottica'
-        AND batch_ii_glasses.model = frame_inventory.model;
+WHERE batch_ii_frames.brand = '-luxottica-'
+        AND frame_inventory.manufacturer = 'luxottica'
+        AND batch_ii_frames.model = frame_inventory.model;
 
-UPDATE batch_ii_glasses
+UPDATE batch_ii_frames
 SET brand = frame_inventory.brand
 FROM frame_inventory
-WHERE batch_ii_glasses.brand = '-Morel-'
-        AND frame_inventory.manufacturer = 'Morel'
-        AND batch_ii_glasses.model = frame_inventory.model;
+WHERE batch_ii_frames.brand = '-morel-'
+        AND frame_inventory.manufacturer = 'morel'
+        AND batch_ii_frames.model = frame_inventory.model;
 
-UPDATE batch_ii_glasses
+UPDATE batch_ii_frames
 SET brand = frame_inventory.brand
 FROM frame_inventory
-WHERE batch_ii_glasses.brand = '-Ramassia-'
-        AND frame_inventory.manufacturer = 'Ramassia'
-        AND batch_ii_glasses.model = frame_inventory.model;
+WHERE batch_ii_frames.brand = '-ramassia-'
+        AND frame_inventory.manufacturer = 'ramassia'
+        AND batch_ii_frames.model = frame_inventory.model;
 
 
 -- --------------------------------------------------------------------------------------------------------------------
@@ -140,26 +171,26 @@ WHERE batch_ii_glasses.brand = '-Ramassia-'
 
 -- Remove "RB, RX, etc" designations from Ray-Ban
 
-UPDATE batch_ii_glasses
+UPDATE batch_ii_frames
 SET model = SUBSTRING(model, 3)
-WHERE manufacturer = 'Luxottica'
+WHERE manufacturer = 'luxottica'
         AND model ~ 'r.[0-9 ]+';
 
 UPDATE frame_inventory
 SET model = SUBSTRING(model, 3)
-WHERE manufacturer = 'Luxottica'
+WHERE manufacturer = 'luxottica'
         AND model ~ 'r.[0-9 ]+';
 
 
 -- Trim extra spaces off front and end
 
-UPDATE batch_ii_glasses
+UPDATE batch_ii_frames
 SET model = TRIM(model)
-WHERE manufacturer = 'Luxottica';
+WHERE manufacturer = 'luxottica';
 
 UPDATE frame_inventory
 SET model = TRIM(model)
-WHERE manufacturer = 'Luxottica';
+WHERE manufacturer = 'luxottica';
 
 
 -- Spell check a few frames
@@ -174,7 +205,7 @@ CREATE TEMPORARY TABLE model_spell_check (
 INSERT INTO model_spell_check
 VALUES ('Moscot', 'boychick', 'boychik');
 
-UPDATE batch_ii_glasses ii
+UPDATE batch_ii_frames ii
 SET model = msc.model_sp
 FROM model_spell_check msc
 WHERE ii.brand = msc.brand
@@ -195,16 +226,16 @@ WHERE frame_inventory.brand = msc.brand
 --        instead of "Value ($150-$300), Independent"
 
 UPDATE frame_inventory
-SET brand = 'Zeal Ski'
+SET brand = 'zeal ski'
 WHERE model = 'rx goggle insert';
 
-UPDATE batch_ii_glasses
-SET brand = 'Zeal Ski'
+UPDATE batch_ii_frames
+SET brand = 'zeal ski'
 WHERE model = 'rx goggle insert';
 
 
 -- --------------------------------------------------------------------------------------------------------------------
---   Add custom clip-ons to inventory
+--   Add custom clip ons to inventory
 -- --------------------------------------------------------------------------------------------------------------------
 
 INSERT INTO frame_inventory (model, 
@@ -219,48 +250,48 @@ VALUES ('polarized custom clip',
         NULL, NULL, NULL, 
         nextval('inventory_id_seq'), 
         250.00, 0.00,
-        'Pike Place',
-        'Clip-On', 'Clip-On'),
+        'main street',
+        'clip on', 'clip on'),
 
         ('polarized custom clip', 
         'unknown', 'unknown', 
         NULL, NULL, NULL, 
         nextval('inventory_id_seq'), 
         250.00, 0.00,
-        'Cap Hill',
-        'Clip-On', 'Clip-On'),
+        'uptown',
+        'clip on', 'clip on'),
         
         ('polarized custom clip', 
         'unknown', 'unknown', 
         NULL, NULL, NULL, 
         nextval('inventory_id_seq'), 
         250.00, 0.00,
-        'Belleview',
-        'Clip-On', 'Clip-On'),
+        'lakeside',
+        'clip on', 'clip on'),
 
         ('custom clip', 
         'unknown', 'unknown', 
         NULL, NULL, NULL, 
         nextval('inventory_id_seq'), 
         200.00, 0.00,
-        'Pike Place',
-        'Clip-On', 'Clip-On'),
+        'main street',
+        'clip on', 'clip on'),
 
         ('custom clip', 
         'unknown', 'unknown', 
         NULL, NULL, NULL, 
         nextval('inventory_id_seq'), 
         200.00, 0.00,
-        'Cap Hill',
-        'Clip-On', 'Clip-On'),
+        'uptown',
+        'clip on', 'clip on'),
         
         ('custom clip', 
         'unknown', 'unknown', 
         NULL, NULL, NULL, 
         nextval('inventory_id_seq'), 
         200.00, 0.00,
-        'Belleview',
-        'Clip-On', 'Clip-On');
+        'lakeside',
+        'clip on', 'clip on');
 
 
 -- --------------------------------------------------------------------------------------------------------------------
@@ -269,17 +300,31 @@ VALUES ('polarized custom clip',
 
 INSERT INTO batch_ii_other
 SELECT * FROM batch_ii_adhoc
-WHERE batch_ii_adhoc.description = 'special order'
-    OR batch_ii_adhoc.description = 'shipping';
+WHERE batch_ii_adhoc.description LIKE '%special order%'
+    OR batch_ii_adhoc.description LIKE '%ship to pt%'
+    OR batch_ii_adhoc.description LIKE '%shipping%';
+
+DELETE FROM batch_ii_adhoc
+WHERE batch_ii_adhoc.description LIKE '%special order%'
+    OR batch_ii_adhoc.description LIKE '%ship to pt%'
+    OR batch_ii_adhoc.description LIKE '%shipping%';
+
 
 INSERT INTO batch_ii_other (ii_id, invoice_id, post_date, code, description, unit_price, qty, extended_price, 
                                 discounts, adjustments, balance, employee_id)
 SELECT ii_id, invoice_id, post_date, code, model, unit_price, qty, extended_price, 
                                 discounts, adjustments, balance, employee_id
 FROM batch_ii_otherproducts
-WHERE model = 'optical repair'
-    OR model = 'special order frame'
-    OR model = 'shipp to pt';
+WHERE model LIKE '%optical repair%'
+    OR model LIKE '%special order%'
+    OR model LIKE '%ship to pt%'
+    OR model LIKE '%shipping%';
+    
+DELETE FROM batch_ii_otherproducts
+WHERE model LIKE '%optical repair%'
+    OR model LIKE '%special order%'
+    OR model LIKE '%ship to pt%'
+    OR model LIKE '%shipping%';
 
 
 -- --------------------------------------------------------------------------------------------------------------------
@@ -300,14 +345,16 @@ WHERE model = 'optical repair'
 
 ALTER TABLE batch_ii_adhoc ADD COLUMN full_price NUMERIC(8, 2);
 ALTER TABLE batch_ii_contacts ADD COLUMN full_price NUMERIC(8, 2);
-ALTER TABLE batch_ii_glasses ADD COLUMN full_price NUMERIC(8, 2);
+ALTER TABLE batch_ii_frames ADD COLUMN full_price NUMERIC(8, 2);
+ALTER TABLE batch_ii_lenses ADD COLUMN full_price NUMERIC(8, 2);
 ALTER TABLE batch_ii_other ADD COLUMN full_price NUMERIC(8, 2);
 ALTER TABLE batch_ii_otherproducts ADD COLUMN full_price NUMERIC(8, 2);
 ALTER TABLE batch_ii_services ADD COLUMN full_price NUMERIC(8, 2);
 
 UPDATE batch_ii_adhoc SET full_price = unit_price * qty;
 UPDATE batch_ii_contacts SET full_price = unit_price * qty;
-UPDATE batch_ii_glasses SET full_price = unit_price * qty;
+UPDATE batch_ii_frames SET full_price = unit_price * qty;
+UPDATE batch_ii_lenses SET full_price = unit_price * qty;
 UPDATE batch_ii_other SET full_price = unit_price * qty;
 UPDATE batch_ii_otherproducts SET full_price = unit_price * qty;
 UPDATE batch_ii_services SET full_price = unit_price * qty;
@@ -317,14 +364,16 @@ UPDATE batch_ii_services SET full_price = unit_price * qty;
 
 ALTER TABLE batch_ii_adhoc ADD COLUMN paid NUMERIC(8, 2);
 ALTER TABLE batch_ii_contacts ADD COLUMN paid NUMERIC(8, 2);
-ALTER TABLE batch_ii_glasses ADD COLUMN paid NUMERIC(8, 2);
+ALTER TABLE batch_ii_frames ADD COLUMN paid NUMERIC(8, 2);
+ALTER TABLE batch_ii_lenses ADD COLUMN paid NUMERIC(8, 2);
 ALTER TABLE batch_ii_other ADD COLUMN paid NUMERIC(8, 2);
 ALTER TABLE batch_ii_otherproducts ADD COLUMN paid NUMERIC(8, 2);
 ALTER TABLE batch_ii_services ADD COLUMN paid NUMERIC(8, 2);
 
 UPDATE batch_ii_adhoc SET paid = extended_price + adjustments;
 UPDATE batch_ii_contacts SET paid = extended_price + adjustments;
-UPDATE batch_ii_glasses SET paid = extended_price + adjustments;
+UPDATE batch_ii_frames SET paid = extended_price + adjustments;
+UPDATE batch_ii_lenses SET paid = extended_price + adjustments;
 UPDATE batch_ii_other SET paid = extended_price + adjustments;
 UPDATE batch_ii_otherproducts SET paid = extended_price + adjustments;
 UPDATE batch_ii_services SET paid = extended_price + adjustments;
@@ -340,7 +389,8 @@ UPDATE batch_ii_services SET paid = extended_price + adjustments;
 
 ALTER TABLE batch_ii_adhoc DROP COLUMN balance;
 ALTER TABLE batch_ii_contacts DROP COLUMN balance;
-ALTER TABLE batch_ii_glasses DROP COLUMN balance;
+ALTER TABLE batch_ii_frames DROP COLUMN balance;
+ALTER TABLE batch_ii_lenses DROP COLUMN balance;
 ALTER TABLE batch_ii_other DROP COLUMN balance;
 ALTER TABLE batch_ii_otherproducts DROP COLUMN balance;
 ALTER TABLE batch_ii_services DROP COLUMN balance;
@@ -358,6 +408,7 @@ SET is_employee = TRUE
 FROM employees emp
 WHERE batch_invoices.patient_id = emp.patient_id;
 
+/*
 
 -- --------------------------------------------------------------------------------------------------------------------
 --   Create primary keys for every table
@@ -368,12 +419,13 @@ ALTER TABLE frame_inventory ADD PRIMARY KEY (inventory_id);
 ALTER TABLE batch_invoices ADD PRIMARY KEY (invoice_id);
 ALTER TABLE batch_ii_adhoc ADD PRIMARY KEY (ii_id);
 ALTER TABLE batch_ii_contacts ADD PRIMARY KEY (ii_id);
-ALTER TABLE batch_ii_glasses ADD PRIMARY KEY (ii_id);
+ALTER TABLE batch_ii_frames ADD PRIMARY KEY (ii_id);
 ALTER TABLE batch_ii_other ADD PRIMARY KEY (ii_id);
 ALTER TABLE batch_ii_otherproducts ADD PRIMARY KEY (ii_id);
 ALTER TABLE batch_ii_services ADD PRIMARY KEY (ii_id);
 ALTER TABLE batch_weekly_inventory ADD COLUMN weeklyinventory_id SERIAL PRIMARY KEY;
 
+*/
 
 -- --------------------------------------------------------------------------------------------------------------------
 --   Split duplicates within Frame Sales.
@@ -390,11 +442,11 @@ CREATE TEMPORARY TABLE batch_frame_sales_dup AS TABLE batch_frame_sales;
 DELETE FROM batch_frame_sales_dup WHERE qty_sold > 3;
 
 DELETE FROM batch_invoices i
-USING batch_ii_glasses g
+USING batch_ii_frames g
 WHERE g.qty > 3
     AND i.invoice_id = g.invoice_id;
 
-DELETE FROM batch_ii_glasses WHERE qty > 3;
+DELETE FROM batch_ii_frames WHERE qty > 3;
 
 
 DELETE FROM batch_frame_sales_dup
@@ -450,28 +502,6 @@ WHERE model = 'soflens daily'
 
 
 -- --------------------------------------------------------------------------------------------------------------------
--- Separate the invoice items for frames and lenses.
--- --------------------------------------------------------------------------------------------------------------------
-
-
-DROP TABLE IF EXISTS batch_ii_frames;
-CREATE TABLE batch_ii_frames AS TABLE batch_ii_glasses WITH NO DATA;
-
-INSERT INTO batch_ii_frames
-SELECT * FROM batch_ii_glasses
-WHERE product_category = 'Eyeglass Frames';
-
-
-DROP TABLE IF EXISTS batch_ii_frames;
-CREATE TABLE batch_ii_frames AS TABLE batch_ii_glasses WITH NO DATA;
-
-INSERT INTO batch_ii_frames
-SELECT * FROM batch_ii_glasses
-WHERE product_category = 'Eyeglass Lenses'
-    OR product_category = 'Eyeglass Lens Treatments';
-
-
--- --------------------------------------------------------------------------------------------------------------------
 --   Convert DOB to age
 -- --------------------------------------------------------------------------------------------------------------------
 
@@ -503,42 +533,53 @@ SET dob = batch_invoices.pt_dob,
 FROM batch_invoices
 WHERE patients.patient_id = batch_invoices.patient_id;
 
+-- Manually add null patient data
+
+INSERT INTO patients
+VALUES (9999999, '1900/01/01'::DATE, 'unknown');
+
 
 -- --------------------------------------------------------------------------------------------------------------------
 --    Create save point
 -- --------------------------------------------------------------------------------------------------------------------
 
-DROP TABLE IF EXISTS save2_contacts_inventory;
-DROP TABLE IF EXISTS save2_frame_inventory;
+DROP TABLE IF EXISTS save12_contacts_inventory;
+DROP TABLE IF EXISTS save12_frame_inventory;
+DROP TABLE IF EXISTS save12_framebrandcategory;
+DROP TABLE IF EXISTS save12_framebrandcategory_key;
 
-DROP TABLE IF EXISTS save2_employees;
-DROP TABLE IF EXISTS save2_patients;
-DROP TABLE IF EXISTS save2_providers;
+DROP TABLE IF EXISTS save12_employees;
+DROP TABLE IF EXISTS save12_patients;
+DROP TABLE IF EXISTS save12_providers;
 
-DROP TABLE IF EXISTS save2_batch_frame_sales;
-DROP TABLE IF EXISTS save2_batch_ii_adhoc;
-DROP TABLE IF EXISTS save2_batch_ii_contacts;
-DROP TABLE IF EXISTS save2_batch_ii_glasses;
-DROP TABLE IF EXISTS save2_batch_ii_other;
-DROP TABLE IF EXISTS save2_batch_ii_otherproducts;
-DROP TABLE IF EXISTS save2_batch_ii_services;
-DROP TABLE IF EXISTS save2_batch_invoices;
-DROP TABLE IF EXISTS save2_batch_weekly_inventory;
+DROP TABLE IF EXISTS save12_batch_frame_sales;
+DROP TABLE IF EXISTS save12_batch_ii_adhoc;
+DROP TABLE IF EXISTS save12_batch_ii_contacts;
+DROP TABLE IF EXISTS save12_batch_ii_frames;
+DROP TABLE IF EXISTS save12_batch_ii_lenses;
+DROP TABLE IF EXISTS save12_batch_ii_other;
+DROP TABLE IF EXISTS save12_batch_ii_otherproducts;
+DROP TABLE IF EXISTS save12_batch_ii_services;
+DROP TABLE IF EXISTS save12_batch_invoices;
+DROP TABLE IF EXISTS save12_batch_weekly_inventory;
 
 
-CREATE TABLE save2_contacts_inventory AS TABLE contacts_inventory;
-CREATE TABLE save2_frame_inventory AS TABLE frame_inventory;
+CREATE TABLE save12_contacts_inventory AS TABLE contacts_inventory;
+CREATE TABLE save12_frame_inventory AS TABLE frame_inventory;
+CREATE TABLE save12_framebrandcategory AS TABLE framebrandcategory;
+CREATE TABLE save12_framebrandcategory_key AS TABLE framebrandcategory_key;
 
-CREATE TABLE save2_employees AS TABLE employees;
-CREATE TABLE save2_patients AS TABLE patients;
-CREATE TABLE save2_providers AS TABLE providers;
+CREATE TABLE save12_employees AS TABLE employees;
+CREATE TABLE save12_patients AS TABLE patients;
+CREATE TABLE save12_providers AS TABLE providers;
 
-CREATE TABLE save2_batch_frame_sales AS TABLE batch_frame_sales;
-CREATE TABLE save2_batch_ii_adhoc AS TABLE batch_ii_adhoc;
-CREATE TABLE save2_batch_ii_contacts AS TABLE batch_ii_contacts;
-CREATE TABLE save2_batch_ii_glasses AS TABLE batch_ii_glasses;
-CREATE TABLE save2_batch_ii_other AS TABLE batch_ii_other;
-CREATE TABLE save2_batch_ii_otherproducts AS TABLE batch_ii_otherproducts;
-CREATE TABLE save2_batch_ii_services AS TABLE batch_ii_services;
-CREATE TABLE save2_batch_invoices AS TABLE batch_invoices;
-CREATE TABLE save2_batch_weekly_inventory AS TABLE batch_weekly_inventory;
+CREATE TABLE save12_batch_frame_sales AS TABLE batch_frame_sales;
+CREATE TABLE save12_batch_ii_adhoc AS TABLE batch_ii_adhoc;
+CREATE TABLE save12_batch_ii_contacts AS TABLE batch_ii_contacts;
+CREATE TABLE save12_batch_ii_frames AS TABLE batch_ii_frames;
+CREATE TABLE save12_batch_ii_lenses AS TABLE batch_ii_lenses;
+CREATE TABLE save12_batch_ii_other AS TABLE batch_ii_other;
+CREATE TABLE save12_batch_ii_otherproducts AS TABLE batch_ii_otherproducts;
+CREATE TABLE save12_batch_ii_services AS TABLE batch_ii_services;
+CREATE TABLE save12_batch_invoices AS TABLE batch_invoices;
+CREATE TABLE save12_batch_weekly_inventory AS TABLE batch_weekly_inventory;

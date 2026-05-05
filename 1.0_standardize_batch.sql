@@ -451,6 +451,10 @@ WHERE model_old = c.model_og;
 
 ALTER TABLE batch_ii_contacts DROP COLUMN model_old;
 
+-- Drop unused columns
+
+ALTER TABLE batch_ii_contacts DROP COLUMN brand;
+
 
 --   Invoice Items - Glasses
 -- ---------------------------
@@ -553,10 +557,10 @@ WHERE description LIKE '%repair%';
 
 SELECT description AS "Adhoc Item Descriptions to be overwritten", COUNT(description) AS count 
 FROM batch_ii_adhoc
-WHERE description != 'tax'
-    AND description != 'special order frame'
-    AND description != 'ship to pt'
-    AND description != 'optical repair'
+WHERE description NOT LIKE '%tax%'
+    AND description NOT LIKE '%optical repair%'
+    AND description NOT LIKE '%special order frame%'
+    AND description NOT LIKE '%ship to pt%'
 GROUP BY description
 ORDER BY count DESC;
 
