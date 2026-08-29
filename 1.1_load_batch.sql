@@ -17,7 +17,7 @@ CREATE TEMPORARY TABLE batch_name (
     batch_name VARCHAR
 );
 
-INSERT INTO batch_name VALUES ('2025');     -- This must match the name of the folder the batch data is in.
+INSERT INTO batch_name VALUES ('2022');     -- This must match the name of the folder the batch data is in.
 
 
 -- --------------------------------------------------------------------------------------------------------------------
@@ -58,13 +58,13 @@ DROP TABLE IF EXISTS framebrandcategory;
 CREATE TABLE framebrandcategory (
 
     brandname VARCHAR,
-    category CHAR(1)
+    category_code CHAR(1)
 );
 
 DROP TABLE IF EXISTS framebrandcategory_key;
 CREATE TABLE framebrandcategory_key (
 
-    category_descritpion VARCHAR,
+    category_description VARCHAR,
     category_code CHAR(1)
 );
 

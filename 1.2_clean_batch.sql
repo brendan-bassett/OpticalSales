@@ -8,6 +8,7 @@
 -----------------------------------------------------------------------------------------------------------------------
 */
 
+
 -- --------------------------------------------------------------------------------------------------------------------
 --  Load from previous save point
 -- --------------------------------------------------------------------------------------------------------------------
@@ -63,7 +64,7 @@ CREATE TABLE batch_ii_frames AS TABLE batch_ii_glasses WITH NO DATA;
 
 INSERT INTO batch_ii_frames
 SELECT * FROM batch_ii_glasses
-WHERE product_category = 'Eyeglass Frames';
+WHERE product_category = 'eyeglass frames';
 
 
 DROP TABLE IF EXISTS batch_ii_lenses;
@@ -71,8 +72,8 @@ CREATE TABLE batch_ii_lenses AS TABLE batch_ii_glasses WITH NO DATA;
 
 INSERT INTO batch_ii_lenses
 SELECT * FROM batch_ii_glasses
-WHERE product_category = 'Eyeglass Lenses'
-    OR product_category = 'Eyeglass Lens Treatments';
+WHERE product_category = 'eyeglass lenses'
+    OR product_category = 'eyeglass lens treatments';
     
 
 DROP TABLE IF EXISTS batch_ii_glasses;
@@ -100,7 +101,7 @@ WHERE frame_inventory.brand IS NULL
 UPDATE batch_ii_frames
 SET brand = standardization_framemanufacturers.brand
 FROM standardization_framemanufacturers
-WHERE batch_ii_frames.product_category = 'Eyeglasses Frames'
+WHERE batch_ii_frames.product_category = 'eyeglasses frames'
     AND batch_ii_frames.brand IS NULL
     AND batch_ii_frames.manufacturer = standardization_framemanufacturers.manufacturer_new;
 
@@ -408,24 +409,6 @@ SET is_employee = TRUE
 FROM employees emp
 WHERE batch_invoices.patient_id = emp.patient_id;
 
-/*
-
--- --------------------------------------------------------------------------------------------------------------------
---   Create primary keys for every table
--- --------------------------------------------------------------------------------------------------------------------
-
-ALTER TABLE batch_frame_sales ADD COLUMN framesale_id SERIAL PRIMARY KEY;
-ALTER TABLE frame_inventory ADD PRIMARY KEY (inventory_id);
-ALTER TABLE batch_invoices ADD PRIMARY KEY (invoice_id);
-ALTER TABLE batch_ii_adhoc ADD PRIMARY KEY (ii_id);
-ALTER TABLE batch_ii_contacts ADD PRIMARY KEY (ii_id);
-ALTER TABLE batch_ii_frames ADD PRIMARY KEY (ii_id);
-ALTER TABLE batch_ii_other ADD PRIMARY KEY (ii_id);
-ALTER TABLE batch_ii_otherproducts ADD PRIMARY KEY (ii_id);
-ALTER TABLE batch_ii_services ADD PRIMARY KEY (ii_id);
-ALTER TABLE batch_weekly_inventory ADD COLUMN weeklyinventory_id SERIAL PRIMARY KEY;
-
-*/
 
 -- --------------------------------------------------------------------------------------------------------------------
 --   Split duplicates within Frame Sales.
@@ -449,24 +432,47 @@ WHERE g.qty > 3
 DELETE FROM batch_ii_frames WHERE qty > 3;
 
 
+-- Split frame sales with multiples
+
 DELETE FROM batch_frame_sales_dup
 WHERE qty_sold = 1;
 
 INSERT INTO batch_frame_sales (inventory_id, qty_sold, batch_name, start_date, avg_age, location, end_date)
 SELECT inventory_id, qty_sold, batch_name, start_date, avg_age, location, end_date   
-                    -- framesale_id will be automatically incremented
 FROM batch_frame_sales_dup
 WHERE qty_sold >= 2;
 
 INSERT INTO batch_frame_sales (inventory_id, qty_sold, batch_name, start_date, avg_age, location, end_date)
-SELECT inventory_id, qty_sold, batch_name, start_date, avg_age, location, end_date   
-                    -- framesale_id will be automatically incremented
+SELECT inventory_id, qty_sold, batch_name, start_date, avg_age, location, end_date  
 FROM batch_frame_sales_dup
 WHERE qty_sold = 3;
 
+-- Create a new framesale_id for each new frame sale.
+
+UPDATE batch_frame_sales
+SET framesale_id = nextval('framesale_id_seq')
+WHERE framesale_id IS NULL;
 
 ALTER TABLE batch_frame_sales DROP COLUMN qty_sold;
 DROP TABLE IF EXISTS batch_frame_sales_dup;
+
+
+-- --------------------------------------------------------------------------------------------------------------------
+--   Create primary keys for every table
+-- --------------------------------------------------------------------------------------------------------------------
+
+--      ** MUST be after framesale duplicates are separated **  or else framesale_id with create a null error.
+
+ALTER TABLE batch_frame_sales ADD PRIMARY KEY (framesale_id);
+ALTER TABLE frame_inventory ADD PRIMARY KEY (inventory_id);
+ALTER TABLE batch_invoices ADD PRIMARY KEY (invoice_id);
+ALTER TABLE batch_ii_adhoc ADD PRIMARY KEY (ii_id);
+ALTER TABLE batch_ii_contacts ADD PRIMARY KEY (ii_id);
+ALTER TABLE batch_ii_frames ADD PRIMARY KEY (ii_id);
+-- ALTER TABLE batch_ii_other ADD PRIMARY KEY (ii_id);
+ALTER TABLE batch_ii_otherproducts ADD PRIMARY KEY (ii_id);
+ALTER TABLE batch_ii_services ADD PRIMARY KEY (ii_id);
+ALTER TABLE batch_weekly_inventory ADD PRIMARY KEY (weeklyinventory_id);
 
 
 -- --------------------------------------------------------------------------------------------------------------------
