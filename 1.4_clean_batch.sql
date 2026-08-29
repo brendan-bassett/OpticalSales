@@ -101,7 +101,7 @@ WHERE frame_inventory.brand IS NULL
 UPDATE batch_ii_frames
 SET brand = standardization_framemanufacturers.brand
 FROM standardization_framemanufacturers
-WHERE batch_ii_frames.product_category = 'eyeglasses frames'
+WHERE batch_ii_frames.product_category = 'eyeglass frames'
     AND batch_ii_frames.brand IS NULL
     AND batch_ii_frames.manufacturer = standardization_framemanufacturers.manufacturer_new;
 
@@ -334,12 +334,15 @@ WHERE model LIKE '%optical repair%'
 
 --      We will create the folowing order of operations for pricing, discounts, etc of each product invoice item.
 
---      unit_price * qty = full_price
---      full_price - discounts = extended_price
---      extended_price - adjustments = paid
+    --      unit_price * qty = full_price
+    --      full_price - discounts = extended_price
+    --      extended_price - adjustments = paid
 
 --      "paid" is the amount that the insurance or patient payor is expected to pay for this item.
 --      It does not represent the actual payment on this item if there still remains a balance due.
+
+--      *** Insurance write-offs are categorized under "adjustments", as are transfers of balances to other invoices,
+--              which complicates the later process of grouping related invoice items.
 
 
 --  Add a subtotal "full_price" column for each invoice item.

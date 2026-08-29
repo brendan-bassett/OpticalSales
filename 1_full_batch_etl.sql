@@ -1755,7 +1755,7 @@ INCREMENT BY 1;
 ALTER TABLE batch_weekly_inventory ADD COLUMN weeklyinventory_id INTEGER;
 
 UPDATE batch_weekly_inventory
-SET weeklyinventory_id = nextval('framesale_id_seq')
+SET weeklyinventory_id = nextval('weeklyinventory_id_seq')
 WHERE weeklyinventory_id IS NULL;
 
 
@@ -2505,6 +2505,7 @@ SELECT * FROM remove_proprietary (table_name => 'frame_inventory', col_name => '
 */
 
 
+
 -- --------------------------------------------------------------------------------------------------------------------
 -- Separate the invoice items for frames and lenses.
 -- --------------------------------------------------------------------------------------------------------------------
@@ -2529,6 +2530,7 @@ WHERE product_category = 'eyeglass lenses'
     
 
 DROP TABLE IF EXISTS batch_ii_glasses;
+UPDATE TABLE batch_ii_frames DROP COLUMN product_category;
 
 
 -- --------------------------------------------------------------------------------------------------------------------
@@ -2553,8 +2555,7 @@ WHERE frame_inventory.brand IS NULL
 UPDATE batch_ii_frames
 SET brand = standardization_framemanufacturers.brand
 FROM standardization_framemanufacturers
-WHERE batch_ii_frames.product_category = 'eyeglasses frames'
-    AND batch_ii_frames.brand IS NULL
+WHERE batch_ii_frames.brand IS NULL
     AND batch_ii_frames.manufacturer = standardization_framemanufacturers.manufacturer_new;
 
     
@@ -2786,12 +2787,15 @@ WHERE model LIKE '%optical repair%'
 
 --      We will create the folowing order of operations for pricing, discounts, etc of each product invoice item.
 
---      unit_price * qty = full_price
---      full_price - discounts = extended_price
---      extended_price - adjustments = paid
+    --      unit_price * qty = full_price
+    --      full_price - discounts = extended_price
+    --      extended_price - adjustments = paid
 
 --      "paid" is the amount that the insurance or patient payor is expected to pay for this item.
 --      It does not represent the actual payment on this item if there still remains a balance due.
+
+--      *** Insurance write-offs are categorized under "adjustments", as are transfers of balances to other invoices,
+--              which complicates the later process of grouping related invoice items.
 
 
 --  Add a subtotal "full_price" column for each invoice item.
@@ -2997,7 +3001,6 @@ INSERT INTO patients
 VALUES (9999999, '1900/01/01'::DATE, 'unknown');
 
 
-
 /*
 -----------------------------------------------------------------------------------------------------------------------
     1.5 MERGE BATCH
@@ -3039,8 +3042,8 @@ CREATE TABLE IF NOT EXISTS weekly_inventory AS TABLE batch_weekly_inventory WITH
 
 --  There may be more columns added in future steps. This accommodates for that.
 
-INSERT INTO frame_sales (inventory_id, batch_name, start_date, avg_age, end_date, location)
-SELECT inventory_id, batch_name, start_date, avg_age, end_date, location
+INSERT INTO frame_sales (inventory_id, batch_name, start_date, avg_age, end_date, location, framesale_id)
+SELECT inventory_id, batch_name, start_date, avg_age, end_date, location, framesale_id
 FROM batch_frame_sales;
 
 INSERT INTO ii_adhoc (adjustments, batch_name, code, description, discounts, employee_id, extended_price, full_price,
@@ -3090,7 +3093,8 @@ FROM batch_ii_otherproducts;
 INSERT INTO ii_services (adjustments, code, description, discounts, employee_id, extended_price, full_price, ii_id, 
                             invoice_id, paid, post_date, qty, unit_price)
 SELECT adjustments, code, description, discounts, employee_id, extended_price, full_price, ii_id, 
-        invoice_id, paid, post_date, qty, unit_price FROM batch_ii_services;
+        invoice_id, paid, post_date, qty, unit_price 
+FROM batch_ii_services;
 
 INSERT INTO invoices (adjustments, balance, batch_name, discounts, insurance_name, insurance_type, invoice_id, 
                         is_employee, location, paid_amount, patient_id, payor_type, provider_id, pt_age, pt_dob,
@@ -3100,5 +3104,6 @@ SELECT adjustments, balance, batch_name, discounts, insurance_name, insurance_ty
         pt_gender, service_date, subtotal, total
 FROM batch_invoices;
 
-INSERT INTO weekly_inventory (batch_name, inventory_id, location, status_date, stock)
-SELECT batch_name, inventory_id, location, status_date, stock FROM batch_weekly_inventory;
+INSERT INTO weekly_inventory (batch_name, inventory_id, location, status_date, stock, weeklyinventory_id)
+SELECT batch_name, inventory_id, location, status_date, stock, weeklyinventory_id
+FROM batch_weekly_inventory;

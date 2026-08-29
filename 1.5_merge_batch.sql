@@ -40,8 +40,8 @@ CREATE TABLE IF NOT EXISTS weekly_inventory AS TABLE batch_weekly_inventory WITH
 
 --  There may be more columns added in future steps. This accommodates for that.
 
-INSERT INTO frame_sales (inventory_id, batch_name, start_date, avg_age, end_date, location)
-SELECT inventory_id, batch_name, start_date, avg_age, end_date, location
+INSERT INTO frame_sales (inventory_id, batch_name, start_date, avg_age, end_date, location, framesale_id)
+SELECT inventory_id, batch_name, start_date, avg_age, end_date, location, framesale_id
 FROM batch_frame_sales;
 
 INSERT INTO ii_adhoc (adjustments, batch_name, code, description, discounts, employee_id, extended_price, full_price,
@@ -101,5 +101,6 @@ SELECT adjustments, balance, batch_name, discounts, insurance_name, insurance_ty
         pt_gender, service_date, subtotal, total
 FROM batch_invoices;
 
-INSERT INTO weekly_inventory (batch_name, inventory_id, location, status_date, stock)
-SELECT batch_name, inventory_id, location, status_date, stock FROM batch_weekly_inventory;
+INSERT INTO weekly_inventory (batch_name, inventory_id, location, status_date, stock, weeklyinventory_id)
+SELECT batch_name, inventory_id, location, status_date, stock, weeklyinventory_id
+FROM batch_weekly_inventory;
