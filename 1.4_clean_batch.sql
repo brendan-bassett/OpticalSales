@@ -1,7 +1,7 @@
 
 /*
 -----------------------------------------------------------------------------------------------------------------------
-    1.2 CLEAN BATCH
+    1.4 CLEAN BATCH
         
             Clean up the data in ways other than simple column conversion.
 

@@ -1,7 +1,7 @@
 
 /*
 -----------------------------------------------------------------------------------------------------------------------
-    1.0  STANDARDIZE BATCH
+    1.2  STANDARDIZE BATCH
             
         Adjust naming and categories to standardize the varied spelling, etc
 
