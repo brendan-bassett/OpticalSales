@@ -240,7 +240,7 @@ WHERE fo.total_paid > fo.unit_price
 ORDER BY ii.frameorder_id;
 
 DELETE FROM frame_orders_duplicates
-WHERE paid <= 0;
+WHERE paid = 0;
 
 
 DROP TABLE IF EXISTS fod_count;

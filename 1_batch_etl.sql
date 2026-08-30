@@ -1,7 +1,7 @@
 
 /*
 -----------------------------------------------------------------------------------------------------------------------
-    1.1 FULL BATCH ETL
+    1 BATCH EXTRACT, TRANSFER, LOAD
 
         Load, Standardize, Convert, Clean, and Merge batch.
         A single file for processing all of this together with a single query.
@@ -28,7 +28,7 @@ CREATE TEMPORARY TABLE batch_name (
     batch_name VARCHAR
 );
 
-INSERT INTO batch_name VALUES ('2022');     -- This must match the name of the folder the batch data is in.
+INSERT INTO batch_name VALUES ('2023');     -- This must match the name of the folder the batch data is in.
 
 
 -- --------------------------------------------------------------------------------------------------------------------
@@ -2530,7 +2530,7 @@ WHERE product_category = 'eyeglass lenses'
     
 
 DROP TABLE IF EXISTS batch_ii_glasses;
-UPDATE TABLE batch_ii_frames DROP COLUMN product_category;
+ALTER TABLE batch_ii_frames DROP COLUMN product_category;
 
 
 -- --------------------------------------------------------------------------------------------------------------------
@@ -3061,10 +3061,10 @@ SELECT adjustments, batch_name, code, discounts, employee_id, extended_price, fu
 FROM batch_ii_contacts;
 
 INSERT INTO ii_frames (adjustments, batch_name, brand, code, discounts, employee_id, extended_price, full_price,
-                            ii_id, invoice_id, manufacturer, model, paid, post_date, product_category,
+                            ii_id, invoice_id, manufacturer, model, paid, post_date, 
                             product_location, qty, unit_price)
 SELECT adjustments, batch_name, brand, code, discounts, employee_id, extended_price, full_price,
-        ii_id, invoice_id, manufacturer, model, paid, post_date, product_category,
+        ii_id, invoice_id, manufacturer, model, paid, post_date, 
         product_location, qty, unit_price
 FROM batch_ii_frames;
 
@@ -3107,3 +3107,51 @@ FROM batch_invoices;
 INSERT INTO weekly_inventory (batch_name, inventory_id, location, status_date, stock, weeklyinventory_id)
 SELECT batch_name, inventory_id, location, status_date, stock, weeklyinventory_id
 FROM batch_weekly_inventory;
+
+
+-- --------------------------------------------------------------------------------------------------------------------
+--    Create a save point
+-- --------------------------------------------------------------------------------------------------------------------
+
+DROP TABLE IF EXISTS save1_contacts_inventory;
+DROP TABLE IF EXISTS save1_frame_inventory;
+DROP TABLE IF EXISTS save1_frame_sales;
+DROP TABLE IF EXISTS save1_weekly_inventory;
+
+DROP TABLE IF EXISTS save1_framebrandcategory;
+DROP TABLE IF EXISTS save1_framebrandcategory_key;
+
+DROP TABLE IF EXISTS save1_employees;
+DROP TABLE IF EXISTS save1_patients;
+DROP TABLE IF EXISTS save1_providers;
+
+DROP TABLE IF EXISTS save1_ii_adhoc;
+DROP TABLE IF EXISTS save1_ii_contacts;
+DROP TABLE IF EXISTS save1_ii_frames;
+DROP TABLE IF EXISTS save1_ii_lenses;
+DROP TABLE IF EXISTS save1_ii_other;
+DROP TABLE IF EXISTS save1_ii_otherproducts;
+DROP TABLE IF EXISTS save1_ii_services;
+DROP TABLE IF EXISTS save1_invoices;
+
+
+CREATE TABLE save1_contacts_inventory AS TABLE contacts_inventory;
+CREATE TABLE save1_frame_inventory AS TABLE frame_inventory;
+CREATE TABLE save1_frame_sales AS TABLE frame_sales;
+CREATE TABLE save1_weekly_inventory AS TABLE weekly_inventory;
+
+CREATE TABLE save1_framebrandcategory AS TABLE framebrandcategory;
+CREATE TABLE save1_framebrandcategory_key AS TABLE framebrandcategory_key;
+
+CREATE TABLE save1_employees AS TABLE employees;
+CREATE TABLE save1_patients AS TABLE patients;
+CREATE TABLE save1_providers AS TABLE providers;
+
+CREATE TABLE save1_ii_adhoc AS TABLE ii_adhoc;
+CREATE TABLE save1_ii_contacts AS TABLE ii_contacts;
+CREATE TABLE save1_ii_frames AS TABLE ii_frames;
+CREATE TABLE save1_ii_lenses AS TABLE ii_lenses;
+CREATE TABLE save1_ii_other AS TABLE ii_other;
+CREATE TABLE save1_ii_otherproducts AS TABLE ii_otherproducts;
+CREATE TABLE save1_ii_services AS TABLE ii_services;
+CREATE TABLE save1_invoices AS TABLE invoices;

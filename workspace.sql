@@ -8,8 +8,4 @@
 */
 
 
-
-	DROP SCHEMA public CASCADE;
-	CREATE SCHEMA public;
-	GRANT ALL ON SCHEMA public TO bbassett;
-	GRANT ALL ON SCHEMA public TO public;
+SELECT * from ii_frames WHERE brand IS NULL;
