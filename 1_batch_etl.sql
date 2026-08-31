@@ -1899,6 +1899,18 @@ WHERE location_old = c.location_og;
 
 ALTER TABLE batch_frame_sales DROP COLUMN location_old;
 
+    -- Convert Inventory ID
+
+ALTER TABLE batch_frame_sales RENAME COLUMN inventory_id TO inventory_id_old;
+ALTER TABLE batch_frame_sales ADD COLUMN inventory_id INTEGER;
+
+UPDATE batch_frame_sales
+SET inventory_id = c.id_new
+FROM conversion_inventoryid c
+WHERE inventory_id_old = c.id_og;
+
+ALTER TABLE batch_frame_sales DROP COLUMN inventory_id_old;
+
 
 --   Invoices
 -- ---------------------------

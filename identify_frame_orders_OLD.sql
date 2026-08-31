@@ -240,7 +240,7 @@ WHERE fo.total_paid > fo.unit_price
 ORDER BY ii.frameorder_id;
 
 DELETE FROM frame_orders_duplicates
-WHERE paid = 0;
+WHERE paid <= 0;
 
 
 DROP TABLE IF EXISTS fod_count;
@@ -1106,9 +1106,9 @@ DELETE FROM frame_sales_dup
 WHERE frameorder_count = 1;
 
 
--- Now we will split up the duplicates ARBITRARILY. This mean that for about 800 of these orders, the frame size and color may be switched 
---  with another similar order. Frame sales with from the same week and location and model name may be mislabelled, but there is no way to
---  truly fix these without manually correcting order by order.
+-- Now we will split up the duplicates ARBITRARILY beacuase there is no other effective way to sor. 
+--      This mean that for about %10 of these orders, the frame size and color may be switched 
+--      with another similar order. 
 
 --  Collect the frame sales that have multiple associated orders.
 
