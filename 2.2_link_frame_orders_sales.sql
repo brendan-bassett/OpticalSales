@@ -76,70 +76,47 @@ ALTER TABLE weekly_inventory ADD PRIMARY KEY (weeklyinventory_id);
 
 
 -- --------------------------------------------------------------------------------------------------------------------
--- Identify the frame inventory item for each frame order (group of invoice items)
+-- Identify the frame inventory item for each frame order
 -- --------------------------------------------------------------------------------------------------------------------
 
-DROP TABLE IF EXISTS frame_orders_sales;
-CREATE TABLE frame_orders_sales AS TABLE frame_orders;
+--      We do this by matching frame sales (frames sold from inventory) with frame orders (groups of invoice items). 
 
-ALTER TABLE frame_orders_sales ADD COLUMN framesale_id INTEGER;
-ALTER TABLE frame_orders_sales ADD COLUMN matched BOOLEAN DEFAULT FALSE;
-
-UPDATE frame_orders_sales fos
-SET framesale_id = frame_sales.framesale_id
-FROM frame_sales
-JOIN frame_inventory
-    ON frame_sales.inventory_id = frame_inventory.inventory_id
-WHERE fos.brand = frame_inventory.brand
-    AND fos.model = frame_inventory.model
-    AND fos.product_location = frame_sales.location
-    AND fos.post_date >= frame_sales.start_date
-    AND fos.post_date <= frame_sales.end_date;
+-- Create a separate table for groups of similar frame sales for the matching proces.
 
 
 DROP TABLE IF EXISTS frame_sales_multi;
-CREATE TABLE frame_sales_multi AS TABLE frame_sales;
+CREATE TABLE frame_sales_multi (
+    start_date DATE,
+    end_date DATE,
+    location VARCHAR,
+    brand VARCHAR,
+    model VARCHAR,
+    fs_count SMALLINT
+);
 
-ALTER TABLE frame_sales_multi ADD COLUMN fo_count SMALLINT;
+INSERT INTO frame_sales_multi
+SELECT start_date, end_date, frame_sales.location, brand, model, COUNT(*)
+FROM frame_sales
+JOIN frame_inventory
+ON frame_sales.inventory_id = frame_inventory.inventory_id
+GROUP BY start_date, end_date, frame_sales.location, brand, model;
 
-UPDATE frame_sales_multi
-SET fo_count = (SELECT COUNT(*) 
-                FROM frame_orders_sales
-                WHERE frame_orders_sales.framesale_id = frame_sales_multi.framesale_id);
-
-SELECT fo_count, COUNT(fo_count)
+SELECT fs_count, COUNT(fs_count)
 FROM frame_sales_multi
-GROUP BY fo_count ORDER BY fo_count;
+GROUP BY fs_count ORDER BY fs_count;
 
 
--- Lock in the order-sale combinations with only one possible match
+-- Pair frame orders with matching frame sales. Frame sales with multiple frame order matches will be aribtrarily paired off.
 
-UPDATE frame_orders_sales
-SET matched = TRUE
-FROM frame_sales_multi
-WHERE frame_sales_multi.fo_count = 1
-    AND frame_orders_sales.framesale_id = frame_sales_multi.framesale_id;
+--      We use a funcion so this matching process can be completed multiple times.
 
-DELETE FROM frame_sales_multi
-WHERE fo_count <= 1;
+ALTER TABLE frame_orders ADD COLUMN framesale_id INTEGER;
+ALTER TABLE frame_sales_multi ADD COLUMN framesale_id INTEGER;
+ALTER TABLE frame_sales_multi ADD COLUMN frameorder_id INTEGER;
+ALTER TABLE frame_sales ADD COLUMN matched BOOLEAN DEFAULT FALSE;
 
 
--- Arbitrarily assign a frame order to each frame sale
-
-ALTER TABLE frame_sales_multi ADD COLUMN brand VARCHAR;
-ALTER TABLE frame_sales_multi ADD COLUMN model VARCHAR;
-
-UPDATE frame_sales_multi
-SET brand = frame_inventory.brand,
-    model = frame_inventory.model
-FROM frame_inventory
-WHERE frame_sales_multi.inventory_id = frame_inventory.inventory_id;
-
-ALTER TABLE frame_sales_multi ADD COLUMN frameorder_id_1 INTEGER;
-ALTER TABLE frame_sales_multi ADD COLUMN frameorder_id_2 INTEGER;
-
-
-CREATE OR REPLACE FUNCTION separate_multiple_orders ()
+CREATE OR REPLACE FUNCTION pair_orders_sales (iterator SMALLINT)
     
     RETURNS VARCHAR
     
@@ -153,109 +130,72 @@ CREATE OR REPLACE FUNCTION separate_multiple_orders ()
 
     BEGIN
 
-            /*
+        WHILE iterator >= 0 LOOP
+
+            UPDATE frame_sales_multi
+            SET frameorder_id = NULL,
+                framesale_id = NULL;
+
             UPDATE frame_sales_multi fsm
-            SET frameorder_id_1 = fos.frameorder_id
-            FROM frame_orders_sales fos
-            WHERE frameorder_id_1 is NULL
-                AND fos.matched = FALSE
-                AND fos.brand = fsm.brand
-                AND fos.model = fsm.model
-                AND fos.product_location = fsm.location
-                AND fos.post_date >= fsm.start_date
-                AND fos.post_date <= fsm.end_date;
-            */
-
-        EXECUTE format('UPDATE %1$I fsm
-                        SET %3$I = fos.%4$I
-                        FROM %2$I fos
-                        WHERE %3$I is NULL
-                            AND fos.%5$I = FALSE
-                            AND fos.%6$I = fsm.%6$I
-                            AND fos.%7$I = fsm.%7$I
-                            AND fos.%8$I = fsm.%9$I
-                            AND fos.%10$I >= fsm.%11$I
-                            AND fos.%10$I <= fsm.%12$I;', 
-                    'frame_sales_multi',    -- 1
-                    'frame_orders_sales',   -- 2
-                    'frameorder_id_1',      -- 3
-                    'frameorder_id',        -- 4
-                    'matched',              -- 5
-                    'brand',                -- 6
-                    'model',                -- 7
-                    'product_location',     -- 8
-                    'location',             -- 9
-                    'post_date',            -- 10
-                    'start_date',           -- 11
-                    'end_date');            -- 12
-
-            /*
+            SET framesale_id = fs.framesale_id
+            FROM frame_sales fs
+            JOIN frame_inventory fi
+            ON fs.inventory_id = fi.inventory_id
+            WHERE fs.matched IS FALSE
+                AND fsm.start_date = fs.start_date
+                AND fsm.end_date = fs.end_date
+                AND fsm.location = fs.location
+                AND fsm.brand = fi.brand
+                AND fsm.model = fi.model;
+               
             UPDATE frame_sales_multi fsm
-            SET frameorder_id_2 = fos.frameorder_id
-            FROM frame_orders_sales fos
-            WHERE frameorder_id_2 is NULL
-                AND fos.matched = FALSE
-                AND frameorder_id_1 != fos.frameorder_id
-                AND fos.brand = fsm.brand
-                AND fos.model = fsm.model
-                AND fos.product_location = fsm.location
-                AND fos.post_date >= fsm.start_date
-                AND fos.post_date <= fsm.end_date;
-            */
-
-        EXECUTE format('UPDATE %1$I fsm
-                        SET %3$I = fos.%4$I
-                        FROM %2$I fos
-                        WHERE %3$I is NULL
-                            AND fos.%5$I = FALSE
-                            AND %13$I != fos.%4$I
-                            AND fos.%6$I = fsm.%6$I
-                            AND fos.%7$I = fsm.%7$I
-                            AND fos.%8$I = fsm.%9$I
-                            AND fos.%10$I >= fsm.%11$I
-                            AND fos.%10$I <= fsm.%12$I;', 
-                    'frame_sales_multi',    -- 1
-                    'frame_orders_sales',   -- 2
-                    'frameorder_id_2',      -- 3
-                    'frameorder_id',        -- 4
-                    'matched',              -- 5
-                    'brand',                -- 6
-                    'model',                -- 7
-                    'product_location',     -- 8
-                    'location',             -- 9
-                    'post_date',            -- 10
-                    'start_date',           -- 11
-                    'end_date',             -- 12
-                    'frameorder_id_1');     -- 13
-
-            /*
-            UPDATE frame_orders_sales fos
-            SET framesale_id = fsm.framesale_id,
-                matched = TRUE
+            SET frameorder_id = fo.frameorder_id
+            FROM frame_orders fo
+            WHERE fo.framesale_id IS NULL
+                AND fo.brand = fsm.brand
+                AND fo.model = fsm.model
+                AND fo.product_location = fsm.location
+                AND fo.post_date >= fsm.start_date
+                AND fo.post_date <= fsm.end_date;
+            
+            UPDATE frame_orders fo
+            SET framesale_id = fsm.framesale_id
             FROM frame_sales_multi fsm
-            WHERE fsm.frameorder_id_1 = fos.frameorder_id;
-            */
-
-            /*
+            WHERE fsm.framesale_id IS NOT NULL
+                AND fsm.frameorder_id IS NOT NULL
+                AND fo.frameorder_id = fsm.frameorder_id;
+            
+            UPDATE frame_sales fs
+            SET matched = TRUE
+            FROM frame_sales_multi fsm
+            WHERE fsm.framesale_id IS NOT NULL
+                AND fsm.frameorder_id IS NOT NULL
+                AND fs.framesale_id = fsm.framesale_id;
+            
             DELETE FROM frame_sales_multi fsm
-            WHERE frameorder_id_1 IS NULL;
-            */
+            WHERE fsm.framesale_id IS NULL
+                OR fsm.frameorder_id IS NULL;
 
-            /*
-            UPDATE frame_sales_multi fsm
-            SET frameorder_id_1 = NULL,
-                frameorder_id_2 = NULL;
-            */
+            RAISE INFO 'iterator: %      matches: % ', iterator::VARCHAR, (SELECT COUNT(*)::VARCHAR FROM frame_sales_multi);
 
+            iterator := iterator - 1;
 
-        s := 'separate_multiple_orders()';
+        END LOOP;
+        
 
-        RETURN s;
+        RETURN 'separate_multiple_orders()';
 
     END;
 
 $$;
 
-SELECT * FROM separate_multiple_orders ();
+
+SELECT * FROM pair_orders_sales (iterator => (SELECT MAX(fs_count)::SMALLINT FROM frame_sales_multi));
 
 
+/*
+
+DROP TABLE IF EXISTS frame_orders;
+DROP TABLE IF EXISTS frame_sales_multi;
+
+*/
