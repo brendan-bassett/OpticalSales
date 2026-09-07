@@ -1,7 +1,7 @@
 
 /*
 -----------------------------------------------------------------------------------------------------------------------
-        2.1 IDENTIFY FRAME ORDERS
+        2. IDENTIFY FRAME ORDERS
             
        Group the invoice items that represent individual frame orders. 
 -----------------------------------------------------------------------------------------------------------------------
@@ -1400,7 +1400,7 @@ ALTER TABLE ii_frames DROP COLUMN provider_id;
 -- --------------------------------------------------------------------------------------------------------------------
 
 ALTER TABLE frame_orders DROP COLUMN IF EXISTS primary_payor;
-ALTER TABLE frame_orders ADD COLUMN primary_payor VARCHAR DEFAULT 'Private Pay';
+ALTER TABLE frame_orders ADD COLUMN primary_payor VARCHAR DEFAULT 'private pay';
 
 UPDATE frame_orders
 SET primary_payor = invoices.insurance_name
@@ -1408,7 +1408,7 @@ FROM ii_frames ii
 JOIN invoices
     ON ii.invoice_id = invoices.invoice_id
 WHERE frame_orders.frameorder_id = ii.frameorder_id
-    AND invoices.payor_type = 'Insurance'
+    AND invoices.payor_type = 'insurance'
     AND ii.paid > 0.00;
 
 
@@ -1451,35 +1451,47 @@ WHERE frame_orders.frameorder_id = ii.frameorder_id
 --      Now that all the frame sales have been identified, drop the frame sales table.
 
 DROP TABLE IF EXISTS frame_sales;
-ALTER TABLE frame_orders DROP COLUMN IF EXISTS framesale_id;
+
+ALTER TABLE frame_orders DROP COLUMN IF EXISTS provider_id;
+ALTER TABLE frame_orders DROP COLUMN IF EXISTS service_date;
 
 
 -- --------------------------------------------------------------------------------------------------------------------
 --  Create save point before moving on to the next step.
 -- --------------------------------------------------------------------------------------------------------------------
 
-DROP TABLE IF EXISTS save22_contacts_inventory;
-DROP TABLE IF EXISTS save22_frame_inventory;
-DROP TABLE IF EXISTS save22_frame_orders;
-DROP TABLE IF EXISTS save22_ii_contacts;
-DROP TABLE IF EXISTS save22_ii_frames;
-DROP TABLE IF EXISTS save22_ii_lenses;
-DROP TABLE IF EXISTS save22_ii_other;
-DROP TABLE IF EXISTS save22_ii_otherproducts;
-DROP TABLE IF EXISTS save22_ii_services;
-DROP TABLE IF EXISTS save22_invoices;
-DROP TABLE IF EXISTS save22_patients;
-DROP TABLE IF EXISTS save22_weekly_inventory;
+DROP TABLE IF EXISTS save2_contacts_inventory;
+DROP TABLE IF EXISTS save2_frame_inventory;
+DROP TABLE IF EXISTS save2_frame_orders;
+DROP TABLE IF EXISTS save2_weekly_inventory;
 
-CREATE TABLE save22_contacts_inventory AS TABLE contacts_inventory;
-CREATE TABLE save22_frame_inventory AS TABLE frame_inventory;
-CREATE TABLE save22_frame_orders AS TABLE frame_orders;
-CREATE TABLE save22_ii_contacts AS TABLE ii_contacts;
-CREATE TABLE save22_ii_frames AS TABLE ii_frames;
-CREATE TABLE save22_ii_lenses AS TABLE ii_lenses;
-CREATE TABLE save22_ii_other AS TABLE ii_other;
-CREATE TABLE save22_ii_otherproducts AS TABLE ii_otherproducts;
-CREATE TABLE save22_ii_services AS TABLE ii_services;
-CREATE TABLE save22_invoices AS TABLE invoices;
-CREATE TABLE save22_patients AS TABLE patients;
-CREATE TABLE save22_weekly_inventory AS TABLE weekly_inventory;
+DROP TABLE IF EXISTS employees;
+DROP TABLE IF EXISTS patients;
+DROP TABLE IF EXISTS providers;
+
+DROP TABLE IF EXISTS save2_ii_adhoc;
+DROP TABLE IF EXISTS save2_ii_contacts;
+DROP TABLE IF EXISTS save2_ii_frames;
+DROP TABLE IF EXISTS save2_ii_lenses;
+DROP TABLE IF EXISTS save2_ii_other;
+DROP TABLE IF EXISTS save2_ii_otherproducts;
+DROP TABLE IF EXISTS save2_ii_services;
+DROP TABLE IF EXISTS save2_invoices;
+
+CREATE TABLE save2_contacts_inventory AS TABLE contacts_inventory;
+CREATE TABLE save2_frame_inventory AS TABLE frame_inventory;
+CREATE TABLE save2_frame_orders AS TABLE frame_orders;
+CREATE TABLE save2_weekly_inventory AS TABLE weekly_inventory;
+
+CREATE TABLE save2_employees AS TABLE employees;
+CREATE TABLE save2_patients AS TABLE patients;
+CREATE TABLE save2_providers AS TABLE providers;
+
+CREATE TABLE save2_ii_adhoc AS TABLE ii_adhoc;
+CREATE TABLE save2_ii_contacts AS TABLE ii_contacts;
+CREATE TABLE save2_ii_frames AS TABLE ii_frames;
+CREATE TABLE save2_ii_lenses AS TABLE ii_lenses;
+CREATE TABLE save2_ii_other AS TABLE ii_other;
+CREATE TABLE save2_ii_otherproducts AS TABLE ii_otherproducts;
+CREATE TABLE save2_ii_services AS TABLE ii_services;
+CREATE TABLE save2_invoices AS TABLE invoices;
