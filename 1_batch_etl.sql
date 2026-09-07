@@ -167,6 +167,7 @@ CREATE TABLE batch_ii_glasses (
     product_category VARCHAR,
     manufacturer VARCHAR,
     brand VARCHAR,
+    collection VARCHAR,
     model VARCHAR,
     product_location VARCHAR
 );
@@ -280,10 +281,8 @@ CREATE TABLE batch_weekly_inventory (
 
 CREATE OR REPLACE FUNCTION load_static_file (file_name VARCHAR, table_name VARCHAR)
     
-    RETURNS TABLE ( 
-	    row_count BIGINT
-    )
-    
+    RETURNS VARCHAR
+
     LANGUAGE plpgsql
     AS
 
@@ -307,17 +306,17 @@ CREATE OR REPLACE FUNCTION load_static_file (file_name VARCHAR, table_name VARCH
         RAISE INFO '%', s;
         EXECUTE s;
 
-        RETURN QUERY EXECUTE format('SELECT COUNT(*) FROM %1$I;', table_name);
+        RETURN FORMAT('file_name %s, table_name %s', file_name, table_name);
 
     END;
 
 $$;
 
-SELECT * FROM load_static_file (file_name => 'Contacts-Inventory', table_name => 'contacts_inventory');
-SELECT * FROM load_static_file (file_name => 'Frame-Inventory', table_name => 'frame_inventory');
+SELECT load_static_file(file_name => 'Contacts-Inventory', table_name => 'contacts_inventory');
+SELECT load_static_file(file_name => 'Frame-Inventory', table_name => 'frame_inventory');
 
-SELECT * FROM load_static_file (file_name => 'FrameBrand-Category - Category', table_name => 'framebrandcategory');      
-SELECT * FROM load_static_file (file_name => 'FrameBrand-Category - Key', table_name => 'framebrandcategory_key');
+SELECT load_static_file(file_name => 'FrameBrand-Category - Category', table_name => 'framebrandcategory');      
+SELECT load_static_file(file_name => 'FrameBrand-Category - Key', table_name => 'framebrandcategory_key');
                                         
 
 -- --------------------------------------------------------------------------------------------------------------------
@@ -331,9 +330,7 @@ SELECT * FROM load_static_file (file_name => 'FrameBrand-Category - Key', table_
 
 CREATE OR REPLACE FUNCTION load_batch_file (batch_name VARCHAR, file_name VARCHAR, table_name VARCHAR)
 
-    RETURNS TABLE ( 
-	    row_count BIGINT
-    )
+    RETURNS VARCHAR
 
     LANGUAGE plpgsql
     AS
@@ -375,7 +372,7 @@ CREATE OR REPLACE FUNCTION load_batch_file (batch_name VARCHAR, file_name VARCHA
         RAISE INFO '%', s;
         EXECUTE s;
 
-        RETURN QUERY EXECUTE format('SELECT COUNT(*) FROM %1$I;', table_name);
+        RETURN FORMAT('batch_name %s, file_name %s, table_name %s', batch_name, file_name, table_name);
 
     END;
 
@@ -383,39 +380,39 @@ $$;
 
 --  Load the data
 
-SELECT * FROM load_batch_file (batch_name => (SELECT * FROM batch_name), 
+SELECT load_batch_file (batch_name => (SELECT * FROM batch_name), 
                                 file_name => 'FrameSales', 
                                 table_name => 'batch_frame_sales');
 
-SELECT * FROM load_batch_file (batch_name => (SELECT * FROM batch_name), 
+SELECT load_batch_file (batch_name => (SELECT * FROM batch_name), 
                                 file_name => 'InvoiceItems-Adhoc',
                                 table_name => 'batch_ii_adhoc');
                                 
-SELECT * FROM load_batch_file (batch_name => (SELECT * FROM batch_name), 
+SELECT load_batch_file (batch_name => (SELECT * FROM batch_name), 
                                 file_name => 'InvoiceItems-Contacts',
                                 table_name => 'batch_ii_contacts');
                                 
-SELECT * FROM load_batch_file (batch_name => (SELECT * FROM batch_name), 
+SELECT  load_batch_file (batch_name => (SELECT * FROM batch_name), 
                                 file_name => 'InvoiceItems-Glasses',
                                 table_name => 'batch_ii_glasses');
                                 
-SELECT * FROM load_batch_file (batch_name => (SELECT * FROM batch_name), 
+SELECT  load_batch_file (batch_name => (SELECT * FROM batch_name), 
                                  file_name => 'InvoiceItems-Other',
                                  table_name => 'batch_ii_other');
 
-SELECT * FROM load_batch_file (batch_name => (SELECT * FROM batch_name), 
+SELECT  load_batch_file (batch_name => (SELECT * FROM batch_name), 
                                 file_name => 'InvoiceItems-OtherProducts',
                                 table_name => 'batch_ii_otherproducts');
 
-SELECT * FROM load_batch_file (batch_name => (SELECT * FROM batch_name), 
+SELECT  load_batch_file (batch_name => (SELECT * FROM batch_name), 
                                  file_name => 'InvoiceItems-Services',
                                  table_name => 'batch_ii_services');
 
-SELECT * FROM load_batch_file (batch_name => (SELECT * FROM batch_name), 
+SELECT  load_batch_file (batch_name => (SELECT * FROM batch_name), 
                                 file_name => 'Invoices',
                                 table_name => 'batch_invoices');
 
-SELECT * FROM load_batch_file (batch_name => (SELECT * FROM batch_name), 
+SELECT  load_batch_file (batch_name => (SELECT * FROM batch_name), 
                                 file_name => 'WeeklyInventory',
                                 table_name => 'batch_weekly_inventory');
 
@@ -649,6 +646,8 @@ UPDATE batch_ii_glasses SET balance_var = REPLACE(balance_var, '$', '');
 UPDATE batch_ii_glasses SET balance_var = REPLACE(balance_var, ',', '');
 UPDATE batch_ii_glasses SET balance = CAST(balance_var AS numeric);
 ALTER TABLE batch_ii_glasses DROP COLUMN balance_var;
+
+ALTER TABLE batch_ii_glasses DROP COLUMN collection;
 
 
 -- Invoice Items - Other
@@ -955,33 +954,29 @@ CREATE OR REPLACE FUNCTION load_standardization_file (file_name VARCHAR, table_n
         RAISE INFO '%', s;
         EXECUTE s;
 
-        s := 'load_standardization_file( ' || table_name || ', ' || file_name || ' )';
-
-        RAISE INFO '%', s;
-
-        RETURN s;
+        RETURN FORMAT('file_name %s, table_name %s', file_name, table_name);
 
     END;
 
 $$;
 
 
-SELECT * FROM load_standardization_file (file_name => 'standardization - Contacts-Manufacturers', 
+SELECT  load_standardization_file (file_name => 'standardization - Contacts-Manufacturers', 
                                         table_name => 'standardization_contactsmanufacturers');
                                         
-SELECT * FROM load_standardization_file (file_name => 'standardization - Contacts-Models', 
+SELECT  load_standardization_file (file_name => 'standardization - Contacts-Models', 
                                         table_name => 'standardization_contactsmodels');
                                         
-SELECT * FROM load_standardization_file (file_name => 'standardization - Frame-Brands', 
+SELECT  load_standardization_file (file_name => 'standardization - Frame-Brands', 
                                         table_name => 'standardization_framebrands');
                                         
-SELECT * FROM load_standardization_file (file_name => 'standardization - Frame-Manufacturers', 
+SELECT  load_standardization_file (file_name => 'standardization - Frame-Manufacturers', 
                                         table_name => 'standardization_framemanufacturers');
                                         
-SELECT * FROM load_standardization_file (file_name => 'standardization - Insurance-Providers', 
+SELECT  load_standardization_file (file_name => 'standardization - Insurance-Providers', 
                                         table_name => 'standardization_insuranceproviders');
                                         
-SELECT * FROM load_standardization_file (file_name => 'standardization - OtherProducts-Models', 
+SELECT  load_standardization_file (file_name => 'standardization - OtherProducts-Models', 
                                         table_name => 'standardization_otherproductsmodels');
 
 
@@ -1028,83 +1023,82 @@ CREATE OR REPLACE FUNCTION format_string (table_name VARCHAR, column_name VARCHA
                     column_name);
 
 
-        s := 'format_string( ' || table_name || ', ' || column_name ||  ' )';
-
-        RETURN s;
+        RETURN FORMAT('table_name %s, column_name %s', table_name, column_name);
 
     END;
 
 $$;
 
-SELECT * FROM format_string (table_name => 'batch_frame_sales', column_name => 'color');
-SELECT * FROM format_string (table_name => 'batch_frame_sales', column_name => 'color_code');
-SELECT * FROM format_string (table_name => 'batch_frame_sales', column_name => 'location');
-SELECT * FROM format_string (table_name => 'batch_frame_sales', column_name => 'manufacturer');
-SELECT * FROM format_string (table_name => 'batch_frame_sales', column_name => 'model');
+SELECT format_string (table_name => 'batch_frame_sales', column_name => 'color');
+SELECT format_string (table_name => 'batch_frame_sales', column_name => 'color_code');
+SELECT format_string (table_name => 'batch_frame_sales', column_name => 'location');
+SELECT format_string (table_name => 'batch_frame_sales', column_name => 'manufacturer');
+SELECT format_string (table_name => 'batch_frame_sales', column_name => 'model');
 
-SELECT * FROM format_string (table_name => 'batch_ii_adhoc', column_name => 'description');
+SELECT format_string (table_name => 'batch_ii_adhoc', column_name => 'description');
 
-SELECT * FROM format_string (table_name => 'batch_ii_contacts', column_name => 'brand');
-SELECT * FROM format_string (table_name => 'batch_ii_contacts', column_name => 'manufacturer');
-SELECT * FROM format_string (table_name => 'batch_ii_contacts', column_name => 'model');
-SELECT * FROM format_string (table_name => 'batch_ii_contacts', column_name => 'product_category');
-SELECT * FROM format_string (table_name => 'batch_ii_contacts', column_name => 'product_location');
+SELECT format_string (table_name => 'batch_ii_contacts', column_name => 'brand');
+SELECT format_string (table_name => 'batch_ii_contacts', column_name => 'manufacturer');
+SELECT format_string (table_name => 'batch_ii_contacts', column_name => 'model');
+SELECT format_string (table_name => 'batch_ii_contacts', column_name => 'product_category');
+SELECT format_string (table_name => 'batch_ii_contacts', column_name => 'product_location');
 
-SELECT * FROM format_string (table_name => 'batch_ii_glasses', column_name => 'brand');
-SELECT * FROM format_string (table_name => 'batch_ii_glasses', column_name => 'manufacturer');
-SELECT * FROM format_string (table_name => 'batch_ii_glasses', column_name => 'model');
-SELECT * FROM format_string (table_name => 'batch_ii_glasses', column_name => 'product_category');
-SELECT * FROM format_string (table_name => 'batch_ii_glasses', column_name => 'product_location');
+SELECT format_string (table_name => 'batch_ii_glasses', column_name => 'brand');
+SELECT format_string (table_name => 'batch_ii_glasses', column_name => 'manufacturer');
+SELECT format_string (table_name => 'batch_ii_glasses', column_name => 'model');
+SELECT format_string (table_name => 'batch_ii_glasses', column_name => 'product_category');
+SELECT format_string (table_name => 'batch_ii_glasses', column_name => 'product_location');
 
-SELECT * FROM format_string (table_name => 'batch_ii_other', column_name => 'description');
+SELECT format_string (table_name => 'batch_ii_other', column_name => 'description');
 
-SELECT * FROM format_string (table_name => 'batch_ii_otherproducts', column_name => 'brand');
-SELECT * FROM format_string (table_name => 'batch_ii_otherproducts', column_name => 'manufacturer');
-SELECT * FROM format_string (table_name => 'batch_ii_otherproducts', column_name => 'model');
-SELECT * FROM format_string (table_name => 'batch_ii_otherproducts', column_name => 'product_category');
-SELECT * FROM format_string (table_name => 'batch_ii_otherproducts', column_name => 'product_location');
+SELECT format_string (table_name => 'batch_ii_otherproducts', column_name => 'brand');
+SELECT format_string (table_name => 'batch_ii_otherproducts', column_name => 'manufacturer');
+SELECT format_string (table_name => 'batch_ii_otherproducts', column_name => 'model');
+SELECT format_string (table_name => 'batch_ii_otherproducts', column_name => 'product_category');
+SELECT format_string (table_name => 'batch_ii_otherproducts', column_name => 'product_location');
 
-SELECT * FROM format_string (table_name => 'batch_ii_services', column_name => 'description');
+SELECT format_string (table_name => 'batch_ii_services', column_name => 'description');
 
-SELECT * FROM format_string (table_name => 'batch_invoices', column_name => 'insurance_name');
-SELECT * FROM format_string (table_name => 'batch_invoices', column_name => 'insurance_type');
-SELECT * FROM format_string (table_name => 'batch_invoices', column_name => 'location');
-SELECT * FROM format_string (table_name => 'batch_invoices', column_name => 'payor_type');
+SELECT format_string (table_name => 'batch_invoices', column_name => 'insurance_name');
+SELECT format_string (table_name => 'batch_invoices', column_name => 'insurance_type');
+SELECT format_string (table_name => 'batch_invoices', column_name => 'location');
+SELECT format_string (table_name => 'batch_invoices', column_name => 'payor_type');
 
-SELECT * FROM format_string (table_name => 'contacts_inventory', column_name => 'category');
-SELECT * FROM format_string (table_name => 'contacts_inventory', column_name => 'modality');
-SELECT * FROM format_string (table_name => 'contacts_inventory', column_name => 'model');
+SELECT format_string (table_name => 'contacts_inventory', column_name => 'category');
+SELECT format_string (table_name => 'contacts_inventory', column_name => 'modality');
+SELECT format_string (table_name => 'contacts_inventory', column_name => 'model');
 
-SELECT * FROM format_string (table_name => 'frame_inventory', column_name => 'brand');
-SELECT * FROM format_string (table_name => 'frame_inventory', column_name => 'color');
-SELECT * FROM format_string (table_name => 'frame_inventory', column_name => 'color_code');
-SELECT * FROM format_string (table_name => 'frame_inventory', column_name => 'location');
-SELECT * FROM format_string (table_name => 'frame_inventory', column_name => 'manufacturer');
-SELECT * FROM format_string (table_name => 'frame_inventory', column_name => 'model');
+SELECT format_string (table_name => 'frame_inventory', column_name => 'brand');
+SELECT format_string (table_name => 'frame_inventory', column_name => 'color');
+SELECT format_string (table_name => 'frame_inventory', column_name => 'color_code');
+SELECT format_string (table_name => 'frame_inventory', column_name => 'location');
+SELECT format_string (table_name => 'frame_inventory', column_name => 'manufacturer');
+SELECT format_string (table_name => 'frame_inventory', column_name => 'model');
 
-SELECT * FROM format_string (table_name => 'framebrandcategory', column_name => 'brandname');
-SELECT * FROM format_string (table_name => 'framebrandcategory', column_name => 'category_code');
+SELECT format_string (table_name => 'framebrandcategory', column_name => 'brandname');
+SELECT format_string (table_name => 'framebrandcategory', column_name => 'category_code');
 
-SELECT * FROM format_string (table_name => 'framebrandcategory_key', column_name => 'category_code');
+SELECT format_string (table_name => 'framebrandcategory_key', column_name => 'category_code');
 
  
-SELECT * FROM format_string (table_name => 'standardization_contactsmanufacturers', column_name => 'manufacturer_og');
-SELECT * FROM format_string (table_name => 'standardization_contactsmanufacturers', column_name => 'manufacturer_new');
+SELECT format_string (table_name => 'standardization_contactsmanufacturers', column_name => 'manufacturer_og');
+SELECT format_string (table_name => 'standardization_contactsmanufacturers', column_name => 'manufacturer_new');
 
-SELECT * FROM format_string (table_name => 'standardization_contactsmodels', column_name => 'model_og');
-SELECT * FROM format_string (table_name => 'standardization_contactsmodels', column_name => 'model_new');
+SELECT format_string (table_name => 'standardization_contactsmodels', column_name => 'model_og');
+SELECT format_string (table_name => 'standardization_contactsmodels', column_name => 'model_new');
 
-SELECT * FROM format_string (table_name => 'standardization_framebrands', column_name => 'brandname_og');
-SELECT * FROM format_string (table_name => 'standardization_framebrands', column_name => 'brandname_new');
+SELECT format_string (table_name => 'standardization_framebrands', column_name => 'brandname_og');
+SELECT format_string (table_name => 'standardization_framebrands', column_name => 'brandname_new');
 
-SELECT * FROM format_string (table_name => 'standardization_framemanufacturers', column_name => 'manufacturer_og');
-SELECT * FROM format_string (table_name => 'standardization_framemanufacturers', column_name => 'manufacturer_new');
+SELECT format_string (table_name => 'standardization_framemanufacturers', column_name => 'manufacturer_og');
+SELECT format_string (table_name => 'standardization_framemanufacturers', column_name => 'manufacturer_new');
+SELECT format_string (table_name => 'standardization_framemanufacturers', column_name => 'brand');
 
-SELECT * FROM format_string (table_name => 'standardization_insuranceproviders', column_name => 'insuranceprovider_og');
-SELECT * FROM format_string (table_name => 'standardization_insuranceproviders', column_name => 'insuranceprovider_new');
+SELECT format_string (table_name => 'standardization_insuranceproviders', column_name => 'insuranceprovider_og');
+SELECT format_string (table_name => 'standardization_insuranceproviders', column_name => 'insuranceprovider_new');
 
-SELECT * FROM format_string (table_name => 'standardization_otherproductsmodels', column_name => 'model_og');
-SELECT * FROM format_string (table_name => 'standardization_otherproductsmodels', column_name => 'model_new');
+SELECT format_string (table_name => 'standardization_otherproductsmodels', column_name => 'model_og');
+SELECT format_string (table_name => 'standardization_otherproductsmodels', column_name => 'model_new');
 
 
 -- --------------------------------------------------------------------------------------------------------------------
@@ -1443,20 +1437,19 @@ CREATE OR REPLACE FUNCTION standardize_codes (table_name VARCHAR, column_name VA
         EXECUTE format('UPDATE %1$I SET %2$I = NULL WHERE SUBSTRING(%2$I, 2, 1) !~ ''^[0-9\.]+$'';', 
                     table_name, column_name);
 
-        s := 'format_string( ' || table_name || ', ' || column_name ||  ' )';
 
-        RETURN s;
+        RETURN FORMAT('table_name %s, column_name %s', table_name, column_name);
 
     END;
 
 $$;
 
-SELECT * FROM standardize_codes (table_name => 'batch_ii_adhoc', column_name => 'code');
-SELECT * FROM standardize_codes (table_name => 'batch_ii_contacts', column_name => 'code');
-SELECT * FROM standardize_codes (table_name => 'batch_ii_glasses', column_name => 'code');
-SELECT * FROM standardize_codes (table_name => 'batch_ii_other', column_name => 'code');
-SELECT * FROM standardize_codes (table_name => 'batch_ii_otherproducts', column_name => 'code');
-SELECT * FROM standardize_codes (table_name => 'batch_ii_services', column_name => 'code');
+SELECT standardize_codes (table_name => 'batch_ii_adhoc', column_name => 'code');
+SELECT standardize_codes (table_name => 'batch_ii_contacts', column_name => 'code');
+SELECT standardize_codes (table_name => 'batch_ii_glasses', column_name => 'code');
+SELECT standardize_codes (table_name => 'batch_ii_other', column_name => 'code');
+SELECT standardize_codes (table_name => 'batch_ii_otherproducts', column_name => 'code');
+SELECT standardize_codes (table_name => 'batch_ii_services', column_name => 'code');
 
 
 
@@ -1586,9 +1579,7 @@ CREATE TABLE IF NOT EXISTS conversion_patientid (
 
 CREATE OR REPLACE FUNCTION load_conversion_file (file_name VARCHAR, table_name VARCHAR)
     
-    RETURNS TABLE ( 
-	    row_count BIGINT
-    )
+    RETURNS VARCHAR
     
     LANGUAGE plpgsql
     AS
@@ -1613,35 +1604,35 @@ CREATE OR REPLACE FUNCTION load_conversion_file (file_name VARCHAR, table_name V
         RAISE INFO '%', s;
         EXECUTE s;
 
-        RETURN QUERY EXECUTE format('SELECT COUNT(*) FROM %1$I;', table_name);
+        RETURN FORMAT('file_name %s, table_name %s', file_name, table_name);
 
     END;
 
 $$;
 
 
-SELECT * FROM load_conversion_file (file_name => 'Conversion - Contacts-Manufacturers', 
+SELECT load_conversion_file (file_name => 'Conversion - Contacts-Manufacturers', 
                                         table_name => 'conversion_contactsmanufacturers');
                                         
-SELECT * FROM load_conversion_file (file_name => 'Conversion - Contacts-Models', 
+SELECT load_conversion_file (file_name => 'Conversion - Contacts-Models', 
                                         table_name => 'conversion_contactsmodels');
                                         
-SELECT * FROM load_conversion_file (file_name => 'Conversion - Frame-Brands', 
+SELECT load_conversion_file (file_name => 'Conversion - Frame-Brands', 
                                         table_name => 'conversion_framebrands');
                                         
-SELECT * FROM load_conversion_file (file_name => 'Conversion - Frame-Manufacturers', 
+SELECT load_conversion_file (file_name => 'Conversion - Frame-Manufacturers', 
                                         table_name => 'conversion_framemanufacturers');
                                         
-SELECT * FROM load_conversion_file (file_name => 'Conversion - Employees', 
+SELECT load_conversion_file (file_name => 'Conversion - Employees', 
                                         table_name => 'conversion_employees');
                                         
-SELECT * FROM load_conversion_file (file_name => 'Conversion - Insurance-Providers', 
+SELECT load_conversion_file (file_name => 'Conversion - Insurance-Providers', 
                                         table_name => 'conversion_insuranceproviders');
                                         
-SELECT * FROM load_conversion_file (file_name => 'Conversion - Locations', 
+SELECT load_conversion_file (file_name => 'Conversion - Locations', 
                                         table_name => 'conversion_locations');
 
-SELECT * FROM load_conversion_file (file_name => 'Conversion - OtherProducts-Models', 
+SELECT load_conversion_file (file_name => 'Conversion - OtherProducts-Models', 
                                         table_name => 'conversion_otherproductsmodels');
 
 
@@ -1785,35 +1776,35 @@ WHERE conversion_employees.id_og = conversion_patientid.id_og;
 --   Format manufacturer, brand, model, and service names, and descriptions
 -- --------------------------------------------------------------------------------------------------------------------
 
-SELECT * FROM format_string (table_name => 'frame_inventory', column_name => 'location');
-SELECT * FROM format_string (table_name => 'batch_invoices', column_name => 'location');
-SELECT * FROM format_string (table_name => 'batch_frame_sales', column_name => 'location');
-SELECT * FROM format_string (table_name => 'batch_ii_contacts', column_name => 'product_location');
-SELECT * FROM format_string (table_name => 'batch_ii_glasses', column_name => 'product_location');
-SELECT * FROM format_string (table_name => 'batch_ii_otherproducts', column_name => 'product_location');
-SELECT * FROM format_string (table_name => 'batch_weekly_inventory', column_name => 'location');
+SELECT format_string (table_name => 'frame_inventory', column_name => 'location');
+SELECT format_string (table_name => 'batch_invoices', column_name => 'location');
+SELECT format_string (table_name => 'batch_frame_sales', column_name => 'location');
+SELECT format_string (table_name => 'batch_ii_contacts', column_name => 'product_location');
+SELECT format_string (table_name => 'batch_ii_glasses', column_name => 'product_location');
+SELECT format_string (table_name => 'batch_ii_otherproducts', column_name => 'product_location');
+SELECT format_string (table_name => 'batch_weekly_inventory', column_name => 'location');
 
 
-SELECT * FROM format_string (table_name => 'conversion_contactsmanufacturers', column_name => 'manufacturer_og');
-SELECT * FROM format_string (table_name => 'conversion_contactsmanufacturers', column_name => 'manufacturer_new');
+SELECT format_string (table_name => 'conversion_contactsmanufacturers', column_name => 'manufacturer_og');
+SELECT format_string (table_name => 'conversion_contactsmanufacturers', column_name => 'manufacturer_new');
 
-SELECT * FROM format_string (table_name => 'conversion_contactsmodels', column_name => 'model_og');
-SELECT * FROM format_string (table_name => 'conversion_contactsmodels', column_name => 'model_new');
+SELECT format_string (table_name => 'conversion_contactsmodels', column_name => 'model_og');
+SELECT format_string (table_name => 'conversion_contactsmodels', column_name => 'model_new');
 
-SELECT * FROM format_string (table_name => 'conversion_framebrands', column_name => 'brandname_og');
-SELECT * FROM format_string (table_name => 'conversion_framebrands', column_name => 'brandname_new');
+SELECT format_string (table_name => 'conversion_framebrands', column_name => 'brandname_og');
+SELECT format_string (table_name => 'conversion_framebrands', column_name => 'brandname_new');
 
-SELECT * FROM format_string (table_name => 'conversion_framemanufacturers', column_name => 'manufacturer_og');
-SELECT * FROM format_string (table_name => 'conversion_framemanufacturers', column_name => 'manufacturer_new');
+SELECT format_string (table_name => 'conversion_framemanufacturers', column_name => 'manufacturer_og');
+SELECT format_string (table_name => 'conversion_framemanufacturers', column_name => 'manufacturer_new');
 
-SELECT * FROM format_string (table_name => 'conversion_insuranceproviders', column_name => 'insuranceprovider_og');
-SELECT * FROM format_string (table_name => 'conversion_insuranceproviders', column_name => 'insuranceprovider_new');
+SELECT format_string (table_name => 'conversion_insuranceproviders', column_name => 'insuranceprovider_og');
+SELECT format_string (table_name => 'conversion_insuranceproviders', column_name => 'insuranceprovider_new');
 
-SELECT * FROM format_string (table_name => 'conversion_locations', column_name => 'location_og');
-SELECT * FROM format_string (table_name => 'conversion_locations', column_name => 'location_new');
+SELECT format_string (table_name => 'conversion_locations', column_name => 'location_og');
+SELECT format_string (table_name => 'conversion_locations', column_name => 'location_new');
 
-SELECT * FROM format_string (table_name => 'conversion_otherproductsmodels', column_name => 'model_og');
-SELECT * FROM format_string (table_name => 'conversion_otherproductsmodels', column_name => 'model_new');
+SELECT format_string (table_name => 'conversion_otherproductsmodels', column_name => 'model_og');
+SELECT format_string (table_name => 'conversion_otherproductsmodels', column_name => 'model_new');
 
 
 -- --------------------------------------------------------------------------------------------------------------------
@@ -2470,40 +2461,36 @@ CREATE OR REPLACE FUNCTION remove_proprietary (table_name VARCHAR, col_name VARC
         EXECUTE  format('UPDATE %1$I SET %2$I = REPLACE(%2$I, ''denver'', ''local'');', table_name, col_name);
         EXECUTE  format('UPDATE %1$I SET %2$I = REPLACE(%2$I, ''colorado'', ''regional'');', table_name, col_name);
 
-        s := 'remove_proprietary( ' || table_name || ', ' || col_name || ' )';
-
-        RAISE INFO '%', s;
-
-        RETURN s;
+        RETURN FORMAT('table_name %s, col_name %s', table_name, col_name);
 
     END;
 
 $$;
 
 
-SELECT * FROM remove_proprietary (table_name => 'batch_ii_adhoc', col_name => 'description');
+SELECT remove_proprietary (table_name => 'batch_ii_adhoc', col_name => 'description');
 
-SELECT * FROM remove_proprietary (table_name => 'batch_ii_contacts', col_name => 'manufacturer');
-SELECT * FROM remove_proprietary (table_name => 'batch_ii_contacts', col_name => 'model');
+SELECT remove_proprietary (table_name => 'batch_ii_contacts', col_name => 'manufacturer');
+SELECT remove_proprietary (table_name => 'batch_ii_contacts', col_name => 'model');
 
-SELECT * FROM remove_proprietary (table_name => 'batch_ii_glasses', col_name => 'brand');
-SELECT * FROM remove_proprietary (table_name => 'batch_ii_glasses', col_name => 'manufacturer');
-SELECT * FROM remove_proprietary (table_name => 'batch_ii_glasses', col_name => 'model');
+SELECT remove_proprietary (table_name => 'batch_ii_glasses', col_name => 'brand');
+SELECT remove_proprietary (table_name => 'batch_ii_glasses', col_name => 'manufacturer');
+SELECT remove_proprietary (table_name => 'batch_ii_glasses', col_name => 'model');
 
-SELECT * FROM remove_proprietary (table_name => 'batch_ii_other', col_name => 'description');
+SELECT remove_proprietary (table_name => 'batch_ii_other', col_name => 'description');
                                         
-SELECT * FROM remove_proprietary (table_name => 'batch_ii_otherproducts', col_name => 'brand');
-SELECT * FROM remove_proprietary (table_name => 'batch_ii_otherproducts', col_name => 'manufacturer');
-SELECT * FROM remove_proprietary (table_name => 'batch_ii_otherproducts', col_name => 'model');
+SELECT remove_proprietary (table_name => 'batch_ii_otherproducts', col_name => 'brand');
+SELECT remove_proprietary (table_name => 'batch_ii_otherproducts', col_name => 'manufacturer');
+SELECT remove_proprietary (table_name => 'batch_ii_otherproducts', col_name => 'model');
 
-SELECT * FROM remove_proprietary (table_name => 'batch_ii_services', col_name => 'description');
+SELECT remove_proprietary (table_name => 'batch_ii_services', col_name => 'description');
 
 
-SELECT * FROM remove_proprietary (table_name => 'frame_inventory', col_name => 'brand');
-SELECT * FROM remove_proprietary (table_name => 'frame_inventory', col_name => 'color');
-SELECT * FROM remove_proprietary (table_name => 'frame_inventory', col_name => 'color_code');
-SELECT * FROM remove_proprietary (table_name => 'frame_inventory', col_name => 'manufacturer');
-SELECT * FROM remove_proprietary (table_name => 'frame_inventory', col_name => 'model');
+SELECT remove_proprietary (table_name => 'frame_inventory', col_name => 'brand');
+SELECT remove_proprietary (table_name => 'frame_inventory', col_name => 'color');
+SELECT remove_proprietary (table_name => 'frame_inventory', col_name => 'color_code');
+SELECT remove_proprietary (table_name => 'frame_inventory', col_name => 'manufacturer');
+SELECT remove_proprietary (table_name => 'frame_inventory', col_name => 'model');
 
 
 
@@ -2711,7 +2698,7 @@ INSERT INTO frame_inventory (model,
                         retail, wholesale, 
                         location, 
                         manufacturer, brand)
-VALUES ('polarized custom clip', 
+VALUES ('custom clip - polar', 
         'unknown', 'unknown', 
         NULL, NULL, NULL, 
         nextval('inventory_id_seq'), 
@@ -2719,7 +2706,7 @@ VALUES ('polarized custom clip',
         'main street',
         'clip on', 'clip on'),
 
-        ('polarized custom clip', 
+        ('custom clip - polar', 
         'unknown', 'unknown', 
         NULL, NULL, NULL, 
         nextval('inventory_id_seq'), 
@@ -2727,7 +2714,7 @@ VALUES ('polarized custom clip',
         'uptown',
         'clip on', 'clip on'),
         
-        ('polarized custom clip', 
+        ('custom clip - polar', 
         'unknown', 'unknown', 
         NULL, NULL, NULL, 
         nextval('inventory_id_seq'), 
@@ -2757,6 +2744,30 @@ VALUES ('polarized custom clip',
         nextval('inventory_id_seq'), 
         200.00, 0.00,
         'lakeside',
+        'clip on', 'clip on')
+
+        ('custom clip - nonpolar', 
+        'unknown', 'unknown', 
+        NULL, NULL, NULL, 
+        nextval('inventory_id_seq'), 
+        250.00, 0.00,
+        'uptown',
+        'clip on', 'clip on'),
+
+        ('custom clip - nonpolar', 
+        'unknown', 'unknown', 
+        NULL, NULL, NULL, 
+        nextval('inventory_id_seq'), 
+        250.00, 0.00,
+        'uptown',
+        'clip on', 'clip on'),
+
+        ('custom clip - nonpolar', 
+        'unknown', 'unknown', 
+        NULL, NULL, NULL, 
+        nextval('inventory_id_seq'), 
+        250.00, 0.00,
+        'uptown',
         'clip on', 'clip on');
 
 

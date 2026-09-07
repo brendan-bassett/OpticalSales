@@ -1,0 +1,673 @@
+batch_name,start_date,avg_age,end_date,framesale_id,location,inventory_id,frameorder_id,model,color,color_code,eye,bridge,temple,retail,wholesale,location,brand,manufacturer,inventory_id
+2022,2010-03-06,0,2010-03-12,88876,uptown,37531,NULL,husney,chestnut antique gold,cheang,49,21,148,619.00,205.00,uptown,barton perreira,barton perreira,37531
+2022,2010-03-06,0,2010-03-12,88879,uptown,28971,NULL,husney,matte midnight pewter,mmpew,49,21,148,619.00,205.00,uptown,barton perreira,barton perreira,28971
+2022,2010-03-13,0,2010-03-19,88885,uptown,73626,NULL,jolie 1,turquoisebrown,665,50,18,137,569.00,200.00,uptown,face a face,face a face,73626
+2022,2010-03-13,33,2010-03-19,88930,uptown,29181,NULL,544 nautilus,bronze,20c,50,22,140,349.00,174.50,uptown,maui jim,maui jim,29181
+2022,2010-04-10,190,2010-04-16,89098,uptown,107456,NULL,4101 jackie ohh,brown gradient lilac,86051,58,17,135,349.00,122.00,uptown,rayban,luxottica,107456
+2022,2010-07-17,0,2010-07-23,82765,main steet,74781,NULL,reform,pink,pink,48,21,140,649.00,215.00,main steet,anne et valentin,ramassia,74781
+2022,2010-08-28,0,2010-09-03,82771,main steet,27541,NULL,obus,addo grey,346,45,19,140,569.00,201.00,main steet,theo,ramassia,27541
+2022,2010-12-04,0,2010-12-10,90835,uptown,64996,NULL,coco,havana white,hvwh,51,16,140,339.00,112.00,uptown,etnia barcelona,etnia barcelona,64996
+2022,2010-12-04,0,2010-12-10,90838,uptown,76766,NULL,baviera,grhv,grhv,54,15,138,349.00,116.00,uptown,etnia barcelona,etnia barcelona,76766
+2022,2010-12-11,0,2010-12-17,90877,uptown,15776,NULL,2132 nonpolarized,grey transparent,64503r,55,18,145,259.00,89.00,uptown,rayban,luxottica,15776
+2022,2010-03-20,0,2010-03-26,89002,uptown,45571,NULL,6536,d15,basic30,49,19,130,879.00,314.00,uptown,lindberg,lindberg,45571
+2022,2010-05-22,0,2010-05-28,89467,uptown,97666,NULL,1549,blue,3734,48,16,125,129.00,41.59,uptown,rayban kids,luxottica,97666
+2022,2010-07-24,0,2010-07-30,89515,uptown,19341,NULL,7066,havana,5577,52,18,140,199.00,60.82,uptown,rayban,luxottica,19341
+2022,2010-05-29,0,2010-06-04,89521,uptown,64666,NULL,huxley,tornade gradient,tog,48,22,148,439.00,145.00,uptown,barton perreira,barton perreira,64666
+2022,2010-05-29,0,2010-06-04,89527,uptown,54276,NULL,dryden,crystal greycrystal red,9a05,46,18,140,429.00,150.00,uptown,anne et valentin,ramassia,54276
+2022,2010-08-14,0,2010-08-20,89641,uptown,21136,NULL,illico,blackgold,1075,51,20,141,359.00,125.00,uptown,lafont,lafont,21136
+2022,2010-08-14,0,2010-08-20,89659,uptown,58306,NULL,la gavina,black green,bkgr,49,19,148,304.00,99.00,uptown,etnia barcelona,etnia barcelona,58306
+2022,2010-08-21,0,2010-08-27,89671,uptown,50226,NULL,2132 nonpolarized,black rubber,622,58,18,145,259.00,89.00,uptown,rayban,luxottica,50226
+2022,2010-08-21,88,2010-08-27,89692,uptown,83796,NULL,2132 nonpolarized,black,90158,55,18,145,259.00,89.00,uptown,rayban,luxottica,83796
+2022,2010-01-30,0,2010-02-05,82816,main steet,94471,NULL,2445,p80,t203p80,48,16,135,719.00,257.00,main steet,lindberg,lindberg,94471
+2022,2010-08-21,0,2010-08-27,90277,main steet,57951,NULL,2132 nonpolarized,light havana,710,58,18,145,279.00,97.00,main steet,rayban,luxottica,57951
+2022,2010-08-21,0,2010-08-27,90280,main steet,94651,NULL,zeal nucla,blue,blue,60,17,126,159.00,0.00,main steet,zeal,zeal,94651
+2022,2010-06-05,0,2010-06-11,82864,main steet,105691,NULL,447 keokea,navyblue mirror,03m,55,20,145,259.00,129.50,main steet,maui jim,maui jim,105691
+2022,2010-09-18,0,2010-09-24,82882,main steet,92326,NULL,alma,spotted tortoiseblue,1725,45,16,140,409.00,135.00,main steet,anne et valentin,ramassia,92326
+2022,2010-09-18,0,2010-09-24,82891,main steet,18801,NULL,783 sugar cane,lilac sunset,13b,57,17,140,269.00,131.00,main steet,maui jim,maui jim,18801
+2022,2010-01-02,0,2010-01-08,82918,main steet,15336,NULL,7406,u14,t207u14,54,16,135,779.00,273.00,main steet,lindberg,lindberg,15336
+2022,2010-01-23,0,2010-01-29,82942,uptown,51486,NULL,7418,u15,t409u15,49,15,135,759.00,273.00,uptown,lindberg,lindberg,51486
+2022,2010-12-18,0,2010-12-24,82945,lakeside,72266,NULL,leoben,blackred,bkrd,57,15,150,299.00,115.00,lakeside,etnia barcelona,etnia barcelona,72266
+2022,2010-02-27,0,2010-03-05,88798,uptown,58921,NULL,remix,dark greysilver,9c37,41,25,140,606.00,215.00,uptown,anne et valentin,ramassia,58921
+2022,2010-03-06,0,2010-03-12,88813,uptown,49896,NULL,2016 daddyo,shiny black w green,6013159,59,17,125,199.00,64.50,uptown,rayban,luxottica,49896
+2022,2010-03-06,0,2010-03-12,88825,uptown,46041,NULL,817 mariposa,coral with rose gold,19b,56,20,145,429.00,214.50,uptown,maui jim,maui jim,46041
+2022,2010-11-06,0,2010-11-12,89872,uptown,50556,NULL,jupiter,3153,3153,48,18,145,459.00,150.00,uptown,lafont,lafont,50556
+2022,2010-11-13,0,2010-11-19,89884,uptown,45606,NULL,mille82,brown dalmatian,200,49,22,140,483.00,180.00,uptown,theo,ramassia,45606
+2022,2010-11-13,0,2010-11-19,89887,uptown,79921,NULL,dandridge,jasper gold,jasgol,51,17,145,739.00,245.00,uptown,barton perreira,barton perreira,79921
+2022,2010-11-13,0,2010-11-19,89890,uptown,21606,NULL,dandridge,dark walnutantique gold,dawang,51,17,145,739.00,245.00,uptown,barton perreira,barton perreira,21606
+2022,2010-04-03,0,2010-04-09,85450,main steet,109811,NULL,raymond,brown green,brgr,52,17,145,349.00,115.00,main steet,etnia barcelona,etnia barcelona,109811
+2022,2010-04-03,0,2010-04-09,85453,main steet,24651,NULL,bel air,dark navy,20c11,48,22,147,449.00,157.00,main steet,anne et valentin,ramassia,24651
+2022,2010-04-10,373,2010-04-16,85513,main steet,54736,NULL,2132 nonpolarized,top matte black on crystal,6052,52,18,135,279.00,97.00,main steet,rayban,luxottica,54736
+2022,2010-04-24,0,2010-04-30,82987,main steet,69091,NULL,miltzen,blonde,blonde,46,22,145,399.00,130.00,main steet,moscot,moscot,69091
+2022,2010-04-24,0,2010-04-30,82990,main steet,86856,NULL,2132 nonpolarized,black,901l,55,18,145,279.00,97.00,main steet,rayban,luxottica,86856
+2022,2010-02-20,0,2010-02-26,83008,main steet,38576,NULL,plan,burgundyred,311,50,19,140,739.00,240.00,main steet,theo,ramassia,38576
+2022,2010-07-10,0,2010-07-16,83017,main steet,107286,NULL,2132 nonpolarized,mt blue military green,6188,55,18,145,279.00,97.00,main steet,rayban,luxottica,107286
+2022,2010-02-13,0,2010-02-19,88651,uptown,89101,NULL,boychick,matte dark blonde,matte dark blonde,52,22,140,399.00,130.00,uptown,moscot,moscot,89101
+2022,2010-01-30,0,2010-02-05,83071,uptown,110036,NULL,6612,c11m,t804gt,51,19,150,749.00,265.00,uptown,lindberg,lindberg,110036
+2022,2010-05-29,0,2010-06-04,83083,uptown,70911,NULL,6585,c21,80435,48,24,150,749.00,265.00,uptown,lindberg,lindberg,70911
+2022,2010-10-09,0,2010-10-15,83095,uptown,44361,NULL,avinyo 2,greyhavana,gyhv,52,19,145,339.00,125.00,uptown,etnia barcelona,etnia barcelona,44361
+2022,2010-01-02,0,2010-01-08,83113,main steet,71116,NULL,5104,tortoisegold,b,57,15,135,499.00,164.00,main steet,andy wolf,andy wolf,71116
+2022,2010-04-24,0,2010-04-30,83122,main steet,95146,NULL,miltzen,bark,bark,46,22,145,399.00,130.00,main steet,moscot,moscot,95146
+2022,2010-12-04,0,2010-12-10,90823,uptown,21831,NULL,hoboken ii,gold havana,gdhv,55,18,148,309.00,103.00,uptown,etnia barcelona,etnia barcelona,21831
+2022,2010-02-06,0,2010-02-12,90961,main steet,28071,NULL,7423,u34,t215u34,53,16,135,769.00,273.00,main steet,lindberg,lindberg,28071
+2022,2010-02-06,34,2010-02-12,90964,main steet,42616,NULL,boychick,sage,sage,52,22,140,399.00,130.00,main steet,moscot,moscot,42616
+2022,2010-02-06,0,2010-02-12,90970,main steet,102071,NULL,shift 1,grayblacksnow leopard,203,49,18,140,609.00,205.00,main steet,face a face,face a face,102071
+2022,2010-07-10,0,2010-07-16,83149,main steet,90721,NULL,6608,d16,t804gt,47,25,140,749.00,265.00,main steet,lindberg,lindberg,90721
+2022,2010-08-28,0,2010-09-03,83152,main steet,65126,NULL,frida,greenturquoise,grtq,51,15,140,339.00,112.00,main steet,etnia barcelona,etnia barcelona,65126
+2022,2010-01-30,0,2010-02-05,83905,main steet,83606,NULL,annette,tortoise,930,43,15,135,429.00,135.00,main steet,anne et valentin,ramassia,83606
+2022,2010-01-30,0,2010-02-05,83908,main steet,26101,NULL,recover,matte grey white,9c42,49,20,140,649.00,215.00,main steet,anne et valentin,ramassia,26101
+2022,2010-01-30,0,2010-02-05,83911,main steet,92101,NULL,intervalle,tokyo tortoiseblush,9c18,46,19,140,549.00,195.00,main steet,anne et valentin,ramassia,92101
+2022,2010-01-30,0,2010-02-05,83914,main steet,72146,NULL,flora 2,navysilver plate,9b03,46,19,135,539.00,192.00,main steet,anne et valentin,ramassia,72146
+2022,2010-01-30,0,2010-02-05,83926,main steet,30986,NULL,sauvie,noir on tokyo bekko s,NULL,52,20,143,309.00,95.00,main steet,141 eyewear,141 eyewear,30986
+2022,2010-01-30,267,2010-02-05,83932,main steet,102381,NULL,roxy,autum fair,autum fair,50,19,140,239.00,79.00,main steet,141 eyewear,141 eyewear,102381
+2022,2010-01-30,0,2010-02-05,83935,main steet,53456,NULL,boychick,matte dark blonde,matte dark blonde,52,22,140,399.00,130.00,main steet,moscot,moscot,53456
+2022,2010-10-09,136,2010-10-15,84043,uptown,62956,NULL,2132 polarized,honey and black,94557,55,18,140,329.00,115.50,uptown,rayban,luxottica,62956
+2022,2010-10-09,0,2010-10-15,84052,uptown,53106,NULL,hettie,tortoise camel ombre,tco,49,14,145,529.00,170.00,uptown,barton perreira,barton perreira,53106
+2022,2010-10-09,0,2010-10-15,84082,uptown,22261,NULL,2243,k204u12,basic u12,47,18,135,769.00,257.00,uptown,lindberg,lindberg,22261
+2022,2010-10-09,0,2010-10-15,84085,uptown,49796,NULL,raw 3,light havana,21a31,46,22,140,539.00,198.00,uptown,anne et valentin,ramassia,49796
+2022,2010-10-16,0,2010-10-22,84094,uptown,27251,NULL,6577,c01,t80295,54,18,150,749.00,265.00,uptown,lindberg,lindberg,27251
+2022,2010-10-16,0,2010-10-22,84100,uptown,62956,NULL,2132 polarized,honey and black,94557,55,18,140,329.00,115.50,uptown,rayban,luxottica,62956
+2022,2010-03-20,0,2010-03-26,85267,main steet,28716,NULL,bahia 3,blacktort,100,47,17,140,619.00,205.00,main steet,face a face,face a face,28716
+2022,2010-03-27,0,2010-04-02,85291,main steet,61371,NULL,lemtosh,tobacco,tobacco,44,24,140,399.00,130.00,main steet,moscot,moscot,61371
+2022,2010-03-27,0,2010-04-02,85315,main steet,25896,NULL,lemtosh,ruby,ruby,44,24,140,399.00,130.00,main steet,moscot,moscot,25896
+2022,2010-03-27,17,2010-04-02,85357,main steet,58701,NULL,nathan,olive,col g,57,17,145,609.00,200.00,main steet,vinylize,vinylize,58701
+2022,2010-11-13,80,2010-11-19,83191,main steet,27801,NULL,9728,k229pu12gc84,t208pu12,46,20,135,819.00,290.00,main steet,lindberg,lindberg,27801
+2022,2010-11-27,0,2010-12-03,87547,main steet,16571,NULL,lemtosh,matte black,matte black,46,24,145,330.00,130.00,main steet,moscot,moscot,16571
+2022,2010-11-27,0,2010-12-03,87559,main steet,45881,NULL,dessin 3,black gold,20a24,44,22,140,649.00,215.00,main steet,anne et valentin,ramassia,45881
+2022,2010-11-27,5,2010-12-03,87592,main steet,74826,NULL,quinn sun,green,gr,52,19,145,419.00,140.00,main steet,etnia barcelona,etnia barcelona,74826
+2022,2010-01-30,0,2010-02-05,88531,uptown,80456,NULL,foxweg 125,black,black,47,22,145,519.00,190.00,uptown,ic berlin,ic berlin,80456
+2022,2010-12-11,0,2010-12-17,83200,uptown,33556,NULL,6529,c21,t804u12,51,21,150,839.00,297.00,uptown,lindberg,lindberg,33556
+2022,2010-07-10,85,2010-07-16,83206,lakeside,68261,NULL,6335,matte gunmetal,2855,54,17,145,249.00,83.00,lakeside,rayban,luxottica,68261
+2022,2010-06-05,0,2010-06-11,89554,uptown,48236,NULL,bourbon st,black bronze,bkbz,49,20,145,329.00,109.00,uptown,etnia barcelona,etnia barcelona,48236
+2022,2010-06-05,38,2010-06-11,89563,uptown,16406,NULL,jane,blue multi tort,3153,51,17,138,509.00,169.00,uptown,lafont,lafont,16406
+2022,2010-08-21,0,2010-08-27,89707,uptown,96291,NULL,witty 2,teal sea foam green tort,3207,53,17,140,530.00,195.00,uptown,face a face,face a face,96291
+2022,2010-08-21,0,2010-08-27,89710,uptown,46416,NULL,flamingo,teal tort,21b18,43,26,140,539.00,192.00,uptown,anne et valentin,ramassia,46416
+2022,2010-08-28,0,2010-09-03,89722,uptown,84836,NULL,zev,sapphire,sapphire,46,21,145,379.00,125.00,uptown,moscot,moscot,84836
+2022,2010-02-20,0,2010-02-26,88714,uptown,19986,NULL,frankie,classic havana,classic havana,45,22,142,379.00,125.00,uptown,moscot,moscot,19986
+2022,2010-01-30,0,2010-02-05,90910,main steet,102366,NULL,6536,d18,t802pgt,51,20,150,759.00,265.00,main steet,lindberg,lindberg,102366
+2022,2010-02-06,58,2010-02-12,90913,main steet,31446,NULL,woody,matte champagnematte torasel,mcp,50,20,148,549.00,180.00,main steet,barton perreira,barton perreira,31446
+2022,2010-05-01,0,2010-05-07,83218,main steet,101526,NULL,genug,sagepewter,sagepewter,50,22,147,429.00,140.00,main steet,moscot,moscot,101526
+2022,2010-04-24,0,2010-04-30,89293,uptown,75536,NULL,boychick,sage,sage,52,22,140,399.00,130.00,uptown,moscot,moscot,75536
+2022,2010-05-01,0,2010-05-07,89323,uptown,99371,NULL,mille62,tealbrown,380,48,20,138,549.00,200.00,uptown,theo,ramassia,99371
+2022,2010-05-08,0,2010-05-14,89392,uptown,51936,NULL,lemtosh,light blue,light blue,49,24,145,399.00,130.00,uptown,moscot,moscot,51936
+2022,2010-05-22,14,2010-05-28,89449,uptown,65116,NULL,iva,black green,bkgr,56,15,145,349.00,115.00,uptown,etnia barcelona,etnia barcelona,65116
+2022,2010-09-25,0,2010-10-01,89461,uptown,25136,NULL,jouvence,panther,380,52,16,137,399.00,139.00,uptown,lafont,lafont,25136
+2022,2010-06-05,0,2010-06-11,89569,uptown,60836,NULL,witsand,blueorange,433,51,18,140,589.00,210.00,uptown,theo,ramassia,60836
+2022,2010-08-07,0,2010-08-13,89614,uptown,70746,NULL,6541,c04,t80435,49,21,140,749.00,265.00,uptown,lindberg,lindberg,70746
+2022,2010-08-07,0,2010-08-13,89620,uptown,90366,NULL,mille57,dark teal matte dusty rose,465,42,21,138,629.00,224.00,uptown,theo,ramassia,90366
+2022,2010-08-07,0,2010-08-13,89623,uptown,106721,NULL,2132 nonpolarized,light havana,710,55,18,145,259.00,89.00,uptown,rayban,luxottica,106721
+2022,2010-08-07,0,2010-08-13,89626,uptown,34411,NULL,4101 jackie ohh,havana,710t5,58,17,135,349.00,122.00,uptown,rayban,luxottica,34411
+2022,2010-08-28,0,2010-09-03,89752,uptown,66356,NULL,shula,kaleidoscope,kaleidoscope,52,18,140,349.00,115.00,uptown,moscot,moscot,66356
+2022,2010-06-19,0,2010-06-25,89923,main steet,18666,NULL,kartoffel,striped tortoise,4,52,18,140,629.00,201.00,main steet,theo,ramassia,18666
+2022,2010-06-19,0,2010-06-25,89926,main steet,110216,NULL,kartoffel,crystalpurple checkers,18,52,18,140,629.00,201.00,main steet,theo,ramassia,110216
+2022,2010-06-19,0,2010-06-25,89929,main steet,13926,NULL,evan,3035,basic35,52,18,145,759.00,273.00,main steet,lindberg,lindberg,13926
+2022,2010-04-17,0,2010-04-23,89950,main steet,111171,NULL,4569,matte black,a,50,18,145,389.00,129.00,main steet,andy wolf,andy wolf,111171
+2022,2010-05-01,0,2010-05-07,90004,main steet,37741,NULL,savant,goldtort enamel,goltor,46,22,140,649.00,215.00,main steet,barton perreira,barton perreira,37741
+2022,2010-05-01,0,2010-05-07,90007,main steet,84386,NULL,marie,havana black,hvbk,52,16,145,319.00,105.00,main steet,etnia barcelona,etnia barcelona,84386
+2022,2010-05-01,0,2010-05-07,90034,main steet,20731,NULL,2436,p75,basic pu12,49,18,135,719.00,257.00,main steet,lindberg,lindberg,20731
+2022,2010-05-08,0,2010-05-14,90049,main steet,58021,NULL,mille63,black gold,463,49,19,140,569.00,200.00,main steet,theo,ramassia,58021
+2022,2010-05-08,0,2010-05-14,90115,main steet,67886,NULL,climaxxxy,red,462,47,23,145,459.00,180.00,main steet,thierry lasry,thierry lasry,67886
+2022,2010-05-15,0,2010-05-21,90127,main steet,89646,NULL,clipzen clip for miltzen,gold,gold,46,NULL,NULL,199.00,50.00,main steet,moscot,moscot,89646
+2022,2010-08-21,0,2010-08-27,82843,main steet,30956,NULL,norton,champagne,cha,48,19,148,549.00,180.00,main steet,barton perreira,barton perreira,30956
+2022,2010-08-21,0,2010-08-27,82846,main steet,77366,NULL,zev,blondegold,blondegold,49,21,145,409.00,125.00,main steet,moscot,moscot,77366
+2022,2010-01-23,0,2010-01-29,90385,lakeside,53641,NULL,2178,bronze,35,50,18,135,739.00,257.00,lakeside,lindberg,lindberg,53641
+2022,2010-02-06,16,2010-02-12,90427,lakeside,68261,NULL,6335,matte gunmetal,2855,54,17,145,249.00,83.00,lakeside,rayban,luxottica,68261
+2022,2010-02-27,29,2010-03-05,90508,lakeside,55081,NULL,3362 cockpit nonpolarized,arista,00151,59,14,135,279.00,97.37,lakeside,rayban,luxottica,55081
+2022,2010-04-10,73,2010-04-16,90643,lakeside,16216,NULL,6335,matte black,2503,56,17,145,249.00,83.00,lakeside,rayban,luxottica,16216
+2022,2010-04-17,0,2010-04-23,90661,lakeside,93681,NULL,raymond,bluesilver,blsl,54,18,145,329.00,115.00,lakeside,etnia barcelona,etnia barcelona,93681
+2022,2010-04-17,0,2010-04-23,90673,lakeside,66111,NULL,coco,blue,bl,51,16,140,319.00,112.00,lakeside,etnia barcelona,etnia barcelona,66111
+2022,2010-11-13,0,2010-11-19,90679,uptown,95576,NULL,grand,evergreen,evergreen,49,19,142,239.00,79.00,uptown,141 eyewear,141 eyewear,95576
+2022,2010-11-20,0,2010-11-26,90712,uptown,28151,NULL,jackie 1,blackgoldclear,tm01,50,20,134,681.00,240.00,uptown,face a face,face a face,28151
+2022,2010-11-27,0,2010-12-03,90751,uptown,54711,NULL,fairbanks,crystal,1,52,18,148,479.00,159.00,uptown,lafont,lafont,54711
+2022,2010-11-27,137,2010-12-03,90757,uptown,85801,NULL,boychick,sage,sage,49,22,145,399.00,130.00,uptown,moscot,moscot,85801
+2022,2010-11-27,188,2010-12-03,90778,uptown,96541,NULL,olili 330,tortoise,10,55,18,145,349.00,174.50,uptown,maui jim,maui jim,96541
+2022,2010-07-24,0,2010-07-30,91021,main steet,16181,NULL,cassady,hush,hus,50,17,140,549.00,180.00,main steet,barton perreira,barton perreira,16181
+2022,2010-07-24,230,2010-07-30,91024,main steet,89761,NULL,savvvy,greybrown gradient w orange,640,49,22,140,509.00,182.00,main steet,thierry lasry,thierry lasry,89761
+2022,2010-07-24,0,2010-07-30,91039,main steet,34976,NULL,orson,tortoiseblack,9c16,45,20,140,619.00,206.00,main steet,anne et valentin,ramassia,34976
+2022,2010-07-24,0,2010-07-30,91069,main steet,85261,NULL,9724,k229gc84,pu12,46,20,135,819.00,290.00,main steet,lindberg,lindberg,85261
+2022,2010-07-24,0,2010-07-30,91084,main steet,57696,NULL,scappoose,pantera,pantera,52,17,140,259.00,85.00,main steet,141 eyewear,141 eyewear,57696
+2022,2010-07-31,0,2010-08-06,91126,main steet,15281,NULL,arthur,sage,sage,48,21,145,399.00,130.00,main steet,moscot,moscot,15281
+2022,2010-07-31,0,2010-08-06,91177,main steet,88251,NULL,unicorny,green,NULL,51,24,145,399.00,150.00,main steet,thierry lasry,thierry lasry,88251
+2022,2010-07-31,0,2010-08-06,91180,main steet,63246,NULL,gambly,transluscent green,2883,49,26,145,439.00,158.00,main steet,thierry lasry,thierry lasry,63246
+2022,2010-08-07,0,2010-08-13,91198,main steet,33546,NULL,5093,mauve tortblush,c,56,17,140,479.00,159.00,main steet,andy wolf,andy wolf,33546
+2022,2010-10-30,0,2010-11-05,91231,lakeside,106031,NULL,mei mei,beige bekko butterfly,beige bekko butterfly,47,18,135,299.00,89.00,lakeside,141 eyewear,141 eyewear,106031
+2022,2010-10-30,268,2010-11-05,91240,lakeside,28756,NULL,boychick,matte dark blonde,matte dark blonde,52,22,140,349.00,120.00,lakeside,moscot,moscot,28756
+2022,2010-10-30,1,2010-11-05,91246,lakeside,85116,NULL,2506,127,t78 127,54,17,130,739.00,237.00,lakeside,lindberg,lindberg,85116
+2022,2010-10-30,0,2010-11-05,91252,lakeside,30466,NULL,elise,oxblood,oxb,48,17,145,439.00,145.00,lakeside,barton perreira,barton perreira,30466
+2022,2010-12-18,0,2010-12-24,91384,lakeside,68261,NULL,6335,matte gunmetal,2855,54,17,145,249.00,83.00,lakeside,rayban,luxottica,68261
+2022,2010-12-18,0,2010-12-24,91390,lakeside,89226,NULL,sonia,gold green,gdbl,51,18,142,349.00,115.00,lakeside,etnia barcelona,etnia barcelona,89226
+2022,2010-06-05,0,2010-06-11,91393,uptown,57211,NULL,burlington,slate bekko fade,slate bekko fade,49,20,140,289.00,95.00,uptown,141 eyewear,141 eyewear,57211
+2022,2010-06-05,0,2010-06-11,91405,uptown,33651,NULL,albina,ultraviolet,ultraviolet,54,17,140,239.00,79.00,uptown,141 eyewear,141 eyewear,33651
+2022,2010-06-12,93,2010-06-18,91420,uptown,89101,NULL,boychick,matte dark blonde,matte dark blonde,52,22,140,399.00,130.00,uptown,moscot,moscot,89101
+2022,2010-06-12,0,2010-06-18,91426,uptown,35216,NULL,quinn,green havana,grhv,52,19,148,339.00,118.00,uptown,etnia barcelona,etnia barcelona,35216
+2022,2010-06-12,0,2010-06-18,91429,uptown,61936,NULL,cassady,matte black amber tortoise,mbt,47,17,140,544.00,180.00,uptown,barton perreira,barton perreira,61936
+2022,2010-06-12,209,2010-06-18,91438,uptown,85801,NULL,boychick,sage,sage,49,22,145,399.00,130.00,uptown,moscot,moscot,85801
+2022,2010-06-12,0,2010-06-18,91447,uptown,94776,NULL,gordon 1,dark brown blue and tort temples,1479,51,24,150,567.00,208.00,uptown,face a face,face a face,94776
+2022,2010-06-12,0,2010-06-18,91462,uptown,37171,NULL,veracruz 22,havana black,hvco,53,16,135,329.00,109.00,uptown,etnia barcelona,etnia barcelona,37171
+2022,2010-06-19,23,2010-06-25,91501,uptown,65791,NULL,aldrin,red,311,48,19,140,729.00,260.00,uptown,theo,ramassia,65791
+2022,2010-06-26,0,2010-07-02,91522,uptown,96991,NULL,541 beaches,brown red satin,19a,57,16,145,379.00,189.50,uptown,maui jim,maui jim,96991
+2022,2010-07-03,0,2010-07-09,91555,uptown,74186,NULL,illico,bluerose gold,35,51,20,141,359.00,125.00,uptown,lafont,lafont,74186
+2022,2010-01-02,0,2010-01-08,91897,uptown,32136,NULL,genug,matte blackgold,matte blackgold,50,22,147,449.00,140.00,uptown,moscot,moscot,32136
+2022,2010-01-09,98,2010-01-15,91930,uptown,16576,NULL,rotko 1,dark green burgundy,28,46,23,140,623.00,230.00,uptown,face a face,face a face,16576
+2022,2010-01-09,23,2010-01-15,91936,uptown,100156,NULL,oscar,60k272,basic60,53,20,145,759.00,273.00,uptown,lindberg,lindberg,100156
+2022,2010-09-11,0,2010-09-17,92002,uptown,87676,NULL,lincoln road,gold green,gdgr,50,20,145,329.00,109.00,uptown,etnia barcelona,etnia barcelona,87676
+2022,2010-09-25,0,2010-10-01,92110,uptown,48181,NULL,jupon,blue,3170,55,16,137,449.00,155.00,uptown,lafont,lafont,48181
+2022,2010-09-25,0,2010-10-01,92113,uptown,52191,NULL,intimite,blackcreme,1040,49,18,142,609.00,209.00,uptown,lafont,lafont,52191
+2022,2010-08-07,0,2010-08-13,83746,uptown,26531,NULL,blake,matte dusk,mdu,46,20,148,409.00,135.00,uptown,barton perreira,barton perreira,26531
+2022,2010-10-09,0,2010-10-15,84010,uptown,44151,NULL,hettie,blue velvet,blv,49,14,145,529.00,170.00,uptown,barton perreira,barton perreira,44151
+2022,2010-10-09,0,2010-10-15,84034,uptown,88516,NULL,ellis,black,cx3 sun sp,54,18,140,319.00,149.00,uptown,enchroma,enchroma,88516
+2022,2010-01-23,0,2010-01-29,84316,main steet,77081,NULL,5473 benji,ruby red,8054,52,20,140,199.00,71.49,main steet,rayban,luxottica,77081
+2022,2010-01-23,0,2010-01-29,84334,main steet,27541,NULL,obus,addo grey,346,45,19,140,569.00,201.00,main steet,theo,ramassia,27541
+2022,2010-01-23,49,2010-01-29,84337,main steet,46666,NULL,gipse 3,light greenmauve,3163,50,19,139,579.00,194.00,main steet,face a face,face a face,46666
+2022,2010-01-23,0,2010-01-29,84346,main steet,77591,NULL,bocca bloom 2,blue tortoise,78,53,16,140,549.00,180.00,main steet,face a face,face a face,77591
+2022,2010-01-23,0,2010-01-29,84352,main steet,108846,NULL,henri,brown tan,8c23,45,21,140,549.00,195.00,main steet,anne et valentin,ramassia,108846
+2022,2010-05-01,0,2010-05-07,89962,main steet,82971,NULL,5104,blonde horngold,e,57,15,135,499.00,164.00,main steet,andy wolf,andy wolf,82971
+2022,2010-08-21,70,2010-08-27,90247,main steet,91466,NULL,447 keokea,translucent gray w green mirror,11,55,20,145,259.00,129.50,main steet,maui jim,maui jim,91466
+2022,2010-01-16,0,2010-01-22,84193,main steet,61991,NULL,la gavina sun,gray havana,gybe,49,19,148,299.00,109.00,main steet,etnia barcelona,etnia barcelona,61991
+2022,2010-01-16,0,2010-01-22,84199,main steet,43891,NULL,4323v,transparent blue,5941,51,20,150,199.00,65.69,main steet,rayban,luxottica,43891
+2022,2010-01-16,0,2010-01-22,84202,main steet,106336,NULL,seven 1,trio brownclrblack,813,57,15,150,609.00,205.00,main steet,face a face,face a face,106336
+2022,2010-08-14,166,2010-08-20,84226,main steet,92421,NULL,4585,wine tort,col j,53,16,145,389.00,129.00,main steet,andy wolf,andy wolf,92421
+2022,2010-09-25,0,2010-10-01,84463,uptown,30501,NULL,boychick,black,black,49,22,145,399.00,130.00,uptown,moscot,moscot,30501
+2022,2010-12-25,0,2010-12-31,84499,uptown,77851,NULL,obus,candy apple red,36,45,19,140,569.00,201.00,uptown,theo,ramassia,77851
+2022,2010-09-25,0,2010-10-01,92071,uptown,94226,NULL,alium 180 3,baltic blue,9005,47,22,148,643.00,229.00,uptown,face a face,face a face,94226
+2022,2010-03-20,0,2010-03-26,83587,uptown,103031,NULL,juju,grey to pink fade,7709,49,19,141,389.00,135.00,uptown,lafont,lafont,103031
+2022,2010-07-10,0,2010-07-16,83602,uptown,21786,NULL,joe,matte black matte chestnut,mbtvbr,52,20,148,439.00,155.00,uptown,barton perreira,barton perreira,21786
+2022,2010-07-10,0,2010-07-16,83620,uptown,90416,NULL,sculpt 1,canouflace pop,1324,50,19,145,659.00,234.00,uptown,face a face,face a face,90416
+2022,2010-07-17,0,2010-07-23,83659,uptown,48951,NULL,endora,clovegold,clvgol,51,19,148,679.00,225.00,uptown,barton perreira,barton perreira,48951
+2022,2010-07-24,8,2010-07-30,83692,uptown,89101,NULL,boychick,matte dark blonde,matte dark blonde,52,22,140,399.00,130.00,uptown,moscot,moscot,89101
+2022,2010-07-24,0,2010-07-30,83710,uptown,47351,NULL,shav sun,gold with denim blue lenses,gold,59,15,148,379.00,135.00,uptown,moscot,moscot,47351
+2022,2010-11-27,0,2010-12-03,83791,uptown,40336,NULL,momza,grey,grey,46,23,145,399.00,130.00,uptown,moscot,moscot,40336
+2022,2010-07-10,0,2010-07-16,83794,uptown,47811,NULL,joe,champagne,poasap,52,20,148,439.00,155.00,uptown,barton perreira,barton perreira,47811
+2022,2010-01-30,52,2010-02-05,83956,main steet,68316,NULL,obus,british racing green,501,45,19,140,569.00,201.00,main steet,theo,ramassia,68316
+2022,2010-01-30,26,2010-02-05,83968,main steet,33001,NULL,hanska,bluegold,21a37,48,23,140,579.00,205.00,main steet,anne et valentin,ramassia,33001
+2022,2010-01-30,0,2010-02-05,83974,main steet,42761,NULL,zenit 2,deep brownteal,9122,52,18,137,719.00,230.00,main steet,face a face,face a face,42761
+2022,2010-01-16,0,2010-01-22,83995,main steet,43796,NULL,eero,khaki sucula,khasut,48,18,148,489.00,155.00,main steet,barton perreira,barton perreira,43796
+2022,2010-10-23,0,2010-10-29,84151,uptown,17901,NULL,845 hukilau,gold to silver,16,52,20,145,319.00,159.50,uptown,maui jim,maui jim,17901
+2022,2010-10-23,0,2010-10-29,84190,uptown,41356,NULL,2132 polarized,matte black,601s78,55,18,140,329.00,115.50,uptown,rayban,luxottica,41356
+2022,2010-01-16,0,2010-01-22,84244,main steet,17531,NULL,princeton,matte tortuga gradient,mtr,49,22,148,549.00,180.00,main steet,barton perreira,barton perreira,17531
+2022,2010-01-23,0,2010-01-29,84265,main steet,21991,NULL,279 kipahulu,marlin,03f,59,19,120,279.00,139.50,main steet,maui jim,maui jim,21991
+2022,2010-01-23,0,2010-01-29,84280,main steet,24201,NULL,jared,sage,sage,50,20,148,379.00,125.00,main steet,moscot,moscot,24201
+2022,2010-01-23,0,2010-01-29,84292,main steet,103821,NULL,kassel,havanablue,hvbl,54,17,142,389.00,125.00,main steet,etnia barcelona,etnia barcelona,103821
+2022,2010-01-23,0,2010-01-29,84298,main steet,40981,NULL,obus,dark night,353,45,19,140,569.00,201.00,main steet,theo,ramassia,40981
+2022,2010-01-23,0,2010-01-29,84313,main steet,27916,NULL,norton,matte blacktortoise,mbt,48,19,148,549.00,180.00,main steet,barton perreira,barton perreira,27916
+2022,2010-01-23,0,2010-01-29,84358,main steet,66726,NULL,kassel,brownturquoise,brtq,54,17,142,389.00,125.00,main steet,etnia barcelona,etnia barcelona,66726
+2022,2010-07-10,0,2010-07-16,84418,main steet,14081,NULL,foster,havana blue,hvbl,54,18,150,349.00,115.00,main steet,etnia barcelona,etnia barcelona,14081
+2022,2010-01-02,0,2010-01-08,84433,main steet,35686,NULL,djune 1,bluetort,3004,48,19,140,559.00,185.00,main steet,face a face,face a face,35686
+2022,2010-01-02,0,2010-01-08,84439,main steet,81931,NULL,bahia 4,tealpinkhorn,2045,52,17,140,629.00,205.00,main steet,face a face,face a face,81931
+2022,2010-07-03,0,2010-07-09,84508,main steet,60576,NULL,france,tortoisepurple,u220,40,24,145,539.00,192.00,main steet,anne et valentin,ramassia,60576
+2022,2010-01-02,0,2010-01-08,84520,main steet,26256,NULL,teatime,pinkrose gold,8c17,45,20,140,569.00,189.00,main steet,anne et valentin,ramassia,26256
+2022,2010-06-12,0,2010-06-18,84535,uptown,79741,NULL,coco,havanapink,hvco,51,16,140,339.00,112.00,uptown,etnia barcelona,etnia barcelona,79741
+2022,2010-01-02,0,2010-01-08,84538,main steet,30356,NULL,gipse 3,dark mauve,203,50,19,139,579.00,194.00,main steet,face a face,face a face,30356
+2022,2010-07-03,0,2010-07-09,84556,main steet,15696,NULL,norton,matte tortuga gradient,mtr,46,19,145,549.00,180.00,main steet,barton perreira,barton perreira,15696
+2022,2010-07-17,0,2010-07-23,84565,uptown,107786,NULL,dryden,tortoise,9a06,46,18,140,429.00,150.00,uptown,anne et valentin,ramassia,107786
+2022,2010-01-09,0,2010-01-15,84577,main steet,66436,NULL,annette,greenyellow,20a42,43,15,135,429.00,135.00,main steet,anne et valentin,ramassia,66436
+2022,2010-12-04,0,2010-12-10,84628,main steet,15866,NULL,2282,10,basic 10,51,16,145,719.00,257.00,main steet,lindberg,lindberg,15866
+2022,2010-07-10,0,2010-07-16,84658,main steet,18511,NULL,nuuk,tealcrystal dust,9c06,50,21,140,489.00,155.00,main steet,anne et valentin,ramassia,18511
+2022,2010-01-09,0,2010-01-15,84661,main steet,85266,NULL,o lovely,greybrown,1631,47,21,145,459.00,150.00,main steet,anne et valentin,ramassia,85266
+2022,2010-01-09,0,2010-01-15,84664,main steet,15506,NULL,5206,top havanagreen,2445,52,18,140,199.00,65.77,main steet,rayban,luxottica,15506
+2022,2010-01-09,0,2010-01-15,84667,main steet,33816,NULL,sahara,blackmarble,4bk,50,19,142,649.00,224.00,main steet,etnia barcelona,etnia barcelona,33816
+2022,2010-01-16,0,2010-01-22,84682,main steet,71821,NULL,blake,matte dusk,mdu,46,20,148,489.00,155.00,main steet,barton perreira,barton perreira,71821
+2022,2010-01-16,0,2010-01-22,84685,main steet,48981,NULL,2132 nonpolarized,black,901l,52,18,135,279.00,97.00,main steet,rayban,luxottica,48981
+2022,2010-01-16,0,2010-01-22,84694,main steet,75326,NULL,walter,blue grey,blgy,54,16,142,329.00,109.00,main steet,etnia barcelona,etnia barcelona,75326
+2022,2010-02-20,0,2010-02-26,84769,main steet,30486,NULL,norton,hush,hus,48,19,148,549.00,180.00,main steet,barton perreira,barton perreira,30486
+2022,2010-02-20,0,2010-02-26,84772,main steet,106796,NULL,mille63,blue,428,49,19,140,569.00,200.00,main steet,theo,ramassia,106796
+2022,2010-02-20,0,2010-02-26,84778,main steet,99016,NULL,hells kitchen,black bronze,bkbz,52,18,145,229.00,65.00,main steet,etnia barcelona,etnia barcelona,99016
+2022,2010-02-20,0,2010-02-26,84784,main steet,79781,NULL,mille63,silverblack,317,49,19,140,569.00,200.00,main steet,theo,ramassia,79781
+2022,2010-02-20,0,2010-02-26,84832,main steet,71176,NULL,4585,gray,col f,53,16,145,389.00,129.00,main steet,andy wolf,andy wolf,71176
+2022,2010-02-27,0,2010-03-05,84838,main steet,22596,NULL,arthur,tobacco,tobacco,50,21,145,399.00,130.00,main steet,moscot,moscot,22596
+2022,2010-02-27,0,2010-03-05,84868,main steet,79851,NULL,maui,neon yellow burgundy,14,50,21,140,649.00,215.00,main steet,theo,ramassia,79851
+2022,2010-02-27,0,2010-03-05,84937,main steet,90796,NULL,tatah,matte dark brown,matte dark brown,47,23,145,409.00,125.00,main steet,moscot,moscot,90796
+2022,2010-02-27,0,2010-03-05,84967,main steet,33816,NULL,sahara,blackmarble,4bk,50,19,142,649.00,224.00,main steet,etnia barcelona,etnia barcelona,33816
+2022,2010-02-27,46,2010-03-05,84970,main steet,39511,NULL,veracruz 22,brown green,brgr,55,16,140,369.00,115.00,main steet,etnia barcelona,etnia barcelona,39511
+2022,2010-02-27,0,2010-03-05,84979,main steet,86006,NULL,bo,u16u16,basicu16,45,20,145,759.00,273.00,main steet,lindberg,lindberg,86006
+2022,2010-02-27,0,2010-03-05,85006,main steet,109376,NULL,asscher,olive green,7184,40,18,140,609.00,195.00,main steet,theo,ramassia,109376
+2022,2010-03-06,0,2010-03-12,85078,main steet,27821,NULL,pearl district sun ii,havanablue,hvbl,48,18,148,309.00,122.00,main steet,etnia barcelona,etnia barcelona,27821
+2022,2010-03-06,0,2010-03-12,85084,main steet,35396,NULL,hourra,pink gradient insert,7709,52,20,141,409.00,129.00,main steet,lafont,lafont,35396
+2022,2010-03-06,0,2010-03-12,85099,main steet,53776,NULL,dahven,olive brown,olive brown,47,24,151,399.00,130.00,main steet,moscot,moscot,53776
+2022,2010-03-13,0,2010-03-19,85144,main steet,97496,NULL,reality,olive,21a49,48,20,140,669.00,222.00,main steet,anne et valentin,ramassia,97496
+2022,2010-03-13,0,2010-03-19,85147,main steet,85126,NULL,4734,black,n,50,20,145,409.00,134.00,main steet,andy wolf,andy wolf,85126
+2022,2010-03-13,48,2010-03-19,85150,main steet,56636,NULL,5104,blush goldtan,k,57,15,135,499.00,164.00,main steet,andy wolf,andy wolf,56636
+2022,2010-03-20,0,2010-03-26,85216,main steet,86856,NULL,2132 nonpolarized,black,901l,55,18,145,279.00,97.00,main steet,rayban,luxottica,86856
+2022,2010-03-20,0,2010-03-26,85219,main steet,15281,NULL,arthur,sage,sage,48,21,145,399.00,130.00,main steet,moscot,moscot,15281
+2022,2010-03-20,0,2010-03-26,85222,main steet,22876,NULL,longitude,army green mint,20a12,49,23,147,489.00,160.00,main steet,anne et valentin,ramassia,22876
+2022,2010-03-27,6,2010-04-02,85363,main steet,19951,NULL,hanska,oliverose gold,21a38,48,23,140,579.00,205.00,main steet,anne et valentin,ramassia,19951
+2022,2010-04-03,0,2010-04-09,85384,main steet,109826,NULL,3447 polarized,shiny light bronze w pink gradient brown,9001a5,50,21,145,309.00,99.97,main steet,rayban,luxottica,109826
+2022,2010-04-03,0,2010-04-09,85387,main steet,31036,NULL,lemtosh,sapphire,sapphire,44,24,140,399.00,130.00,main steet,moscot,moscot,31036
+2022,2010-04-03,0,2010-04-09,85399,main steet,25656,NULL,gloria,blue gradient,3142,50,17,137,419.00,139.00,main steet,lafont,lafont,25656
+2022,2010-04-03,0,2010-04-09,85402,main steet,18856,NULL,tottori,whiteshadow,199,55,18,140,589.00,210.00,main steet,theo,ramassia,18856
+2022,2010-04-03,0,2010-04-09,85420,main steet,76656,NULL,intermezzo,blackwood,100,52,18,147,509.00,169.00,main steet,lafont,lafont,76656
+2022,2010-04-10,0,2010-04-16,85579,main steet,97751,NULL,gelt sun,dark havana,dark havana,49,22,145,409.00,135.00,main steet,moscot,moscot,97751
+2022,2010-04-10,0,2010-04-16,85582,main steet,103491,NULL,gelt sun,dark havana,dark havana,46,22,145,409.00,135.00,main steet,moscot,moscot,103491
+2022,2010-04-17,0,2010-04-23,85588,main steet,31446,NULL,woody,matte champagnematte torasel,mcp,50,20,148,549.00,180.00,main steet,barton perreira,barton perreira,31446
+2022,2010-04-17,373,2010-04-23,85612,main steet,26551,NULL,poniente,anchor lava,anchor lava,54,17,150,589.00,195.00,main steet,ic berlin,ic berlin,26551
+2022,2010-05-15,0,2010-05-21,85681,main steet,101401,NULL,4771,dark greygold,3,52,15,140,409.00,134.00,main steet,andy wolf,andy wolf,101401
+2022,2010-05-15,0,2010-05-21,85726,main steet,70986,NULL,2140 polarized,black g15,901,50,22,140,369.00,128.85,main steet,rayban,luxottica,70986
+2022,2010-05-22,0,2010-05-28,85729,main steet,42271,NULL,cagney,matte grey matter,mgm,49,19,148,489.00,155.00,main steet,barton perreira,barton perreira,42271
+2022,2010-05-22,0,2010-05-28,85735,main steet,26981,NULL,blake,matte dusk,mdu,45,20,145,489.00,155.00,main steet,barton perreira,barton perreira,26981
+2022,2010-05-22,0,2010-05-28,85765,main steet,94841,NULL,bahia 4,bluewhite,4013 bp,52,17,140,629.00,205.00,main steet,face a face,face a face,94841
+2022,2010-05-22,0,2010-05-28,85771,main steet,44366,NULL,wonder,blue mosaic,blue mosaic,53,14,142,279.00,85.00,main steet,141 eyewear,141 eyewear,44366
+2022,2010-05-29,0,2010-06-04,85873,main steet,18871,NULL,noel,purple,col p,54,17,145,669.00,220.00,main steet,vinylize,vinylize,18871
+2022,2010-06-12,0,2010-06-18,86041,main steet,75051,NULL,2453,u9,t115 u9,59,8,145,749.00,249.00,main steet,lindberg,lindberg,75051
+2022,2010-06-12,0,2010-06-18,86071,main steet,49346,NULL,waterfront,champagne,champagne,51,17,141,259.00,79.00,main steet,141 eyewear,141 eyewear,49346
+2022,2010-06-12,0,2010-06-18,86101,main steet,75146,NULL,martin,dark blue,3,44,21,140,489.00,162.00,main steet,theo,ramassia,75146
+2022,2010-07-17,0,2010-07-23,86146,main steet,93211,NULL,2132 nonpolarized,black rubber,622,58,18,145,279.00,97.00,main steet,rayban,luxottica,93211
+2022,2010-07-17,30,2010-07-23,86149,main steet,48731,NULL,2132 polarized,matte havana,89476,52,18,145,299.00,104.94,main steet,rayban,luxottica,48731
+2022,2010-07-17,66,2010-07-23,86185,main steet,53456,NULL,boychick,matte dark blonde,matte dark blonde,52,22,140,399.00,130.00,main steet,moscot,moscot,53456
+2022,2010-07-17,0,2010-07-23,86188,main steet,42466,NULL,3025 nonpolarized,gold,9196,62,14,135,299.00,95.50,main steet,rayban,luxottica,42466
+2022,2010-07-17,0,2010-07-23,86191,main steet,61991,NULL,la gavina sun,gray havana,gybe,49,19,148,299.00,109.00,main steet,etnia barcelona,etnia barcelona,61991
+2022,2010-07-17,0,2010-07-23,86224,main steet,86806,NULL,lemtosh,matte blackwood,matte blackwood,49,24,145,399.00,130.00,main steet,moscot,moscot,86806
+2022,2010-07-17,0,2010-07-23,86230,main steet,94976,NULL,martin,25u13,basicu13,55,15,145,729.00,273.00,main steet,lindberg,lindberg,94976
+2022,2010-08-07,0,2010-08-13,86272,main steet,109086,NULL,kohlmarkt 19,havanaorange,hvor,55,16,145,329.00,119.00,main steet,etnia barcelona,etnia barcelona,109086
+2022,2010-08-07,0,2010-08-13,86314,main steet,81301,NULL,6529,d17,t80320,47,20,140,749.00,265.00,main steet,lindberg,lindberg,81301
+2022,2010-08-07,0,2010-08-13,86320,main steet,27601,NULL,6582,c14,t804 u13,50,19,150,749.00,265.00,main steet,lindberg,lindberg,27601
+2022,2010-08-28,0,2010-09-03,86359,main steet,39726,NULL,gambly,translucent hush,1705,49,26,145,439.00,158.00,main steet,thierry lasry,thierry lasry,39726
+2022,2010-08-28,0,2010-09-03,86395,main steet,57476,NULL,plan,goldwhite,319,50,19,140,739.00,240.00,main steet,theo,ramassia,57476
+2022,2010-09-04,0,2010-09-10,86422,main steet,45226,NULL,howi,bronzeblack,21a42,45,23,147,579.00,205.00,main steet,anne et valentin,ramassia,45226
+2022,2010-05-15,0,2010-05-21,83242,uptown,15316,NULL,tayrona,red tort,hvrd,53,15,135,289.00,109.00,uptown,etnia barcelona,etnia barcelona,15316
+2022,2010-09-04,0,2010-09-10,86467,main steet,15301,NULL,2140 polarized,6615g4,transparent green,50,22,140,369.00,128.85,main steet,rayban,luxottica,15301
+2022,2010-09-11,134,2010-09-17,86479,main steet,110836,NULL,keira,royal navy bekko,royal navy bekko,51,17,140,289.00,89.00,main steet,141 eyewear,141 eyewear,110836
+2022,2010-09-18,0,2010-09-24,86608,main steet,56011,NULL,mr arkadin,gunmetal grey,gmgr,52,21,148,379.00,108.00,main steet,etnia barcelona,etnia barcelona,56011
+2022,2010-09-18,0,2010-09-24,86623,main steet,62056,NULL,azahara,white pink,whpk,52,23,145,359.00,125.00,main steet,etnia barcelona,etnia barcelona,62056
+2022,2010-09-18,0,2010-09-24,86635,main steet,110051,NULL,6536,c07,t802u9,51,20,150,759.00,265.00,main steet,lindberg,lindberg,110051
+2022,2010-09-25,0,2010-10-01,86644,main steet,100611,NULL,766 kanaio coast,matte blackwhiteblue,02md,61,17,127,289.00,144.50,main steet,maui jim,maui jim,100611
+2022,2010-09-25,0,2010-10-01,86758,main steet,69146,NULL,lancelot,tortoise,5185t,47,18,137,339.00,115.00,main steet,lafont,lafont,69146
+2022,2010-09-25,0,2010-10-01,86761,main steet,108451,NULL,3548n,aristag15,00158,51,21,145,269.00,93.85,main steet,rayban,luxottica,108451
+2022,2010-10-02,0,2010-10-08,86794,main steet,96791,NULL,cromarty,brown green blue,brbl,58,17,150,349.00,115.00,main steet,etnia barcelona,etnia barcelona,96791
+2022,2010-10-02,0,2010-10-08,86815,main steet,100031,NULL,3565,arista g15,919631,51,20,145,299.00,97.37,main steet,rayban,luxottica,100031
+2022,2010-10-09,0,2010-10-15,86842,main steet,60161,NULL,clay,flint stone gradient,fsg,51,21,148,489.00,155.00,main steet,barton perreira,barton perreira,60161
+2022,2010-10-09,9,2010-10-15,86857,main steet,40981,NULL,obus,dark night,353,45,19,140,569.00,201.00,main steet,theo,ramassia,40981
+2022,2010-10-09,90,2010-10-15,86887,main steet,53456,NULL,boychick,matte dark blonde,matte dark blonde,52,22,140,399.00,130.00,main steet,moscot,moscot,53456
+2022,2010-10-09,0,2010-10-15,86896,main steet,108296,NULL,bahia 3,blue tortoise,78,47,17,140,619.00,205.00,main steet,face a face,face a face,108296
+2022,2010-10-09,0,2010-10-15,86905,main steet,68316,NULL,obus,british racing green,501,45,19,140,569.00,201.00,main steet,theo,ramassia,68316
+2022,2010-10-16,0,2010-10-22,86965,main steet,110836,NULL,keira,royal navy bekko,royal navy bekko,51,17,140,289.00,89.00,main steet,141 eyewear,141 eyewear,110836
+2022,2010-10-16,7,2010-10-22,87040,main steet,43596,NULL,bybee,choco on harvest bekko,choco on harvest bekko,53,17,140,289.00,95.00,main steet,141 eyewear,141 eyewear,43596
+2022,2010-01-30,0,2010-02-05,83281,main steet,50141,NULL,liberty sun,burgundypink gold,3bxpg,50,20,145,309.00,100.00,main steet,etnia barcelona,etnia barcelona,50141
+2022,2010-10-16,0,2010-10-22,87064,main steet,84856,NULL,sugarcane mauireaders,pink,NULL,57,17,150,309.00,0.00,main steet,maui jim,maui jim,84856
+2022,2010-10-23,0,2010-10-29,87085,main steet,36336,NULL,obus,capulet olive,7184,45,19,140,569.00,201.00,main steet,theo,ramassia,36336
+2022,2010-10-23,34,2010-10-29,87118,main steet,49971,NULL,2132 nonpolarized,black,901l,55,18,145,279.00,97.00,main steet,rayban,luxottica,49971
+2022,2010-10-30,0,2010-11-05,87202,main steet,18381,NULL,kohlmarkt 2,green gray,grgy,59,15,150,419.00,140.00,main steet,etnia barcelona,etnia barcelona,18381
+2022,2010-10-30,0,2010-11-05,87208,main steet,40176,NULL,feliz,sage green,21b22,40,26,145,539.00,192.00,main steet,anne et valentin,ramassia,40176
+2022,2010-10-30,0,2010-11-05,87220,main steet,83776,NULL,miltzen,blonde,blonde,49,22,145,399.00,130.00,main steet,moscot,moscot,83776
+2022,2010-10-30,0,2010-11-05,87223,main steet,32871,NULL,miltzen,citron,citron,49,22,145,399.00,130.00,main steet,moscot,moscot,32871
+2022,2010-10-30,0,2010-11-05,87229,main steet,41086,NULL,846 wana,brushed chocolate,01c,61,16,140,269.00,125.00,main steet,maui jim,maui jim,41086
+2022,2010-10-30,0,2010-11-05,87232,main steet,19966,NULL,poniente,graphite,graphite,54,17,150,589.00,195.00,main steet,ic berlin,ic berlin,19966
+2022,2010-11-06,0,2010-11-12,87238,main steet,30711,NULL,floyd,blacktortoise,u104,44,25,140,609.00,192.00,main steet,anne et valentin,ramassia,30711
+2022,2010-11-06,0,2010-11-12,87241,main steet,57101,NULL,floyd,matte greytortoise,u205,44,25,140,609.00,192.00,main steet,anne et valentin,ramassia,57101
+2022,2010-11-06,0,2010-11-12,83338,main steet,101981,NULL,la gavina sun,havana red,hvrd,49,19,148,299.00,109.00,main steet,etnia barcelona,etnia barcelona,101981
+2022,2010-07-03,0,2010-07-09,83341,main steet,50386,NULL,orion,emeraldtoroise,9c15,41,28,140,639.00,206.00,main steet,anne et valentin,ramassia,50386
+2022,2010-11-06,0,2010-11-12,87280,main steet,79211,NULL,husney,chesnutantique gold,cheang,49,21,148,579.00,185.00,main steet,barton perreira,barton perreira,79211
+2022,2010-11-06,0,2010-11-12,87286,main steet,32911,NULL,neonn 3,blackgold,904,52,22,150,729.00,235.00,main steet,face a face,face a face,32911
+2022,2010-11-06,0,2010-11-12,87301,main steet,50386,NULL,orion,emeraldtoroise,9c15,41,28,140,639.00,206.00,main steet,anne et valentin,ramassia,50386
+2022,2010-11-06,0,2010-11-12,87319,main steet,89116,NULL,2180,1010,basic k204,46,18,140,749.00,257.00,main steet,lindberg,lindberg,89116
+2022,2010-11-06,0,2010-11-12,87328,main steet,106621,NULL,6587,c08,t804 p20,43,25,150,759.00,265.00,main steet,lindberg,lindberg,106621
+2022,2010-11-13,0,2010-11-19,87436,main steet,94201,NULL,propulse,matte merlot,NULL,75,43,126,189.00,67.50,main steet,rudy project,rudy project north america,94201
+2022,2010-11-13,0,2010-11-19,87439,main steet,73001,NULL,keyblade,white gloss,NULL,75,NULL,145,269.00,130.00,main steet,rudy project,rudy project north america,73001
+2022,2010-11-13,0,2010-11-19,87442,main steet,91121,NULL,magnus,light matte gray,NULL,75,NULL,145,239.00,117.50,main steet,rudy project,rudy project north america,91121
+2022,2010-11-13,0,2010-11-19,87445,main steet,37721,NULL,6537,c07,t804 70,47,19,140,759.00,265.00,main steet,lindberg,lindberg,37721
+2022,2010-12-04,0,2010-12-10,87631,main steet,104416,NULL,lolas,champagne,champagne,51,16,140,279.00,85.00,main steet,141 eyewear,141 eyewear,104416
+2022,2010-12-04,0,2010-12-10,87649,main steet,36856,NULL,dandridge,jaspergold,jasgol,51,17,145,729.00,245.00,main steet,barton perreira,barton perreira,36856
+2022,2010-12-04,127,2010-12-10,87661,main steet,67526,NULL,havane 2,blue fade,col 0133,52,18,145,629.00,223.00,main steet,face a face,face a face,67526
+2022,2010-07-03,0,2010-07-09,83344,main steet,77496,NULL,orion,matte redblack,9c11,41,28,140,639.00,206.00,main steet,anne et valentin,ramassia,77496
+2022,2010-12-04,119,2010-12-10,87688,main steet,24391,NULL,2132 polarized,transparent gray,6450,58,18,140,309.00,104.94,main steet,rayban,luxottica,24391
+2022,2010-12-04,0,2010-12-10,87700,main steet,45286,NULL,cloud 2,black orangetortoise,1733,55,19,150,619.00,201.00,main steet,face a face,face a face,45286
+2022,2010-12-04,0,2010-12-10,87721,main steet,49476,NULL,6621,c06,t804 gt,55,16,150,749.00,265.00,main steet,lindberg,lindberg,49476
+2022,2010-12-11,0,2010-12-17,87769,main steet,96311,NULL,henri,gray horn olive,8c25,45,21,140,549.00,195.00,main steet,anne et valentin,ramassia,96311
+2022,2010-12-11,0,2010-12-17,87817,main steet,53446,NULL,6517,c07,t804 u16,50,20,160,749.00,265.00,main steet,lindberg,lindberg,53446
+2022,2010-12-18,0,2010-12-24,87832,main steet,31001,NULL,hettie,tea rose gradient,ter,49,14,145,499.00,155.00,main steet,barton perreira,barton perreira,31001
+2022,2010-12-18,0,2010-12-24,87874,main steet,56296,NULL,fantasia,red tortpeach,20b19,45,24,140,599.00,192.00,main steet,anne et valentin,ramassia,56296
+2022,2010-12-18,0,2010-12-24,87910,main steet,93986,NULL,alma,emeraldpink,20a41,45,16,140,409.00,135.00,main steet,anne et valentin,ramassia,93986
+2022,2010-12-25,0,2010-12-31,88003,main steet,33816,NULL,sahara,blackmarble,4bk,50,19,142,649.00,224.00,main steet,etnia barcelona,etnia barcelona,33816
+2022,2010-12-25,0,2010-12-31,88006,main steet,36286,NULL,javelin,gold,gol,56,15,148,549.00,180.00,main steet,barton perreira,barton perreira,36286
+2022,2010-12-25,0,2010-12-31,88012,main steet,38061,NULL,cecil,khaki,kha,50,21,148,519.00,165.00,main steet,barton perreira,barton perreira,38061
+2022,2010-12-25,0,2010-12-31,88024,main steet,76376,NULL,roxy,grey garden,grey garden,50,19,140,239.00,79.00,main steet,141 eyewear,141 eyewear,76376
+2022,2010-04-24,0,2010-04-30,88090,lakeside,52676,NULL,yuki,rose gold,pgpk,48,16,135,179.00,65.00,lakeside,etnia barcelona,etnia barcelona,52676
+2022,2010-05-01,0,2010-05-07,88108,lakeside,23806,NULL,fleming,brown blue,brbl,53,19,145,319.00,115.00,lakeside,etnia barcelona,etnia barcelona,23806
+2022,2010-05-01,0,2010-05-07,88111,lakeside,108176,NULL,2132 nonpolararized,matte navy on transparent,6607,55,18,145,239.00,83.81,lakeside,rayban,luxottica,108176
+2022,2010-05-08,0,2010-05-14,88114,lakeside,102806,NULL,rydon slim,frozen ash impx2 ls brown,sp5487,66,16,133,319.00,113.00,lakeside,rudy project,rudy project north america,102806
+2022,2010-05-08,0,2010-05-14,88120,lakeside,59841,NULL,2322,77,basic77gc04,54,16,140,659.00,231.00,lakeside,lindberg,lindberg,59841
+2022,2010-06-05,0,2010-06-11,88195,lakeside,88701,NULL,lolas,smokey blush,smokey blush,51,16,140,259.00,85.00,lakeside,141 eyewear,141 eyewear,88701
+2022,2010-06-05,0,2010-06-11,88198,lakeside,104711,NULL,tracker,tactical black,tactical black,62,18,130,149.00,74.50,lakeside,zeal,zeal,104711
+2022,2010-09-18,139,2010-09-24,88393,lakeside,65686,NULL,bybee,olivine s,olivine s,53,17,140,289.00,95.00,lakeside,141 eyewear,141 eyewear,65686
+2022,2010-10-02,251,2010-10-08,88414,lakeside,74566,NULL,1586,transparent grey,3830,49,16,130,149.00,37.05,lakeside,rayban kids,luxottica,74566
+2022,2010-07-03,0,2010-07-09,83395,main steet,13846,NULL,6529,c11m,t802u9,49,21,140,759.00,265.00,main steet,lindberg,lindberg,13846
+2022,2010-01-30,0,2010-02-05,88582,uptown,81641,NULL,6612,c06g,t804gt,51,19,150,749.00,265.00,uptown,lindberg,lindberg,81641
+2022,2010-02-06,0,2010-02-12,88591,uptown,49701,NULL,norton,hush,hus,48,19,148,549.00,180.00,uptown,barton perreira,barton perreira,49701
+2022,2010-10-16,0,2010-10-22,91864,lakeside,91741,NULL,waterfront,aqua quartz,aqua quartz,51,17,141,249.00,79.00,lakeside,141 eyewear,141 eyewear,91741
+2022,2010-03-27,49,2010-04-02,89053,uptown,69571,NULL,hoboken ii,silver blue,slbl,55,18,148,309.00,103.00,uptown,etnia barcelona,etnia barcelona,69571
+2022,2010-04-17,0,2010-04-23,89221,uptown,59706,NULL,mille57,reds on red,264,42,21,138,629.00,224.00,uptown,theo,ramassia,59706
+2022,2010-04-17,0,2010-04-23,89236,uptown,75536,NULL,boychick,sage,sage,52,22,140,399.00,130.00,uptown,moscot,moscot,75536
+2022,2010-06-26,0,2010-07-02,83410,main steet,18611,NULL,princeton,champagne,cha,46,22,145,549.00,180.00,main steet,barton perreira,barton perreira,18611
+2022,2010-06-26,81,2010-07-02,83413,main steet,23441,NULL,norton,midnight,mdt,48,19,148,549.00,180.00,main steet,barton perreira,barton perreira,23441
+2022,2010-12-11,0,2010-12-17,83461,main steet,79651,NULL,savvvy,bluetortoise,724,49,22,140,509.00,182.00,main steet,thierry lasry,thierry lasry,79651
+2022,2010-01-30,0,2010-02-05,83467,lakeside,63756,NULL,2403,gt,gt,53,16,145,639.00,209.00,lakeside,lindberg,lindberg,63756
+2022,2010-06-26,0,2010-07-02,83503,main steet,26016,NULL,mambo no 2,blackturqouise,bktq,54,17,145,359.00,119.00,main steet,etnia barcelona,etnia barcelona,26016
+2022,2010-06-26,0,2010-07-02,83530,main steet,59051,NULL,mambo no 2,red,rd,54,17,145,359.00,119.00,main steet,etnia barcelona,etnia barcelona,59051
+2022,2010-07-10,0,2010-07-16,83536,uptown,29201,NULL,joe,blue smoke,haknoi,52,20,148,439.00,155.00,uptown,barton perreira,barton perreira,29201
+2022,2010-10-09,0,2010-10-15,83542,main steet,54341,NULL,6621,c08,t804u12,55,16,150,749.00,265.00,main steet,lindberg,lindberg,54341
+2022,2010-11-20,0,2010-11-26,83545,main steet,46891,NULL,miltzen,flesh,flesh,46,22,145,399.00,130.00,main steet,moscot,moscot,46891
+2022,2010-06-05,0,2010-06-11,83566,uptown,107191,NULL,7380,u12,t410u12,54,15,135,802.00,284.00,uptown,lindberg,lindberg,107191
+2022,2010-07-03,0,2010-07-09,91576,uptown,22761,NULL,genug,spot tortoisegold,spot tortoisegold,47,22,144,449.00,140.00,uptown,moscot,moscot,22761
+2022,2010-12-11,0,2010-12-17,91591,lakeside,48026,NULL,house brand frames,category c,see order details,0,0,140,199.00,0.00,lakeside,discount frames,discount frames,48026
+2022,2010-05-15,125,2010-05-21,91594,uptown,32896,NULL,nitrogen,rough graphite,rough graphite,57,16,145,579.00,205.00,uptown,ic berlin,ic berlin,32896
+2022,2010-05-08,0,2010-05-14,91690,uptown,65971,NULL,frankie,matte black,matte black,48,22,145,379.00,125.00,uptown,moscot,moscot,65971
+2022,2010-05-15,0,2010-05-21,91705,uptown,108441,NULL,norton,midnight,mdt,48,19,148,549.00,180.00,uptown,barton perreira,barton perreira,108441
+2022,2010-04-17,2935,2010-04-23,91711,main steet,62206,NULL,readers,NULL,NULL,NULL,NULL,NULL,20.00,0.00,main steet,readers,readyeyes,62206
+2022,2010-08-28,0,2010-09-03,91717,main steet,50336,NULL,frankie,sage,sage,45,22,142,379.00,125.00,main steet,moscot,moscot,50336
+2022,2010-02-13,0,2010-02-19,91789,main steet,86006,NULL,bo,u16u16,basicu16,45,20,145,759.00,273.00,main steet,lindberg,lindberg,86006
+2022,2010-04-10,29,2010-04-16,89113,uptown,59211,NULL,olili 330,gold and beige,5,55,18,145,349.00,174.50,uptown,maui jim,maui jim,59211
+2022,2010-04-10,0,2010-04-16,89131,uptown,88051,NULL,7418,u14,t409u14,49,15,135,759.00,273.00,uptown,lindberg,lindberg,88051
+2022,2010-05-29,86,2010-06-04,92176,main steet,30986,NULL,sauvie,noir on tokyo bekko s,NULL,52,20,143,309.00,95.00,main steet,141 eyewear,141 eyewear,30986
+2022,2010-08-28,63,2010-09-03,92185,main steet,78981,NULL,plan,deep brownblack,417,50,19,140,739.00,240.00,main steet,theo,ramassia,78981
+2022,2010-04-10,0,2010-04-16,89137,uptown,20456,NULL,harley,pu9k223,basicpu9,43,24,135,839.00,299.00,uptown,lindberg,lindberg,20456
+2022,2010-04-10,0,2010-04-16,89167,uptown,18946,NULL,mille89,black lattice transparent shocking pink,33,52,18,140,499.00,175.00,uptown,theo,ramassia,18946
+2022,2010-04-10,0,2010-04-16,89170,uptown,33676,NULL,norton,matte blacktortoise,mbt,48,19,148,549.00,180.00,uptown,barton perreira,barton perreira,33676
+2022,2010-04-10,0,2010-04-16,89185,uptown,30306,NULL,carrot,black lined and electric blue,26,42,23,143,599.00,220.00,uptown,theo,ramassia,30306
+2022,2010-04-10,0,2010-04-16,89188,uptown,28291,NULL,carrot,ecail blue lined and shelby blue,15,42,23,143,599.00,220.00,uptown,theo,ramassia,28291
+2022,2010-10-16,2,2010-10-22,91858,lakeside,65686,NULL,bybee,olivine s,olivine s,53,17,140,289.00,95.00,lakeside,141 eyewear,141 eyewear,65686
+2022,2010-09-18,7.5,2010-09-24,92191,main steet,81071,NULL,bybee,sage slate bekko,sage slate bekko,53,17,140,289.00,95.00,main steet,141 eyewear,141 eyewear,81071
+2022,2010-03-20,0,2010-03-26,92200,main steet,79501,NULL,nikolaj,10,10,50,16,145,759.00,273.00,main steet,lindberg,lindberg,79501
+2023,2011-04-30,0,2011-05-06,92227,main steet,79651,NULL,savvvy,bluetortoise,724,49,22,140,509.00,182.00,main steet,thierry lasry,thierry lasry,79651
+2023,2011-08-06,0,2011-08-12,92230,main steet,102416,NULL,charlie,gun,gun,57,15,150,709.00,243.00,main steet,ic berlin,ic berlin,102416
+2023,2011-11-05,0,2011-11-11,92236,main steet,15646,NULL,beauregard,whitetort,1052,50,16,138,429.00,135.00,main steet,lafont,lafont,15646
+2023,2011-07-02,0,2011-07-08,92272,main steet,97406,NULL,4754,goldblue,d,53,21,140,409.00,134.00,main steet,andy wolf,andy wolf,97406
+2023,2011-07-02,0,2011-07-08,92287,main steet,79781,NULL,mille63,silverblack,317,49,19,140,569.00,200.00,main steet,theo,ramassia,79781
+2023,2011-07-02,300,2011-07-08,92290,main steet,15301,NULL,2140 polarized,6615g4,transparent green,50,22,140,369.00,128.85,main steet,rayban,luxottica,15301
+2023,2011-01-01,0,2011-01-07,92311,main steet,69456,NULL,2258,6060,t78113,52,19,140,719.00,257.00,main steet,lindberg,lindberg,69456
+2023,2011-08-13,0,2011-08-19,92329,main steet,70946,NULL,veracruz,purple havana,puhv,53,16,135,349.00,109.00,main steet,etnia barcelona,etnia barcelona,70946
+2023,2011-08-13,0,2011-08-19,92335,main steet,87781,NULL,5506,p90,t850 p90,55,17,140,849.00,281.00,main steet,lindberg,lindberg,87781
+2023,2011-11-05,0,2011-11-11,92344,main steet,77061,NULL,notebook,blue purpletort,3202,51,17,138,439.00,135.00,main steet,lafont,lafont,77061
+2023,2011-11-05,0,2011-11-11,92389,main steet,50531,NULL,2132 nonpolarized,black rubber mirror lens,62230,52,18,135,279.00,97.00,main steet,rayban,luxottica,50531
+2023,2011-12-24,0,2011-12-30,92407,main steet,15481,NULL,264 mavericks,silver,17,61,14,137,339.00,169.50,main steet,maui jim,maui jim,15481
+2023,2011-01-01,0,2011-01-07,92419,main steet,56011,NULL,mr arkadin,gunmetal grey,gmgr,52,21,148,379.00,108.00,main steet,etnia barcelona,etnia barcelona,56011
+2023,2011-10-15,0,2011-10-21,92461,uptown,68741,NULL,honokalani 455,translucent gray,14,57,17,138,259.00,129.50,uptown,maui jim,maui jim,68741
+2023,2011-10-15,0,2011-10-21,92464,uptown,55321,NULL,mj561 tiger lily,dark tortoise with gold,10,57,18,145,409.00,163.30,uptown,maui jim,maui jim,55321
+2023,2011-09-17,0,2011-09-23,92488,main steet,18601,NULL,lemtosh 52 eye size,light grey,light grey,52,22,140,409.00,125.00,main steet,moscot,moscot,18601
+2023,2011-09-24,7,2011-09-30,92491,main steet,103756,NULL,2132 polarized,honey and black,94557,55,18,140,299.00,104.94,main steet,rayban,luxottica,103756
+2023,2011-01-08,0,2011-01-14,92527,main steet,55306,NULL,dahven,tortoise,tortoise,44,17,145,399.00,130.00,main steet,moscot,moscot,55306
+2023,2011-01-08,0,2011-01-14,92530,main steet,32171,NULL,telena,black,black,44,NULL,145,409.00,125.00,main steet,moscot,moscot,32171
+2023,2011-02-19,41,2011-02-25,92554,main steet,45031,NULL,2132 nonpolarized,black rubber,622,55,18,145,279.00,97.00,main steet,rayban,luxottica,45031
+2023,2011-02-19,0,2011-02-25,92557,main steet,93211,NULL,2132 nonpolarized,black rubber,622,58,18,145,279.00,97.00,main steet,rayban,luxottica,93211
+2023,2011-01-01,0,2011-01-07,92605,main steet,74121,NULL,auxonne,golden blue,gdbl,52,18,142,349.00,115.00,main steet,etnia barcelona,etnia barcelona,74121
+2023,2011-09-17,0,2011-09-23,92614,main steet,88251,NULL,unicorny,green,NULL,51,24,145,399.00,150.00,main steet,thierry lasry,thierry lasry,88251
+2023,2011-09-17,0,2011-09-23,92617,main steet,104991,NULL,lemtosh,light blue grey,light blue grey,49,24,145,399.00,130.00,main steet,moscot,moscot,104991
+2023,2011-08-27,0,2011-09-02,92623,main steet,106331,NULL,noemie,bluegold,35,50,23,135,589.00,189.00,main steet,lafont,lafont,106331
+2023,2011-02-19,0,2011-02-25,92626,lakeside,36356,NULL,brandon,black,black,48,19,145,369.00,120.00,lakeside,moscot,moscot,36356
+2023,2011-04-30,0,2011-05-06,92662,uptown,93466,NULL,5076,blue,j,55,15,140,389.00,127.00,uptown,andy wolf,andy wolf,93466
+2023,2011-03-05,0,2011-03-11,92719,main steet,85111,NULL,7418,35,t209 35,51,16,135,759.00,273.00,main steet,lindberg,lindberg,85111
+2023,2011-09-24,0,2011-09-30,92731,uptown,82276,NULL,mano mj877,dark brown with gold stripe,1,57,16,142,379.00,189.50,uptown,maui jim,maui jim,82276
+2023,2011-05-21,0,2011-05-27,101659,uptown,71601,NULL,2120,20,t78 30,53,19,150,719.00,257.00,uptown,lindberg,lindberg,71601
+2023,2011-12-24,0,2011-12-30,92776,main steet,35356,NULL,flora 2,peacock greentortoise,u136,46,19,135,539.00,192.00,main steet,anne et valentin,ramassia,35356
+2023,2011-02-12,0,2011-02-18,94360,main steet,40871,NULL,john,k228 10,basic 10,44,19,145,759.00,273.00,main steet,lindberg,lindberg,40871
+2023,2011-09-03,0,2011-09-09,92785,main steet,83346,NULL,6448,goldwhite,3104,51,21,145,229.00,74.29,main steet,rayban,luxottica,83346
+2023,2011-01-08,0,2011-01-14,92812,main steet,74691,NULL,nebb,caramel,caramel,51,22,145,409.00,125.00,main steet,moscot,moscot,74691
+2023,2011-01-22,3,2011-01-28,92821,main steet,70156,NULL,boychick,black,black,52,22,140,399.00,130.00,main steet,moscot,moscot,70156
+2023,2011-07-16,0,2011-07-22,95884,main steet,92226,NULL,eyewitness yf,greengold,463,42,26,140,699.00,225.00,main steet,theo,ramassia,92226
+2023,2011-07-23,0,2011-07-29,95902,main steet,25161,NULL,407 hookipa,gloss black,2,64,17,130,229.00,114.50,main steet,maui jim,maui jim,25161
+2023,2011-02-19,0,2011-02-25,96703,main steet,20756,NULL,intermezzo,tortoise,619,52,18,147,509.00,169.00,main steet,lafont,lafont,20756
+2023,2011-02-19,0,2011-02-25,96730,main steet,46626,NULL,6621,d16,t803gt,55,16,150,749.00,265.00,main steet,lindberg,lindberg,46626
+2023,2011-11-12,9,2011-11-18,100000,uptown,83541,NULL,one way 875,brown stripe,10,56,18,145,289.00,139.50,uptown,maui jim,maui jim,83541
+2023,2011-11-19,307,2011-11-25,100015,uptown,16681,NULL,4171 erika metal temples,transparent blue with gold temples,6592t3,54,19,145,279.00,98.50,uptown,rayban,luxottica,16681
+2023,2011-11-26,0,2011-12-02,100063,uptown,30501,NULL,boychick,black,black,49,22,145,399.00,130.00,uptown,moscot,moscot,30501
+2023,2011-11-26,71,2011-12-02,100069,uptown,82276,NULL,mano mj877,dark brown with gold stripe,1,57,16,142,379.00,189.50,uptown,maui jim,maui jim,82276
+2023,2011-11-05,0,2011-11-11,97411,main steet,45486,NULL,zev,sapphire,sapphire,49,21,145,409.00,125.00,main steet,moscot,moscot,45486
+2023,2011-01-08,0,2011-01-14,92878,main steet,73386,NULL,lemtosh,emerald,emerald,44,24,140,399.00,130.00,main steet,moscot,moscot,73386
+2023,2011-12-03,0,2011-12-09,100153,uptown,22911,NULL,miriam,bue gray,531,49,17,140,219.00,36.00,uptown,private label,sho,22911
+2023,2011-07-23,0,2011-07-29,100291,main steet,84201,NULL,bezel,purple lilac matte,5,41,21,150,749.00,240.00,main steet,theo,ramassia,84201
+2023,2011-07-23,0,2011-07-29,100294,main steet,32321,NULL,debbie,pinktort,375,48,20,145,629.00,202.00,main steet,theo,ramassia,32321
+2023,2011-08-27,0,2011-09-02,100567,main steet,103931,NULL,6587,c11m,t802 35,43,25,150,759.00,265.00,main steet,lindberg,lindberg,103931
+2023,2011-10-08,0,2011-10-14,100594,main steet,54616,NULL,825 lokelani,bubblegumrose gold,9,55,18,140,299.00,149.50,main steet,maui jim,maui jim,54616
+2023,2011-02-26,0,2011-03-04,92899,main steet,76866,NULL,wayne sun,black,bl,47,20,148,339.00,112.00,main steet,etnia barcelona,etnia barcelona,76866
+2023,2011-08-13,0,2011-08-19,92932,main steet,74891,NULL,tottori,fuchsia,284,55,18,140,589.00,210.00,main steet,theo,ramassia,74891
+2023,2011-03-12,0,2011-03-18,101167,main steet,17376,NULL,brubeck,black,black,53,18,140,559.00,185.00,main steet,vinylize,vinylize,17376
+2023,2011-03-19,0,2011-03-25,101185,main steet,56646,NULL,lemtosh,black,black,49,24,145,399.00,130.00,main steet,moscot,moscot,56646
+2023,2011-03-26,0,2011-04-01,101302,main steet,61926,NULL,neonn 2,blackgold,904,49,23,150,689.00,244.00,main steet,face a face,face a face,61926
+2023,2011-04-23,0,2011-04-29,101332,lakeside,24156,NULL,agnes water bf966,purplebrown,1432,54,16,145,569.00,180.00,lakeside,blackfin,villa veneta,24156
+2023,2011-05-07,0,2011-05-13,101542,uptown,52666,NULL,mano mj877,black with silver stripe,877031,57,16,142,379.00,189.50,uptown,maui jim,maui jim,52666
+2023,2011-05-07,0,2011-05-13,101545,uptown,109241,NULL,miltzen,tortoise,tortoise,44,22,145,399.00,130.00,uptown,moscot,moscot,109241
+2023,2011-01-08,0,2011-01-14,92983,uptown,103701,NULL,4787,beigegreen,4,53,18,145,449.00,149.00,uptown,andy wolf,andy wolf,103701
+2023,2011-03-05,0,2011-03-11,92989,uptown,46106,NULL,zogan,ink,ink,51,22,150,369.00,120.00,uptown,moscot,moscot,46106
+2023,2011-12-24,0,2011-12-30,102481,uptown,72166,NULL,gatkes,brown ash,brown ash,52,22,148,399.00,130.00,uptown,moscot,moscot,72166
+2023,2011-12-24,0,2011-12-30,102508,uptown,45091,NULL,shtarker,gold,gold,57,15,148,369.00,129.66,uptown,moscot,moscot,45091
+2023,2011-07-02,0,2011-07-08,102517,main steet,82071,NULL,m4,green,h33,44,26,140,689.00,220.00,main steet,anne et valentin,ramassia,82071
+2023,2011-12-24,0,2011-12-30,102538,uptown,25361,NULL,liquid sunshine 601,tokyo tort,27,58,14,137,209.00,104.50,uptown,maui jim,maui jim,25361
+2023,2011-06-04,141,2011-06-10,102544,main steet,53356,NULL,boychick,sage,sage,49,22,145,399.00,130.00,main steet,moscot,moscot,53356
+2023,2011-03-26,0,2011-04-01,92995,uptown,42481,NULL,machado,golden havana,gdhv,53,19,145,199.00,59.95,uptown,all poets,etnia barcelona,42481
+2023,2011-09-10,0,2011-09-16,93412,main steet,80476,NULL,6529,c14m,basic 10,49,21,140,759.00,265.00,main steet,lindberg,lindberg,80476
+2023,2011-09-10,0,2011-09-16,93418,main steet,18391,NULL,5506,pu14 gc67,t850 pu14,51,18,140,849.00,281.00,main steet,lindberg,lindberg,18391
+2023,2011-07-16,0,2011-07-22,93010,uptown,98136,NULL,trinity,dark lilac,59,52,17,140,229.00,36.00,uptown,private label,sho,98136
+2023,2011-09-17,0,2011-09-23,93019,main steet,45016,NULL,almond,eggplantfuscia,375,41,21,140,689.00,220.00,main steet,theo,ramassia,45016
+2023,2011-09-24,132,2011-09-30,93490,main steet,59206,NULL,2132 polarized,matte blue on transparent blue w blue gradient polar,660778,55,18,140,299.00,104.94,main steet,rayban,luxottica,59206
+2023,2011-09-24,0,2011-09-30,93496,main steet,53631,NULL,levy,matte javaantique gold,majang,48,21,146,759.00,245.00,main steet,barton perreira,barton perreira,53631
+2023,2011-11-19,0,2011-11-25,93508,main steet,95261,NULL,bezel,burgundy,7,41,21,150,749.00,240.00,main steet,theo,ramassia,95261
+2023,2011-11-26,0,2011-12-02,93529,main steet,69291,NULL,m3,metallic golddark grey,h35,44,24,135,689.00,220.00,main steet,anne et valentin,ramassia,69291
+2023,2011-11-26,0,2011-12-02,93556,main steet,89591,NULL,clark,gray fox,gray fox,54,18,143,259.00,85.00,main steet,141 eyewear,141 eyewear,89591
+2023,2011-09-17,0,2011-09-23,93037,main steet,107186,NULL,boychick,light grey,light grey,52,22,140,399.00,130.00,main steet,moscot,moscot,107186
+2023,2011-09-03,0,2011-09-09,93043,main steet,106466,NULL,6525,c11m,t802pgt,50,16,140,759.00,265.00,main steet,lindberg,lindberg,106466
+2023,2011-09-03,0,2011-09-09,93049,main steet,37856,NULL,john,k137,basic gt,44,19,135,759.00,273.00,main steet,lindberg,lindberg,37856
+2023,2011-09-03,0,2011-09-09,93052,main steet,39531,NULL,3690,gold,2500,51,21,145,209.00,67.10,main steet,rayban,luxottica,39531
+2023,2011-12-03,0,2011-12-09,93694,main steet,50576,NULL,5801,p90 k175 inserts,t850p90,49,21,150,849.00,281.00,main steet,lindberg,lindberg,50576
+2023,2011-12-03,0,2011-12-09,93718,main steet,29541,NULL,2001,p77,t611p77,50,23,135,719.00,257.00,main steet,lindberg,lindberg,29541
+2023,2011-12-03,0,2011-12-09,93724,main steet,99571,NULL,kahlo 3,flashy blue,2162,55,16,145,689.00,217.00,main steet,face a face,face a face,99571
+2023,2011-12-03,0,2011-12-09,93727,main steet,13806,NULL,kahlo 1,black,100,53,20,150,609.00,208.00,main steet,face a face,face a face,13806
+2023,2011-01-01,0,2011-01-07,93745,main steet,108421,NULL,auxonne,pink gold blue,pgbl,52,18,142,349.00,115.00,main steet,etnia barcelona,etnia barcelona,108421
+2023,2011-01-15,0,2011-01-21,93886,main steet,34911,NULL,819 kila,plum w dusty rose interior,13c,54,19,140,349.00,173.00,main steet,maui jim,maui jim,34911
+2023,2011-01-15,0,2011-01-21,93928,main steet,42711,NULL,cherry chocolate,burgundyred,311,45,19,140,719.00,230.00,main steet,theo,ramassia,42711
+2023,2011-03-26,0,2011-04-01,94558,main steet,100481,NULL,jocelyn,sulcata tortoise,sut,52,19,145,489.00,155.00,main steet,barton perreira,barton perreira,100481
+2023,2011-04-09,0,2011-04-15,94705,main steet,36286,NULL,javelin,gold,gol,56,15,148,549.00,180.00,main steet,barton perreira,barton perreira,36286
+2023,2011-06-11,0,2011-06-17,95386,main steet,96081,NULL,schaukel,multicolorclear,7,43,24,140,599.00,190.00,main steet,theo,ramassia,96081
+2023,2011-06-18,14,2011-06-24,95461,main steet,74001,NULL,4101 jackie ohh,brown gradient lilac,86051,58,17,135,279.00,92.96,main steet,rayban,luxottica,74001
+2023,2011-07-02,0,2011-07-08,95623,main steet,97381,NULL,brow babe,black,blasmo,56,18,145,599.00,205.00,main steet,barton perreira,barton perreira,97381
+2023,2011-09-17,0,2011-09-23,95941,main steet,107286,NULL,2132 nonpolarized,mt blue military green,6188,55,18,145,279.00,97.00,main steet,rayban,luxottica,107286
+2023,2011-09-17,0,2011-09-23,95950,main steet,42616,NULL,boychick,sage,sage,52,22,140,399.00,130.00,main steet,moscot,moscot,42616
+2023,2011-10-08,0,2011-10-14,95983,main steet,21341,NULL,zenit 3,burgundy,28,55,18,137,719.00,233.00,main steet,face a face,face a face,21341
+2023,2011-11-12,0,2011-11-18,96157,main steet,105986,NULL,robbery,crystal smokegrey tortoise,850,48,28,140,479.00,184.00,main steet,thierry lasry,thierry lasry,105986
+2023,2011-11-12,0,2011-11-18,96178,main steet,52636,NULL,4754,graygold,b,53,21,140,409.00,134.00,main steet,andy wolf,andy wolf,52636
+2023,2011-03-26,7,2011-04-01,96634,lakeside,30591,NULL,3025 polarized,arista w blue mirror,1121175,55,14,135,329.00,114.87,lakeside,rayban,luxottica,30591
+2023,2011-02-19,0,2011-02-25,96688,main steet,48841,NULL,axis,true blue hd,true blue hd,55,16,145,609.00,200.00,main steet,ic berlin,ic berlin,48841
+2023,2011-05-14,0,2011-05-20,96910,main steet,66361,NULL,9854,c30,t20330,49,18,135,819.00,290.00,main steet,lindberg,lindberg,66361
+2023,2011-08-06,0,2011-08-12,93130,main steet,39791,NULL,3016 clubmaster polarized,red havana,99058,55,21,140,349.00,123.85,main steet,rayban,luxottica,39791
+2023,2011-08-06,0,2011-08-12,93136,main steet,41776,NULL,leon,habanero,habanero,61,17,145,729.00,252.00,main steet,ic berlin,ic berlin,41776
+2023,2011-08-06,0,2011-08-12,93139,main steet,22371,NULL,mb16,gunmetal,gunmetal,58,17,145,709.00,244.00,main steet,ic berlin,ic berlin,22371
+2023,2011-08-13,0,2011-08-19,97102,main steet,39491,NULL,norton,matte midnightmatte black,mbmmmi,48,19,148,519.00,180.00,main steet,barton perreira,barton perreira,39491
+2023,2011-08-20,0,2011-08-26,97150,main steet,18436,NULL,mille89,transparent chromiumoxide green,10,52,18,140,519.00,170.00,main steet,theo,ramassia,18436
+2023,2011-10-01,0,2011-10-07,97924,lakeside,38406,NULL,cassady,clove,clv,47,17,140,549.00,180.00,lakeside,barton perreira,barton perreira,38406
+2023,2011-10-08,0,2011-10-14,97933,lakeside,106766,NULL,gilbert,black silver,bksl,55,17,146,359.00,117.00,lakeside,etnia barcelona,etnia barcelona,106766
+2023,2011-10-08,0,2011-10-14,97936,lakeside,38026,NULL,3025 aviator nonpolarized,blackbrown gradient,00251,58,14,135,269.00,95.50,lakeside,rayban,luxottica,38026
+2023,2011-02-26,0,2011-03-04,98485,uptown,67636,NULL,6465 jack,legend gold w green,919631,49,20,140,239.00,78.12,uptown,rayban,luxottica,67636
+2023,2011-03-19,49,2011-03-25,98620,uptown,59211,NULL,olili 330,gold and beige,5,55,18,145,349.00,174.50,uptown,maui jim,maui jim,59211
+2023,2011-03-26,32,2011-04-01,98674,uptown,72181,NULL,4753,blackgold,a,52,21,140,389.00,135.00,uptown,andy wolf,andy wolf,72181
+2023,2011-03-26,53,2011-04-01,98698,uptown,63776,NULL,kou 884,black gloss,2,55,19,143,349.00,174.50,uptown,maui jim,maui jim,63776
+2023,2011-04-16,0,2011-04-22,98878,uptown,31651,NULL,cassady,gypsy rose,gyr,50,17,140,544.00,180.00,uptown,barton perreira,barton perreira,31651
+2023,2011-07-02,0,2011-07-08,99019,uptown,80656,NULL,stoyanova,black,bk,54,21,145,339.00,120.00,uptown,etnia barcelona,etnia barcelona,80656
+2023,2011-07-02,0,2011-07-08,99022,uptown,65886,NULL,lindsey,black,blk,65,17,145,209.00,28.80,uptown,private label,sho,65886
+2023,2011-07-02,0,2011-07-08,99034,uptown,79096,NULL,seaclift,gold,16,61,15,140,349.00,140.00,uptown,maui jim,maui jim,79096
+2023,2011-07-09,0,2011-07-15,99064,uptown,44121,NULL,cugat,clear,cl,54,18,148,319.00,113.00,uptown,etnia barcelona,etnia barcelona,44121
+2023,2011-07-09,0,2011-07-15,99067,uptown,99461,NULL,marian m804,gray,4,53,16,140,309.00,64.00,uptown,private label,sho,99461
+2023,2011-07-09,0,2011-07-15,99070,uptown,23796,NULL,5398f,blk crystal,2034,50,21,145,229.00,70.57,uptown,rayban,luxottica,23796
+2023,2011-07-09,0,2011-07-15,99073,uptown,78426,NULL,4171 erika metal temples,dark blue,60028g,54,19,145,279.00,98.50,uptown,rayban,luxottica,78426
+2023,2011-07-09,0,2011-07-15,99076,uptown,68041,NULL,mamane 883,black,2,55,18,140,379.00,189.50,uptown,maui jim,maui jim,68041
+2023,2011-07-16,7,2011-07-22,99100,uptown,96541,NULL,olili 330,tortoise,10,55,18,145,349.00,174.50,uptown,maui jim,maui jim,96541
+2023,2011-01-01,0,2011-01-07,92698,main steet,47426,NULL,7380,60,t210col 60,52,14,135,759.00,273.00,main steet,lindberg,lindberg,47426
+2023,2011-01-01,0,2011-01-07,92701,main steet,91081,NULL,stamp 2,navy bluegray,4013,53,20,149,599.00,190.00,main steet,face a face,face a face,91081
+2023,2011-02-12,0,2011-02-18,102004,uptown,105081,NULL,st helens,teal and bekko,teal and bekko,52,17,143,289.00,95.00,uptown,141 eyewear,141 eyewear,105081
+2023,2011-06-04,0,2011-06-10,101734,uptown,110666,NULL,liquid sunshine 601,gloss black,2,58,14,137,209.00,104.50,uptown,maui jim,maui jim,110666
+2023,2011-06-11,45,2011-06-17,101749,uptown,89101,NULL,boychick,matte dark blonde,matte dark blonde,52,22,140,399.00,130.00,uptown,moscot,moscot,89101
+2023,2011-09-17,15,2011-09-23,99589,uptown,65271,NULL,valley isle 780,navy wtortoise,mj78003,54,20,145,349.00,174.50,uptown,maui jim,maui jim,65271
+2023,2011-09-17,0,2011-09-23,99595,uptown,83941,NULL,lolas,sketchworks,sketchworks,51,16,140,259.00,85.00,uptown,141 eyewear,141 eyewear,83941
+2023,2011-09-24,0,2011-09-30,99640,uptown,57841,NULL,sellwood,lagoon shimmer ice,lagoon shimmer ice,53,14,140,289.00,95.00,uptown,141 eyewear,141 eyewear,57841
+2023,2011-09-24,76,2011-09-30,99655,uptown,83436,NULL,walaka 885,blue steel,3,57,16,140,299.00,149.50,uptown,maui jim,maui jim,83436
+2023,2011-10-01,0,2011-10-07,99667,uptown,14556,NULL,mj872 sturns,tortoise with honey crystal interior,10,56,20,145,349.00,174.50,uptown,maui jim,maui jim,14556
+2023,2011-07-30,76,2011-08-05,100306,main steet,45031,NULL,2132 nonpolarized,black rubber,622,55,18,145,279.00,97.00,main steet,rayban,luxottica,45031
+2023,2011-08-27,0,2011-09-02,100459,main steet,84466,NULL,bahia 4,black tan tortoise,100,52,17,140,629.00,205.00,main steet,face a face,face a face,84466
+2023,2011-08-27,0,2011-09-02,100513,main steet,60856,NULL,mille89,striped transparent green,37,52,18,140,519.00,170.00,main steet,theo,ramassia,60856
+2023,2011-12-17,0,2011-12-23,100774,main steet,97561,NULL,waterfront,purple bronze,purple bronze,51,17,141,259.00,79.00,main steet,141 eyewear,141 eyewear,97561
+2023,2011-12-17,0,2011-12-23,100795,main steet,46646,NULL,radish,yellowblack,2521,50,20,145,279.00,85.00,main steet,discount frames,in face,46646
+2023,2011-12-17,0,2011-12-23,100798,main steet,103851,NULL,kelion,matte black photochromic purple,matte black photochromic purple,144,NULL,125,269.00,135.00,main steet,rudy project,rudy project north america,103851
+2023,2011-07-09,0,2011-07-15,93217,uptown,56771,NULL,sound,red,36,40,27,135,639.00,225.00,uptown,theo,ramassia,56771
+2023,2011-08-13,0,2011-08-19,99355,uptown,48391,NULL,859 island eyes,matte silverblue,1,50,20,145,409.00,204.50,uptown,maui jim,maui jim,48391
+2023,2011-02-12,0,2011-02-18,96514,lakeside,88671,NULL,3565 jack sun,rose gold,9202g9,51,20,145,279.00,97.37,lakeside,rayban,luxottica,88671
+2023,2011-03-12,0,2011-03-18,96589,lakeside,84871,NULL,martinque,golden black,gdbk,56,19,142,309.00,115.00,lakeside,etnia barcelona,etnia barcelona,84871
+2023,2011-11-05,0,2011-11-11,97393,main steet,27571,NULL,frankie,olive tortoise,olive tortoise,45,22,142,379.00,125.00,main steet,moscot,moscot,27571
+2023,2011-10-22,0,2011-10-28,98011,lakeside,110071,NULL,7406,u9,t207u9gc85,54,16,135,769.00,253.00,lakeside,lindberg,lindberg,110071
+2023,2011-11-05,160,2011-11-11,98032,lakeside,77086,NULL,4101 jackie ohh,brown gradient lilac w crystal mg chocolate,86051,58,17,135,279.00,97.37,lakeside,rayban,luxottica,77086
+2023,2011-11-19,0,2011-11-25,98092,lakeside,41271,NULL,park guell,pink,pk,55,18,142,359.00,117.00,lakeside,etnia barcelona,etnia barcelona,41271
+2023,2011-03-26,0,2011-04-01,98710,uptown,56461,NULL,monaco,red tort,5179,49,23,138,479.00,165.00,uptown,lafont,lafont,56461
+2023,2011-03-26,0,2011-04-01,98719,uptown,83701,NULL,alika 837,black with gold,2,49,24,145,529.00,264.50,uptown,maui jim,maui jim,83701
+2023,2011-04-02,0,2011-04-08,98743,uptown,90676,NULL,flora 2,red tortpeach,20b19,46,19,135,539.00,192.00,uptown,anne et valentin,ramassia,90676
+2023,2011-04-02,0,2011-04-08,98758,uptown,43921,NULL,bahia 1,transparent oil grey,2548,49,17,140,558.00,205.00,uptown,face a face,face a face,43921
+2023,2011-11-12,0,2011-11-18,97540,main steet,54931,NULL,cagney,sulcata tortoise,sut,49,19,148,489.00,155.00,main steet,barton perreira,barton perreira,54931
+2023,2011-06-04,0,2011-06-10,101698,uptown,59211,NULL,olili 330,gold and beige,5,55,18,145,349.00,174.50,uptown,maui jim,maui jim,59211
+2023,2011-08-13,16,2011-08-19,102367,main steet,80501,NULL,bjorn,burnt tortoise,burnt tortoise,55,17,142,409.00,125.00,main steet,moscot,moscot,80501
+2023,2011-01-15,0,2011-01-21,93754,main steet,44496,NULL,vivien,blue,bl,54,19,143,379.00,119.00,main steet,etnia barcelona,etnia barcelona,44496
+2023,2011-01-08,0,2011-01-14,93772,main steet,20231,NULL,4323v,crystal brownbrown,5940,51,20,150,199.00,65.69,main steet,rayban,luxottica,20231
+2023,2011-01-08,0,2011-01-14,93781,main steet,24591,NULL,nuuk,black tortoise,9c01,50,21,140,489.00,155.00,main steet,anne et valentin,ramassia,24591
+2023,2011-01-15,0,2011-01-21,93949,main steet,97141,NULL,fauve,blackdigital multi,1025,56,16,137,519.00,185.00,main steet,lafont,lafont,97141
+2023,2011-01-15,30,2011-01-21,93958,main steet,87566,NULL,6554,c06g,t802 u13,52,20,140,759.00,265.00,main steet,lindberg,lindberg,87566
+2023,2011-09-17,0,2011-09-23,99556,uptown,21606,NULL,dandridge,dark walnutantique gold,dawang,51,17,145,739.00,245.00,uptown,barton perreira,barton perreira,21606
+2023,2011-09-17,297,2011-09-23,99568,uptown,82276,NULL,mano mj877,dark brown with gold stripe,1,57,16,142,379.00,189.50,uptown,maui jim,maui jim,82276
+2023,2011-09-17,0,2011-09-23,99574,uptown,65406,NULL,4603,blue brownblack,3,51,21,145,469.00,154.00,uptown,andy wolf,andy wolf,65406
+2023,2011-10-01,84,2011-10-07,99685,uptown,60551,NULL,pehu mj 602,tokyo tort,10,55,20,136,209.00,104.50,uptown,maui jim,maui jim,60551
+2023,2011-07-23,0,2011-07-29,100213,main steet,52306,NULL,2132 nonpolarized,brushed gunmetalclear,614371,52,18,135,279.00,97.00,main steet,rayban,luxottica,52306
+2023,2011-08-20,0,2011-08-26,100414,main steet,83596,NULL,2503,30,basic 30 k188,49,20,135,719.00,257.00,main steet,lindberg,lindberg,83596
+2023,2011-08-27,0,2011-09-02,100543,main steet,37646,NULL,9840,k252107,t206 107,48,22,145,819.00,290.00,main steet,lindberg,lindberg,37646
+2023,2011-08-27,0,2011-09-02,100549,main steet,33341,NULL,figari,mintgreen,22c35,49,21,145,619.00,218.00,main steet,anne et valentin,ramassia,33341
+2023,2011-10-15,0,2011-10-21,100687,main steet,97501,NULL,4796,blackgold,1,55,16,145,529.00,175.00,main steet,andy wolf,andy wolf,97501
+2023,2011-10-15,28,2011-10-21,100696,main steet,24046,NULL,mj 875 one way,brown stripe,10,55,18,145,289.00,144.50,main steet,maui jim,maui jim,24046
+2023,2011-10-15,0,2011-10-21,100702,main steet,36921,NULL,bader,blackgold,blagol,51,17,145,759.00,245.00,main steet,barton perreira,barton perreira,36921
+2023,2011-10-15,0,2011-10-21,100705,main steet,73041,NULL,nattie,oxblood,oxb,45,25,148,549.00,175.00,main steet,barton perreira,barton perreira,73041
+2023,2011-12-24,0,2011-12-30,100810,main steet,109571,NULL,246 wiki wiki,silvergrey,17,59,17,120,339.00,169.50,main steet,maui jim,maui jim,109571
+2023,2011-12-24,0,2011-12-30,100837,main steet,53456,NULL,boychick,matte dark blonde,matte dark blonde,52,22,140,399.00,130.00,main steet,moscot,moscot,53456
+2023,2011-12-24,0,2011-12-30,100864,main steet,66686,NULL,colette,tortoiseblue,hvbl,54,15,145,209.00,59.95,main steet,all poets,etnia barcelona,66686
+2023,2011-12-24,0,2011-12-30,100873,main steet,70591,NULL,mille87,transparent smoke grey,7,51,19,140,539.00,170.00,main steet,theo,ramassia,70591
+2023,2011-12-24,0,2011-12-30,100921,main steet,98556,NULL,kohlmarkt 2,black red,bkrd,59,15,150,419.00,140.00,main steet,etnia barcelona,etnia barcelona,98556
+2023,2011-12-24,12,2011-12-30,100927,main steet,52121,NULL,woody,shadow,sha,50,20,148,549.00,180.00,main steet,barton perreira,barton perreira,52121
+2023,2011-12-24,0,2011-12-30,100948,main steet,63501,NULL,kaledo 1,violet gradient sunset,4595,49,17,142,639.00,205.00,main steet,face a face,face a face,63501
+2023,2011-01-08,0,2011-01-14,101002,lakeside,79661,NULL,la gavina sun,grey brown,gybe,49,19,148,289.00,103.00,lakeside,etnia barcelona,etnia barcelona,79661
+2023,2011-01-29,250,2011-02-04,101035,lakeside,77086,NULL,4101 jackie ohh,brown gradient lilac w crystal mg chocolate,86051,58,17,135,279.00,97.37,lakeside,rayban,luxottica,77086
+2023,2011-03-19,0,2011-03-25,101224,main steet,82116,NULL,rotko 3,blackdark teal,9470,49,23,140,699.00,249.00,main steet,face a face,face a face,82116
+2023,2011-03-19,0,2011-03-25,101263,main steet,95996,NULL,872 sturns,tortoise w honey tortoise interior,87210,56,20,145,349.00,174.50,main steet,maui jim,maui jim,95996
+2023,2011-06-18,0,2011-06-24,101497,lakeside,98966,NULL,alvis,pu9,pu9,51,18,140,769.00,273.00,lakeside,lindberg,lindberg,98966
+2023,2011-06-25,82,2011-07-01,101503,lakeside,69101,NULL,5154 clubmaster,shiny black,2000,51,21,145,249.00,82.92,lakeside,rayban,luxottica,69101
+2023,2011-06-11,0,2011-06-17,101599,uptown,16326,NULL,micah 1,tokyo tortoise,896,53,16,140,569.00,202.00,uptown,face a face,face a face,16326
+2023,2011-05-28,0,2011-06-03,101668,uptown,46951,NULL,adele,blue pink gold,blpg,51,19,140,359.00,119.00,uptown,etnia barcelona,etnia barcelona,46951
+2023,2011-05-28,62,2011-06-03,101677,uptown,63776,NULL,kou 884,black gloss,2,55,19,143,349.00,174.50,uptown,maui jim,maui jim,63776
+2023,2011-12-10,29,2011-12-16,101911,uptown,78091,NULL,4171 erika metal temples,light havana with silver temples,710t5,54,19,145,279.00,98.50,uptown,rayban,luxottica,78091
+2023,2011-12-17,142,2011-12-23,101923,uptown,50226,NULL,2132 nonpolarized,black rubber,622,58,18,145,259.00,89.00,uptown,rayban,luxottica,50226
+2023,2011-02-12,0,2011-02-18,102124,uptown,74066,NULL,6525,c07,t803u16,50,16,150,839.00,297.00,uptown,lindberg,lindberg,74066
+2023,2011-09-24,0,2011-09-30,102241,main steet,80591,NULL,flora 2,red tortpeach,20b19,46,19,135,539.00,192.00,main steet,anne et valentin,ramassia,80591
+2023,2011-01-01,0,2011-01-07,102415,main steet,84416,NULL,m7,blue green,h33,40,25,135,689.00,220.00,main steet,anne et valentin,ramassia,84416
+2023,2011-01-01,0,2011-01-07,102433,main steet,31071,NULL,6529,d17,t80360,49,21,140,759.00,265.00,main steet,lindberg,lindberg,31071
+2023,2011-12-24,52,2011-12-30,102469,uptown,103841,NULL,liquid sunshine 601,red tortoise,4,58,14,137,209.00,104.50,uptown,maui jim,maui jim,103841
+2023,2011-10-15,0,2011-10-21,93331,main steet,83291,NULL,socrate,tortoise,619,49,20,145,519.00,170.00,main steet,lafont,lafont,83291
+2023,2011-12-03,8,2011-12-09,93613,main steet,24731,NULL,bocca lacca 2,silver teal,lm502,51,20,145,669.00,220.00,main steet,face a face,face a face,24731
+2023,2011-01-08,0,2011-01-14,93814,main steet,14401,NULL,quartz 1,brown gradient blue tort,2747,48,20,141,599.00,198.00,main steet,face a face,face a face,14401
+2023,2011-01-15,0,2011-01-21,93973,main steet,46036,NULL,wildwood,luna rose,luna rose,54,18,143,289.00,89.00,main steet,141 eyewear,141 eyewear,46036
+2023,2011-01-22,0,2011-01-28,94015,main steet,61126,NULL,raw 3,tortblack,20a18,46,22,140,589.00,198.00,main steet,anne et valentin,ramassia,61126
+2023,2011-01-22,0,2011-01-28,94033,main steet,75116,NULL,6621,c11m,t803u12,55,16,150,749.00,265.00,main steet,lindberg,lindberg,75116
+2023,2011-01-29,0,2011-02-04,94087,main steet,35371,NULL,jouvence,navycrystal,3167t,52,16,137,469.00,149.00,main steet,lafont,lafont,35371
+2023,2011-01-29,0,2011-02-04,94129,main steet,23366,NULL,indianapolis,electric blueblack,365,47,18,135,709.00,225.00,main steet,theo,ramassia,23366
+2023,2011-01-29,0,2011-02-04,94138,main steet,94861,NULL,5504,p10 gc00,t850 p10,47,22,140,849.00,281.00,main steet,lindberg,lindberg,94861
+2023,2011-02-05,0,2011-02-11,94270,main steet,59601,NULL,5504,4 gc00,t850 4,47,22,140,849.00,281.00,main steet,lindberg,lindberg,59601
+2023,2011-04-02,0,2011-04-08,94615,main steet,39561,NULL,raw 2,grayblack,20a14,49,23,140,639.00,198.00,main steet,anne et valentin,ramassia,39561
+2023,2011-04-02,0,2011-04-08,94621,main steet,44466,NULL,839 alenuihaha,dark brown stripe,25c,64,14,123,289.00,144.50,main steet,maui jim,maui jim,44466
+2023,2011-04-02,84,2011-04-08,94642,main steet,74001,NULL,4101 jackie ohh,brown gradient lilac,86051,58,17,135,279.00,92.96,main steet,rayban,luxottica,74001
+2023,2011-04-02,0,2011-04-08,94654,main steet,52231,NULL,8908,transparent gray,8061,55,18,145,329.00,109.00,main steet,rayban,luxottica,52231
+2023,2011-04-02,0,2011-04-08,94660,main steet,55036,NULL,malaga,blackcheetah,100,52,19,138,589.00,189.00,main steet,lafont,lafont,55036
+2023,2011-04-16,0,2011-04-22,94840,main steet,91991,NULL,basti s,blue flame,blue flame,54,15,145,739.00,256.00,main steet,ic berlin,ic berlin,91991
+2023,2011-04-16,0,2011-04-22,94843,main steet,52661,NULL,basti s,graphite,graphite,54,15,145,739.00,256.00,main steet,ic berlin,ic berlin,52661
+2023,2011-04-30,0,2011-05-06,94966,main steet,15761,NULL,bocca song 3,bluegold,9620,54,18,145,709.00,230.00,main steet,face a face,face a face,15761
+2023,2011-04-30,0,2011-05-06,95020,main steet,21341,NULL,zenit 3,burgundy,28,55,18,137,719.00,233.00,main steet,face a face,face a face,21341
+2023,2011-06-18,0,2011-06-24,95032,main steet,46166,NULL,7159,havana,2012,52,20,145,219.00,75.45,main steet,rayban,luxottica,46166
+2023,2011-05-07,53,2011-05-13,95050,main steet,35831,NULL,2132 nonpolarized,brushed gunmetalclear,614371,55,18,145,279.00,97.00,main steet,rayban,luxottica,35831
+2023,2011-05-07,0,2011-05-13,95071,main steet,53226,NULL,839 alenuihaha,blue black stripe,03s,64,14,123,289.00,144.50,main steet,maui jim,maui jim,53226
+2023,2011-05-21,0,2011-05-27,95116,main steet,109971,NULL,bahia 1,blueblushtort,2548,49,17,149,659.00,210.00,main steet,face a face,face a face,109971
+2023,2011-06-04,62,2011-06-10,95215,main steet,86461,NULL,woody,matte golden honey,mgh,50,20,148,549.00,180.00,main steet,barton perreira,barton perreira,86461
+2023,2011-06-04,0,2011-06-10,95224,main steet,108741,NULL,norton,matte dusk,mdu,46,19,145,549.00,180.00,main steet,barton perreira,barton perreira,108741
+2023,2011-06-04,543,2011-06-10,95254,main steet,39726,NULL,gambly,translucent hush,1705,49,26,145,439.00,158.00,main steet,thierry lasry,thierry lasry,39726
+2023,2011-06-04,0,2011-06-10,95299,main steet,63191,NULL,valeri,dark brown tortoise,1153,51,18,145,199.00,37.00,main steet,private label,sho,63191
+2023,2011-06-18,0,2011-06-24,95491,main steet,63516,NULL,861 upside down falls,tortoise,10,49,22,145,349.00,133.00,main steet,maui jim,maui jim,63516
+2023,2011-06-18,0,2011-06-24,95497,main steet,33971,NULL,big sur,black gray,bkgy,52,20,150,319.00,125.00,main steet,etnia barcelona,etnia barcelona,33971
+2023,2011-06-25,0,2011-07-01,95509,main steet,97406,NULL,4754,goldblue,d,53,21,140,409.00,134.00,main steet,andy wolf,andy wolf,97406
+2023,2011-06-25,0,2011-07-01,95533,main steet,54306,NULL,heritiere,brown horn,5152,49,18,138,519.00,170.00,main steet,lafont,lafont,54306
+2023,2011-07-16,0,2011-07-22,95836,main steet,94086,NULL,coco,havanapink,hvco,51,16,140,369.00,120.00,main steet,etnia barcelona,etnia barcelona,94086
+2023,2011-11-12,0,2011-11-18,96232,main steet,74801,NULL,zafra,green,gr,55,20,150,419.00,140.00,main steet,etnia barcelona,etnia barcelona,74801
+2023,2011-11-12,0,2011-11-18,96235,main steet,97501,NULL,4796,blackgold,1,55,16,145,529.00,175.00,main steet,andy wolf,andy wolf,97501
+2023,2011-11-12,26,2011-11-18,96244,main steet,24046,NULL,mj 875 one way,brown stripe,10,55,18,145,289.00,144.50,main steet,maui jim,maui jim,24046
+2023,2011-11-12,0,2011-11-18,96256,main steet,98556,NULL,kohlmarkt 2,black red,bkrd,59,15,150,419.00,140.00,main steet,etnia barcelona,etnia barcelona,98556
+2023,2011-11-12,0,2011-11-18,96262,main steet,27631,NULL,sajonia,black havana,bkhv,54,15,138,379.00,119.00,main steet,etnia barcelona,etnia barcelona,27631
+2023,2011-11-19,0,2011-11-25,96307,main steet,32631,NULL,grogu,black,black,48,15,145,709.00,236.00,main steet,ic berlin,ic berlin,32631
+2023,2011-12-10,0,2011-12-16,96364,main steet,92461,NULL,bel air,tokyo tortoise,20c13,48,22,147,449.00,157.00,main steet,anne et valentin,ramassia,92461
+2023,2011-12-10,0,2011-12-16,96373,main steet,69871,NULL,smendrik,gold,gold,48,21,145,409.00,135.00,main steet,moscot,moscot,69871
+2023,2011-12-10,0,2011-12-16,96382,main steet,40936,NULL,5134,blueish purple fade,5,52,21,140,459.00,153.00,main steet,andy wolf,andy wolf,40936
+2023,2011-12-10,0,2011-12-16,96424,main steet,63901,NULL,9862,pu14k190,208pu14,52,16,135,819.00,299.00,main steet,lindberg,lindberg,63901
+2023,2011-12-10,0,2011-12-16,96430,main steet,64491,NULL,6638,c20,t804 pgt,51,20,140,759.00,265.00,main steet,lindberg,lindberg,64491
+2023,2011-12-10,0,2011-12-16,96433,main steet,25281,NULL,kimberly,gt,basic gt,54,13,135,759.00,273.00,main steet,lindberg,lindberg,25281
+2023,2011-12-10,0,2011-12-16,96436,main steet,23511,NULL,nathan,gt,basic gt,54,19,135,759.00,273.00,main steet,lindberg,lindberg,23511
+2023,2011-12-10,0,2011-12-16,96442,main steet,68131,NULL,dirk,u13 k159m,round wide u13,48,20,135,759.00,273.00,main steet,lindberg,lindberg,68131
+2023,2011-12-17,0,2011-12-23,96457,main steet,13901,NULL,m9,tortoisematte black,h31,48,27,140,619.00,220.00,main steet,anne et valentin,ramassia,13901
+2023,2011-12-17,0,2011-12-23,96475,main steet,46656,NULL,burnside,cyan fade,cyan fade,49,19,143,289.00,95.00,main steet,141 eyewear,141 eyewear,46656
+2023,2011-12-17,0,2011-12-23,96487,main steet,50731,NULL,gellert,black amber tortoise,bat,48,22,148,489.00,155.00,main steet,barton perreira,barton perreira,50731
+2023,2011-12-17,0,2011-12-23,96505,main steet,76291,NULL,nora,pinkpurple,7733,51,21,135,599.00,189.00,main steet,lafont,lafont,76291
+2023,2011-03-26,0,2011-04-01,96619,lakeside,27286,NULL,6396,silver,2936,51,19,140,209.00,75.45,lakeside,rayban,luxottica,27286
+2023,2011-02-26,0,2011-03-04,96766,main steet,92056,NULL,grand angle,pastel cowhide,5160,48,22,142,529.00,169.00,main steet,lafont,lafont,92056
+2023,2011-05-14,0,2011-05-20,96838,main steet,16571,NULL,lemtosh,matte black,matte black,46,24,145,330.00,130.00,main steet,moscot,moscot,16571
+2023,2011-05-14,0,2011-05-20,96868,main steet,37166,NULL,thorsti s,graphite,graphite,60,140,150,609.00,195.00,main steet,ic berlin,ic berlin,37166
+2023,2011-05-21,0,2011-05-27,96961,main steet,97711,NULL,cagney,matte absinthe,maa,49,19,148,489.00,155.00,main steet,barton perreira,barton perreira,97711
+2023,2011-05-21,0,2011-05-27,97000,main steet,39726,NULL,gambly,translucent hush,1705,49,26,145,439.00,158.00,main steet,thierry lasry,thierry lasry,39726
+2023,2011-08-13,0,2011-08-19,97012,main steet,19281,NULL,840 kaiwi channel,dark brown stripe,25c,65,15,123,279.00,139.50,main steet,maui jim,maui jim,19281
+2023,2011-08-20,0,2011-08-26,97180,main steet,34421,NULL,2132 nonpolarized,top matte black on crystal,6052,55,18,145,279.00,97.00,main steet,rayban,luxottica,34421
+2023,2011-09-24,0,2011-09-30,97237,main steet,64886,NULL,feist,yellow,9b04,42,22,145,539.00,192.00,main steet,anne et valentin,ramassia,64886
+2023,2011-10-01,0,2011-10-07,97255,main steet,69456,NULL,2258,6060,t78113,52,19,140,719.00,257.00,main steet,lindberg,lindberg,69456
+2023,2011-10-01,0,2011-10-07,97270,main steet,90581,NULL,lolas,rose gold,rose gold,51,16,140,279.00,85.00,main steet,141 eyewear,141 eyewear,90581
+2023,2011-10-01,0,2011-10-07,97294,main steet,97646,NULL,sa riera,green silver,grsl,49,21,148,329.00,109.00,main steet,etnia barcelona,etnia barcelona,97646
+2023,2011-11-05,0,2011-11-11,97405,main steet,90626,NULL,beauregard,red lace tort,5069t,50,16,138,429.00,135.00,main steet,lafont,lafont,90626
+2023,2011-04-02,0,2011-04-08,97543,lakeside,36411,NULL,agnes water bf966,purplerose,1433,54,16,145,569.00,180.00,lakeside,blackfin,villa veneta,36411
+2023,2011-06-25,0,2011-07-01,97582,lakeside,35246,NULL,jump,brownblue fade,5173e,52,14,137,379.00,126.00,lakeside,lafont,lafont,35246
+2023,2011-07-09,0,2011-07-15,97597,lakeside,16216,NULL,6335,matte black,2503,56,17,145,249.00,83.00,lakeside,rayban,luxottica,16216
+2023,2011-07-09,0,2011-07-15,97600,lakeside,108171,NULL,waterfront,champagne m,champagne m,51,17,141,249.00,79.00,lakeside,141 eyewear,141 eyewear,108171
+2023,2011-09-17,35,2011-09-23,97861,lakeside,55436,NULL,ch5050,taupe fade,taupe fade,55,16,145,269.00,78.00,lakeside,cole haan,altair,55436
+2023,2011-09-24,43,2011-09-30,97870,lakeside,28756,NULL,boychick,matte dark blonde,matte dark blonde,52,22,140,349.00,120.00,lakeside,moscot,moscot,28756
+2023,2011-10-22,0,2011-10-28,98008,lakeside,52511,NULL,zolman,classic havana,classic havana,42,28,145,369.00,120.00,lakeside,moscot,moscot,52511
+2023,2011-12-03,3,2011-12-09,98125,lakeside,106406,NULL,boychick,tortoise,tortoise,49,22,145,369.00,120.00,lakeside,moscot,moscot,106406
+2023,2011-12-24,0,2011-12-30,98224,lakeside,104861,NULL,marian m802,charcoal,c2,56,19,145,309.00,64.00,lakeside,private label,sho,104861
+2023,2011-12-24,0,2011-12-30,98230,lakeside,31426,NULL,7426,u9,t215u9 gc85,54,18,135,769.00,245.00,lakeside,lindberg,lindberg,31426
+2023,2011-01-01,0,2011-01-07,98263,uptown,43081,NULL,woody,matte champagnematte torasel,mcp,50,20,148,519.00,170.00,uptown,barton perreira,barton perreira,43081
+2023,2011-01-01,0,2011-01-07,98275,uptown,62191,NULL,4612,green grey,3,54,18,145,429.00,142.00,uptown,andy wolf,andy wolf,62191
+2023,2011-01-01,0,2011-01-07,98293,uptown,56696,NULL,4171 erika metal temples,trasparent blue with silver temple,65154l,54,19,145,279.00,98.50,uptown,rayban,luxottica,56696
+2023,2011-01-08,154,2011-01-14,98305,uptown,89101,NULL,boychick,matte dark blonde,matte dark blonde,52,22,140,399.00,130.00,uptown,moscot,moscot,89101
+2023,2011-01-08,0,2011-01-14,98329,uptown,92961,NULL,havane 2,black,100,52,18,145,597.00,210.00,uptown,face a face,face a face,92961
+2023,2011-01-15,0,2011-01-21,98371,uptown,89456,NULL,hood,green khaki m,green khaki m,55,18,143,289.00,95.00,uptown,141 eyewear,141 eyewear,89456
+2023,2011-03-05,0,2011-03-11,98530,uptown,19331,NULL,dice,matte black and grey 5346,468,45,19,145,614.00,225.00,uptown,theo,ramassia,19331
+2023,2011-03-05,0,2011-03-11,98539,uptown,37536,NULL,mille88,transparent graphite,7,43,26,140,513.00,180.00,uptown,theo,ramassia,37536
+2023,2011-03-05,34,2011-03-11,98551,uptown,107621,NULL,alulu 878,white tokyo tortoise,5,56,19,145,369.00,184.50,uptown,maui jim,maui jim,107621
+2023,2011-04-09,32,2011-04-15,98797,uptown,107621,NULL,alulu 878,white tokyo tortoise,5,56,19,145,369.00,184.50,uptown,maui jim,maui jim,107621
+2023,2011-06-25,51,2011-07-01,98959,uptown,103841,NULL,liquid sunshine 601,red tortoise,4,58,14,137,209.00,104.50,uptown,maui jim,maui jim,103841
+2023,2011-06-25,33,2011-07-01,98962,uptown,85636,NULL,barceloneta,olive tort,21c17,51,19,147,448.00,157.00,uptown,anne et valentin,ramassia,85636
+2023,2011-06-25,0,2011-07-01,98974,uptown,64531,NULL,liquid sunshine 601,translucent blue,38,58,14,137,209.00,104.50,uptown,maui jim,maui jim,64531
+2023,2011-07-02,0,2011-07-08,98992,uptown,72181,NULL,4753,blackgold,a,52,21,140,389.00,135.00,uptown,andy wolf,andy wolf,72181
+2023,2011-07-02,0,2011-07-08,98998,uptown,28981,NULL,lone star,black orange,bkog,56,17,148,349.00,115.00,uptown,etnia barcelona,etnia barcelona,28981
+2023,2011-07-16,177,2011-07-22,99109,uptown,48451,NULL,boychick,light grey,light grey,49,22,145,399.00,130.00,uptown,moscot,moscot,48451
+2023,2011-07-16,174,2011-07-22,99112,uptown,25021,NULL,golda,spot tortogold,spot tortogold,49,21,145,399.00,140.00,uptown,moscot,moscot,25021
+2023,2011-07-16,0,2011-07-22,99133,uptown,33646,NULL,9856,u13,k250u13,55,17,145,819.00,290.00,uptown,lindberg,lindberg,33646
+2023,2011-08-20,0,2011-08-26,99373,uptown,60226,NULL,lark,pewter,pew,50,23,140,589.00,195.00,uptown,barton perreira,barton perreira,60226
+2023,2011-08-20,203,2011-08-26,99397,uptown,44441,NULL,alika 837,tortoise w gold temples,10,49,24,145,529.00,264.50,uptown,maui jim,maui jim,44441
+2023,2011-08-20,107,2011-08-26,99406,uptown,85511,NULL,mamane 883,teal,3,55,18,140,379.00,189.50,uptown,maui jim,maui jim,85511
+2023,2011-09-03,0,2011-09-09,99484,uptown,103371,NULL,shupnick,black,black,54,19,135,349.00,164.00,uptown,enchroma,enchroma,103371
+2023,2011-01-22,0,2011-01-28,102094,main steet,49346,NULL,waterfront,champagne,champagne,51,17,141,259.00,79.00,main steet,141 eyewear,141 eyewear,49346
+2023,2011-02-19,0,2011-02-25,94372,main steet,63651,NULL,rast,graphite,graphite,51,18,145,669.00,215.00,main steet,ic berlin,ic berlin,63651
+2023,2011-02-19,176,2011-02-25,94384,main steet,68406,NULL,2132 nonpolarized,tortoise,902,52,18,135,399.00,97.00,main steet,rayban,luxottica,68406
+2023,2011-03-05,0,2011-03-11,94414,main steet,98251,NULL,remix,yellowsilver,9c41,41,25,140,609.00,215.00,main steet,anne et valentin,ramassia,98251
+2023,2011-03-05,0,2011-03-11,94417,main steet,31876,NULL,remix,graysilver,9c37,41,25,140,609.00,215.00,main steet,anne et valentin,ramassia,31876
+2023,2011-03-05,269,2011-03-11,94429,main steet,80191,NULL,2132 nonpolarized,grey stripes,6430b1,58,18,145,279.00,97.00,main steet,rayban,luxottica,80191
+2023,2011-11-05,0,2011-11-11,97483,main steet,108416,NULL,kohlmarkt 2,blue havana,blhv,59,15,150,419.00,140.00,main steet,etnia barcelona,etnia barcelona,108416
+2023,2011-11-05,0,2011-11-11,97504,main steet,40701,NULL,notebook,blackmulticolor,1094,51,17,138,439.00,135.00,main steet,lafont,lafont,40701
+2023,2011-10-22,0,2011-10-28,102580,uptown,50086,NULL,8908,transparent grey,8061,55,18,145,329.00,109.09,uptown,rayban,luxottica,50086
+2023,2011-09-24,4,2011-09-30,102586,main steet,35356,NULL,flora 2,peacock greentortoise,u136,46,19,135,539.00,192.00,main steet,anne et valentin,ramassia,35356
+2023,2011-12-24,16,2011-12-30,102595,main steet,103521,NULL,nina,matte tortoise,502s,51,16,135,199.00,36.00,main steet,private label,sho,103521
+2023,2011-01-22,460,2011-01-28,102604,uptown,104156,NULL,tottori,dark night,353,55,18,140,589.00,210.00,uptown,theo,ramassia,104156
+2023,2011-02-12,0,2011-02-18,102607,uptown,74066,NULL,6525,c07,t803u16,50,16,150,839.00,297.00,uptown,lindberg,lindberg,74066
+2023,2011-07-23,8,2011-07-29,102616,uptown,72866,NULL,frankie,olive tortoise,olive tortoise,48,22,145,379.00,125.00,uptown,moscot,moscot,72866
+2023,2011-01-22,0,2011-01-28,102625,main steet,49346,NULL,waterfront,champagne,champagne,51,17,141,259.00,79.00,main steet,141 eyewear,141 eyewear,49346
+2023,2011-05-14,0,2011-05-20,93265,uptown,31901,NULL,4776,gold,3,56,17,145,369.00,129.00,uptown,andy wolf,andy wolf,31901
+2023,2011-09-17,0,2011-09-23,93283,uptown,21776,NULL,teitur,u9k217,basicu9,49,23,145,759.00,273.00,uptown,lindberg,lindberg,21776
+2023,2011-11-26,0,2011-12-02,102157,main steet,53196,NULL,mei mei,beige bekko butterfly,beige bekko butterfly,47,18,135,289.00,89.00,main steet,141 eyewear,141 eyewear,53196
+2023,2011-07-16,0,2011-07-22,95773,main steet,54866,NULL,coco,pinkhavana,pkhv,51,16,140,369.00,120.00,main steet,etnia barcelona,etnia barcelona,54866
