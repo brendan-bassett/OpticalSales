@@ -169,7 +169,7 @@ SELECT COUNT(*) as zero_paid_multiple_items_count FROM frame_orders WHERE total_
 -- Identify the frame orders that may contain sales of multiple similar frames.
 -- --------------------------------------------------------------------------------------------------------------------
 
--- Create a temporary table for invoice items that might be duplicates
+-- Create a temporary table for invoice items that might be multiples
 
 DROP TABLE IF EXISTS ii_multiples;
 CREATE TABLE ii_multiples AS TABLE ii_frames WITH NO DATA;
@@ -1448,13 +1448,19 @@ WHERE frame_orders.frameorder_id = ii.frameorder_id
 -- Clean Up
 -- --------------------------------------------------------------------------------------------------------------------
 
---      Now that all the frame sales have been identified, drop the frame sales table.
+--      Drop the frame sales table now that all the frame sales have been identified.
 
 DROP TABLE IF EXISTS frame_sales;
+DROP TABLE IF EXISTS frame_sales_dropped;
+
+--      Remove columns that are already contained in invoices
 
 ALTER TABLE frame_orders DROP COLUMN IF EXISTS provider_id;
 ALTER TABLE frame_orders DROP COLUMN IF EXISTS service_date;
 
+--      Drop the table that is only used for sorting in this file.
+
+DROP TABLE IF EXISTS ii_multiples;
 
 -- --------------------------------------------------------------------------------------------------------------------
 --  Create save point before moving on to the next step.
@@ -1465,9 +1471,9 @@ DROP TABLE IF EXISTS save2_frame_inventory;
 DROP TABLE IF EXISTS save2_frame_orders;
 DROP TABLE IF EXISTS save2_weekly_inventory;
 
-DROP TABLE IF EXISTS employees;
-DROP TABLE IF EXISTS patients;
-DROP TABLE IF EXISTS providers;
+DROP TABLE IF EXISTS save2_employees;
+DROP TABLE IF EXISTS save2_patients;
+DROP TABLE IF EXISTS save2_providers;
 
 DROP TABLE IF EXISTS save2_ii_adhoc;
 DROP TABLE IF EXISTS save2_ii_contacts;

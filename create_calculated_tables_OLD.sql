@@ -1,8 +1,9 @@
 
 /*
 -----------------------------------------------------------------------------------------------------------------------
-        4.0 CREATE CALCULATED TABLES
-            
+        5. CREATE CALCULATED TABLES
+
+        Build meta-tables for use with PowerBI
 -----------------------------------------------------------------------------------------------------------------------
 */
 
@@ -39,9 +40,10 @@ FROM contacts_orders;
 
 INSERT INTO product_services
 SELECT post_date, product_location, insurance_name, 'Lenses'
-FROM invoiceitems_lenses
-WHERE invoiceitems_lenses.type = 'Eyeglass Lenses'
-    AND invoiceitems_lenses.paid != 0.00;
+FROM ii_lenses
+JOIN invoices
+    ON ii_lenses.invoice_id = invoices.invoice_id
+WHERE ii_lenses.paid != 0.00;
 
 INSERT INTO product_services
 SELECT service_date, location, insurance_name_primary, 'Exam'
@@ -67,18 +69,18 @@ WHERE primary_payor IS NULL;
 
 DROP TABLE IF EXISTS primary_payors;
 CREATE TABLE primary_payors (
-    insurance_name VARCHAR,
-    primary_payor VARCHAR,
+    name VARCHAR,
     item_count INTEGER
 );
 
-INSERT INTO primary_payors (insurance_name, primary_payor)
-SELECT DISTINCT insuranceprovider_new, insuranceprovider_new FROM conversion_insuranceproviders;
+
+INSERT INTO primary_payors (name)
+SELECT DISTINCT primary_payor FROM product_services;
 
 UPDATE primary_payors
 SET item_count = (SELECT COUNT(*) FROM product_services
-                    WHERE primary_payors.insurance_name = product_services.primary_payor);
+                    WHERE primary_payors.name = product_services.primary_payor);
 
 UPDATE primary_payors
-SET primary_payor = 'Other'
+SET name = 'Other'
 WHERE item_count < 5;

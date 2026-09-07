@@ -79,15 +79,19 @@ ALTER TABLE invoices ADD PRIMARY KEY (invoice_id);
 
 --  Combine invoice & invoice item information that will be needed for grouping
 
+ALTER TABLE ii_services ADD COLUMN insurance_name VARCHAR;
 ALTER TABLE ii_services ADD COLUMN location VARCHAR;
 ALTER TABLE ii_services ADD COLUMN patient_id INTEGER;
+ALTER TABLE ii_services ADD COLUMN payor_type VARCHAR;
 ALTER TABLE ii_services ADD COLUMN provider_id INTEGER;
 ALTER TABLE ii_services ADD COLUMN service_date DATE;
 
 UPDATE ii_services
-SET location = invoices.location,
+SET insurance_name = invoices.insurance_name,
+    location = invoices.location,
     service_date = invoices.service_date,
     patient_id = invoices.patient_id,
+    payor_type = invoices.payor_type,
     provider_id = invoices.provider_id
 FROM invoices
 WHERE ii_services.invoice_id = invoices.invoice_id;
@@ -419,6 +423,8 @@ SET total_price = exam_price
 -- separate out paid invoice items by patient vs insurance
 -- --------------------------------------------------------------------------------------------------------------------
 
+-- Dividing these into separate tables vastly speeds up the SUM() operations later.
+
 DROP TABLE IF EXISTS ii_exams_paid;
 DROP TABLE IF EXISTS ii_refractions_paid;
 DROP TABLE IF EXISTS ii_clfits_paid;
@@ -498,12 +504,12 @@ WHERE exams.exam_id = ii.exam_id
 UPDATE exams
 SET insurance_name_primary = insurance_name_secondary,
     insurance_name_secondary = insurance_name_primary
-WHERE insurance_name_secondary = 'Medicare';
+WHERE insurance_name_secondary = 'medicare';
 
 --  Determine which exams are private pay
 
 UPDATE exams
-SET insurance_name_primary = 'Private Pay'
+SET insurance_name_primary = 'private pay'
 WHERE insurance_name_primary IS NULL;
 
 
@@ -829,21 +835,22 @@ UPDATE exams
 SET frames_purchased = True
 FROM frame_orders
 WHERE exams.patient_id = frame_orders.patient_id
-        AND frame_orders.post_date - exams.service_date < 365;
+    AND frame_orders.post_date - exams.service_date < 365;
 
 UPDATE exams
 SET lenses_purchased = True
-FROM ii_lenses iip
-WHERE iip.type = 'Eyeglass Lenses'
-        AND exams.patient_id = iip.patient_id
-        AND iip.post_date - exams.service_date < 365;
+FROM ii_lenses ii
+JOIN invoices
+    ON ii.invoice_id = invoices.invoice_id
+WHERE exams.patient_id = invoices.patient_id
+    AND invoices.service_date - exams.service_date < 365;
         
 UPDATE exams
 SET contacts_purchased = True
 FROM contacts_orders
 WHERE exams.clfit_code IS NOT NULL
-        AND exams.patient_id = contacts_orders.patient_id
-        AND contacts_orders.date_beginning - exams.service_date < 365;
+    AND exams.patient_id = contacts_orders.patient_id
+    AND contacts_orders.date_beginning - exams.service_date < 365;
 
 
 SELECT * FROM exams LIMIT 100;
@@ -852,62 +859,109 @@ SELECT * FROM exams LIMIT 100;
 -- Clean Up
 -- --------------------------------------------------------------------------------------------------------------------
 
+-- Get rid of invoice item table that has been split into subsections (exam, refraction, etc)
+
 DROP TABLE IF EXISTS ii_services;
+
+-- Get rid of temporary tables used only in this file.
 
 DROP TABLE IF EXISTS ii_exams_paid_patient;
 DROP TABLE IF EXISTS ii_refractions_paid_patient;
 DROP TABLE IF EXISTS ii_clfits_paid_patient;
 DROP TABLE IF EXISTS ii_imaging_paid_patient;
-DROP TABLE IF EXISTS ii_otherserivces_paid_patient;
+DROP TABLE IF EXISTS ii_otherservices_paid_patient;
 
 DROP TABLE IF EXISTS ii_exams_paid_insurance;
 DROP TABLE IF EXISTS ii_refractions_paid_insurance;
 DROP TABLE IF EXISTS ii_clfits_paid_insurance;
 DROP TABLE IF EXISTS ii_imaging_paid_insurance;
-DROP TABLE IF EXISTS ii_otherserivces_paid_insurance;
+DROP TABLE IF EXISTS ii_otherservices_paid_insurance;
 
+-- Remove all the invoice item columns that are already included in corresponding invoices
+
+ALTER TABLE ii_clfits DROP COLUMN insurance_name;
+ALTER TABLE ii_clfits DROP COLUMN location;
+ALTER TABLE ii_clfits DROP COLUMN patient_id;
+ALTER TABLE ii_clfits DROP COLUMN payor_type;
+ALTER TABLE ii_clfits DROP COLUMN provider_id;
+ALTER TABLE ii_clfits DROP COLUMN service_date;
+
+ALTER TABLE ii_exams DROP COLUMN insurance_name;
 ALTER TABLE ii_exams DROP COLUMN location;
-ALTER TABLE ii_exams DROP COLUMN service_date;
 ALTER TABLE ii_exams DROP COLUMN patient_id;
+ALTER TABLE ii_exams DROP COLUMN payor_type;
 ALTER TABLE ii_exams DROP COLUMN provider_id;
+ALTER TABLE ii_exams DROP COLUMN service_date;
+
+ALTER TABLE ii_imaging DROP COLUMN insurance_name;
+ALTER TABLE ii_imaging DROP COLUMN location;
+ALTER TABLE ii_imaging DROP COLUMN patient_id;
+ALTER TABLE ii_imaging DROP COLUMN payor_type;
+ALTER TABLE ii_imaging DROP COLUMN provider_id;
+ALTER TABLE ii_imaging DROP COLUMN service_date;
+
+ALTER TABLE ii_otherservices DROP COLUMN insurance_name;
+ALTER TABLE ii_otherservices DROP COLUMN location;
+ALTER TABLE ii_otherservices DROP COLUMN patient_id;
+ALTER TABLE ii_otherservices DROP COLUMN payor_type;
+ALTER TABLE ii_otherservices DROP COLUMN provider_id;
+ALTER TABLE ii_otherservices DROP COLUMN service_date;
+
+ALTER TABLE ii_refractions DROP COLUMN insurance_name;
+ALTER TABLE ii_refractions DROP COLUMN location;
+ALTER TABLE ii_refractions DROP COLUMN patient_id;
+ALTER TABLE ii_refractions DROP COLUMN payor_type;
+ALTER TABLE ii_refractions DROP COLUMN provider_id;
+ALTER TABLE ii_refractions DROP COLUMN service_date;
 
 
 -- --------------------------------------------------------------------------------------------------------------------
 --  Create save point before moving on to the next step.
 -- --------------------------------------------------------------------------------------------------------------------
 
-DROP TABLE IF EXISTS save32_contacts_inventory;
-DROP TABLE IF EXISTS save32_contacts_orders;
-DROP TABLE IF EXISTS save32_frame_inventory;
-DROP TABLE IF EXISTS save32_frame_orders;
-DROP TABLE IF EXISTS save32_ii_contacts;
-DROP TABLE IF EXISTS save32_ii_frames;
-DROP TABLE IF EXISTS save32_ii_lenses;
-DROP TABLE IF EXISTS save32_ii_other;
-DROP TABLE IF EXISTS save32_ii_otherproducts;
-DROP TABLE IF EXISTS save32_ii_exams;
-DROP TABLE IF EXISTS save32_ii_refractions;
-DROP TABLE IF EXISTS save32_ii_clfits;
-DROP TABLE IF EXISTS save32_ii_imaging;
-DROP TABLE IF EXISTS save32_ii_otherservices;
-DROP TABLE IF EXISTS save32_invoices;
-DROP TABLE IF EXISTS save32_patients;
-DROP TABLE IF EXISTS save32_weekly_inventory;
+DROP TABLE IF EXISTS save4_contacts_inventory;
+DROP TABLE IF EXISTS save4_contacts_orders;
+DROP TABLE IF EXISTS save4_frame_inventory;
+DROP TABLE IF EXISTS save4_frame_orders;
+DROP TABLE IF EXISTS save4_weekly_inventory;
 
-CREATE TABLE save32_contacts_inventory AS TABLE contacts_inventory;
-CREATE TABLE save32_contacts_orders AS TABLE contacts_orders;
-CREATE TABLE save32_frame_inventory AS TABLE frame_inventory;
-CREATE TABLE save32_frame_orders AS TABLE frame_orders;
-CREATE TABLE save32_ii_contacts AS TABLE ii_contacts;
-CREATE TABLE save32_ii_frames AS TABLE ii_frames;
-CREATE TABLE save32_ii_lenses AS TABLE ii_lenses;
-CREATE TABLE save32_ii_other AS TABLE ii_other;
-CREATE TABLE save32_ii_otherproducts AS TABLE ii_otherproducts;
-CREATE TABLE save32_ii_exams AS TABLE ii_exams;
-CREATE TABLE save32_ii_refractions AS TABLE ii_refractions;
-CREATE TABLE save32_ii_clfits AS TABLE ii_clfits;
-CREATE TABLE save32_ii_imaging AS TABLE ii_imaging;
-CREATE TABLE save32_ii_otherservices AS TABLE ii_otherservices;
-CREATE TABLE save32_invoices AS TABLE invoices;
-CREATE TABLE save32_patients AS TABLE patients;
-CREATE TABLE save32_weekly_inventory AS TABLE weekly_inventory;
+DROP TABLE IF EXISTS save4_employees;
+DROP TABLE IF EXISTS save4_patients;
+DROP TABLE IF EXISTS save4_providers;
+
+DROP TABLE IF EXISTS save4_ii_adhoc;
+DROP TABLE IF EXISTS save4_ii_clfits;
+DROP TABLE IF EXISTS save4_ii_contacts;
+DROP TABLE IF EXISTS save4_ii_exams;
+DROP TABLE IF EXISTS save4_ii_frames;
+DROP TABLE IF EXISTS save4_ii_imaging;
+DROP TABLE IF EXISTS save4_ii_lenses;
+DROP TABLE IF EXISTS save4_ii_other;
+DROP TABLE IF EXISTS save4_ii_otherproducts;
+DROP TABLE IF EXISTS save4_ii_otherservices;
+DROP TABLE IF EXISTS save4_ii_refractions;
+DROP TABLE IF EXISTS save4_invoices;
+
+
+CREATE TABLE save4_contacts_inventory AS TABLE contacts_inventory;
+CREATE TABLE save4_contacts_orders AS TABLE contacts_orders;
+CREATE TABLE save4_frame_inventory AS TABLE frame_inventory;
+CREATE TABLE save4_frame_orders AS TABLE frame_orders;
+CREATE TABLE save4_weekly_inventory AS TABLE weekly_inventory;
+
+CREATE TABLE save4_employees AS TABLE employees;
+CREATE TABLE save4_patients AS TABLE patients;
+CREATE TABLE save4_providers AS TABLE providers;
+
+CREATE TABLE save4_ii_adhoc AS TABLE ii_adhoc;
+CREATE TABLE save4_ii_clfits AS TABLE ii_clfits;
+CREATE TABLE save4_ii_contacts AS TABLE ii_contacts;
+CREATE TABLE save4_ii_exams AS TABLE ii_exams;
+CREATE TABLE save4_ii_frames AS TABLE ii_frames;
+CREATE TABLE save4_ii_imaging AS TABLE ii_imaging;
+CREATE TABLE save4_ii_lenses AS TABLE ii_lenses;
+CREATE TABLE save4_ii_other AS TABLE ii_other;
+CREATE TABLE save4_ii_otherproducts AS TABLE ii_otherproducts;
+CREATE TABLE save4_ii_otherservices AS TABLE ii_otherservices;
+CREATE TABLE save4_ii_refractions AS TABLE ii_refractions;
+CREATE TABLE save4_invoices AS TABLE invoices;

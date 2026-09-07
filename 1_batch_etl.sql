@@ -2744,7 +2744,7 @@ VALUES ('custom clip - polar',
         nextval('inventory_id_seq'), 
         200.00, 0.00,
         'lakeside',
-        'clip on', 'clip on')
+        'clip on', 'clip on'),
 
         ('custom clip - nonpolar', 
         'unknown', 'unknown', 
@@ -3131,6 +3131,44 @@ INSERT INTO weekly_inventory (batch_name, inventory_id, location, status_date, s
 SELECT batch_name, inventory_id, location, status_date, stock, weeklyinventory_id
 FROM batch_weekly_inventory;
 
+
+-- --------------------------------------------------------------------------------------------------------------------
+--    Clean Up
+-- --------------------------------------------------------------------------------------------------------------------
+
+DROP TABLE IF EXISTS batch_frame_sales;
+DROP TABLE IF EXISTS batch_weekly_inventory;
+
+DROP TABLE IF EXISTS batch_ii_adhoc;
+DROP TABLE IF EXISTS batch_ii_contacts;
+DROP TABLE IF EXISTS batch_ii_frames;
+DROP TABLE IF EXISTS batch_ii_lenses;
+DROP TABLE IF EXISTS batch_ii_other;
+DROP TABLE IF EXISTS batch_ii_otherproducts;
+DROP TABLE IF EXISTS batch_ii_services;
+DROP TABLE IF EXISTS batch_invoices;
+
+
+DROP TABLE IF EXISTS conversion_contactsmanufacturers;
+DROP TABLE IF EXISTS conversion_contactsmodels;
+DROP TABLE IF EXISTS conversion_employees;
+DROP TABLE IF EXISTS conversion_framebrands;
+DROP TABLE IF EXISTS conversion_framemanufacturers;
+DROP TABLE IF EXISTS conversion_insuranceproviders;
+DROP TABLE IF EXISTS conversion_inventoryid;
+DROP TABLE IF EXISTS conversion_invoiceid;
+DROP TABLE IF EXISTS conversion_invoiceitemid;
+DROP TABLE IF EXISTS conversion_locations;
+DROP TABLE IF EXISTS conversion_otherproductsmodels;
+DROP TABLE IF EXISTS conversion_otherreferences;
+DROP TABLE IF EXISTS conversion_patientid;
+
+DROP TABLE IF EXISTS standardization_contactsmanufacturers;
+DROP TABLE IF EXISTS standardization_contactsmodels;
+DROP TABLE IF EXISTS standardization_framebrands;
+DROP TABLE IF EXISTS standardization_framemanufacturers;
+DROP TABLE IF EXISTS standardization_insuranceproviders;
+DROP TABLE IF EXISTS standardization_otherproductsmodels;
 
 -- --------------------------------------------------------------------------------------------------------------------
 --    Create a save point
