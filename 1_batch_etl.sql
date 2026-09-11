@@ -609,6 +609,8 @@ UPDATE batch_ii_contacts SET balance_var = REPLACE(balance_var, ',', '');
 UPDATE batch_ii_contacts SET balance = CAST(balance_var AS numeric);
 ALTER TABLE batch_ii_contacts DROP COLUMN balance_var;
 
+ALTER TABLE batch_ii_contacts DROP COLUMN product_category;
+
 
 -- Invoice Items - Glasses
 
@@ -724,6 +726,9 @@ UPDATE batch_ii_otherproducts SET balance_var = REPLACE(balance_var, '$', '');
 UPDATE batch_ii_otherproducts SET balance_var = REPLACE(balance_var, ',', '');
 UPDATE batch_ii_otherproducts SET balance = CAST(balance_var AS numeric);
 ALTER TABLE batch_ii_otherproducts DROP COLUMN balance_var;
+
+ALTER TABLE batch_ii_otherproducts DROP COLUMN brand;
+ALTER TABLE batch_ii_otherproducts DROP COLUMN manufacturer;
 
 
 -- Invoice Items - Services
@@ -1040,7 +1045,6 @@ SELECT format_string (table_name => 'batch_ii_adhoc', column_name => 'descriptio
 SELECT format_string (table_name => 'batch_ii_contacts', column_name => 'brand');
 SELECT format_string (table_name => 'batch_ii_contacts', column_name => 'manufacturer');
 SELECT format_string (table_name => 'batch_ii_contacts', column_name => 'model');
-SELECT format_string (table_name => 'batch_ii_contacts', column_name => 'product_category');
 SELECT format_string (table_name => 'batch_ii_contacts', column_name => 'product_location');
 
 SELECT format_string (table_name => 'batch_ii_glasses', column_name => 'brand');
@@ -1051,8 +1055,6 @@ SELECT format_string (table_name => 'batch_ii_glasses', column_name => 'product_
 
 SELECT format_string (table_name => 'batch_ii_other', column_name => 'description');
 
-SELECT format_string (table_name => 'batch_ii_otherproducts', column_name => 'brand');
-SELECT format_string (table_name => 'batch_ii_otherproducts', column_name => 'manufacturer');
 SELECT format_string (table_name => 'batch_ii_otherproducts', column_name => 'model');
 SELECT format_string (table_name => 'batch_ii_otherproducts', column_name => 'product_category');
 SELECT format_string (table_name => 'batch_ii_otherproducts', column_name => 'product_location');
@@ -1326,13 +1328,6 @@ ALTER TABLE batch_ii_glasses DROP COLUMN brand_old;
 
 --   Invoice Items - Other Products
 -- ---------------------------
-
-    -- Standardize Manufacturer name
-
-            -- All manufacturer names for these will be "other"
-
-UPDATE batch_ii_otherproducts
-SET Manufacturer = 'other';
 
     -- Standardize Model
 
@@ -2256,30 +2251,6 @@ WHERE product_location_old = c.location_og;
 
 ALTER TABLE batch_ii_otherproducts DROP COLUMN product_location_old;
 
-
-        -- even though these arent necessarily contacts or glasses, 
-        --      we still want to convert if there's a name match.
-
-    -- Convert Manufacturer name
-
-ALTER TABLE batch_ii_otherproducts RENAME COLUMN manufacturer TO manufacturer_old;
-ALTER TABLE batch_ii_otherproducts ADD COLUMN manufacturer VARCHAR;
-
-UPDATE batch_ii_otherproducts
-SET manufacturer = manufacturer_old;
-
-UPDATE batch_ii_otherproducts
-SET manufacturer = c.manufacturer_new
-FROM conversion_contactsmanufacturers c
-WHERE manufacturer_old = c.manufacturer_og;
-
-UPDATE batch_ii_otherproducts
-SET manufacturer = c.manufacturer_new
-FROM conversion_framemanufacturers c
-WHERE manufacturer_old = c.manufacturer_og;
-
-ALTER TABLE batch_ii_otherproducts DROP COLUMN manufacturer_old;
-
     -- Convert Model
 
 ALTER TABLE batch_ii_otherproducts RENAME COLUMN model TO model_old;
@@ -2430,9 +2401,6 @@ UPDATE batch_ii_glasses
 SET code = 'V2020'
 WHERE product_category = 'eyeglass frames';
 
-UPDATE batch_ii_otherproducts
-SET code = 'V2799'
-WHERE code IS NULL;
 
 
 -- --------------------------------------------------------------------------------------------------------------------
@@ -2478,9 +2446,7 @@ SELECT remove_proprietary (table_name => 'batch_ii_glasses', col_name => 'manufa
 SELECT remove_proprietary (table_name => 'batch_ii_glasses', col_name => 'model');
 
 SELECT remove_proprietary (table_name => 'batch_ii_other', col_name => 'description');
-                                        
-SELECT remove_proprietary (table_name => 'batch_ii_otherproducts', col_name => 'brand');
-SELECT remove_proprietary (table_name => 'batch_ii_otherproducts', col_name => 'manufacturer');
+
 SELECT remove_proprietary (table_name => 'batch_ii_otherproducts', col_name => 'model');
 
 SELECT remove_proprietary (table_name => 'batch_ii_services', col_name => 'description');
@@ -2781,6 +2747,7 @@ WHERE batch_ii_adhoc.description LIKE '%special order%'
     OR batch_ii_adhoc.description LIKE '%ship to pt%'
     OR batch_ii_adhoc.description LIKE '%shipping%';
 
+
 DELETE FROM batch_ii_adhoc
 WHERE batch_ii_adhoc.description LIKE '%special order%'
     OR batch_ii_adhoc.description LIKE '%ship to pt%'
@@ -2948,7 +2915,7 @@ ALTER TABLE batch_invoices ADD PRIMARY KEY (invoice_id);
 ALTER TABLE batch_ii_adhoc ADD PRIMARY KEY (ii_id);
 ALTER TABLE batch_ii_contacts ADD PRIMARY KEY (ii_id);
 ALTER TABLE batch_ii_frames ADD PRIMARY KEY (ii_id);
--- ALTER TABLE batch_ii_other ADD PRIMARY KEY (ii_id);
+ALTER TABLE batch_ii_other ADD PRIMARY KEY (ii_id);
 ALTER TABLE batch_ii_otherproducts ADD PRIMARY KEY (ii_id);
 ALTER TABLE batch_ii_services ADD PRIMARY KEY (ii_id);
 ALTER TABLE batch_weekly_inventory ADD PRIMARY KEY (weeklyinventory_id);
@@ -3021,7 +2988,13 @@ WHERE patients.patient_id = batch_invoices.patient_id;
 -- Manually add null patient data
 
 INSERT INTO patients
-VALUES (9999999, '1900/01/01'::DATE, 'unknown');
+VALUES (9999999, '1980/01/01'::DATE, 'unknown');
+
+-- Remove patient data from invoices
+
+ALTER TABLE batch_invoices DROP COLUMN pt_age;
+ALTER TABLE batch_invoices DROP COLUMN pt_dob;
+ALTER TABLE batch_invoices DROP COLUMN pt_gender;
 
 
 /*
@@ -3076,11 +3049,10 @@ SELECT adjustments, batch_name, code, description, discounts, employee_id, exten
 FROM batch_ii_adhoc;
 
 INSERT INTO ii_contacts (adjustments, batch_name, code, discounts, employee_id, extended_price, full_price,
-                            ii_id, invoice_id, manufacturer, model, pack_size, paid, post_date, product_category,
+                            ii_id, invoice_id, manufacturer, model, pack_size, paid, post_date,
                             product_location, qty, unit_price)
-SELECT adjustments, batch_name, code, discounts, employee_id, extended_price, full_price,
-        ii_id, invoice_id, manufacturer, model, pack_size, paid, post_date, product_category,
-        product_location, qty, unit_price
+SELECT adjustments, batch_name, code, discounts, employee_id, extended_price, full_price, ii_id, invoice_id, manufacturer, 
+        model, pack_size, paid, post_date, product_location, qty, unit_price
 FROM batch_ii_contacts;
 
 INSERT INTO ii_frames (adjustments, batch_name, brand, code, discounts, employee_id, extended_price, full_price,
@@ -3105,11 +3077,11 @@ SELECT adjustments, batch_name, code, description, discounts, employee_id, exten
         ii_id, invoice_id, paid, post_date, qty, unit_price
 FROM batch_ii_other;
 
-INSERT INTO ii_otherproducts (adjustments, batch_name, brand, code, discounts, employee_id, extended_price, full_price,
-                            ii_id, invoice_id, manufacturer, model, paid, post_date, product_category,
+INSERT INTO ii_otherproducts (adjustments, batch_name, code, discounts, employee_id, extended_price, full_price,
+                            ii_id, invoice_id, model, paid, post_date, product_category,
                             product_location, qty, unit_price)
-SELECT adjustments, batch_name, brand, code, discounts, employee_id, extended_price, full_price,
-        ii_id, invoice_id, manufacturer, model, paid, post_date, product_category,
+SELECT adjustments, batch_name, code, discounts, employee_id, extended_price, full_price,
+        ii_id, invoice_id, model, paid, post_date, product_category,
         product_location, qty, unit_price
 FROM batch_ii_otherproducts;
 
@@ -3120,11 +3092,10 @@ SELECT adjustments, code, description, discounts, employee_id, extended_price, f
 FROM batch_ii_services;
 
 INSERT INTO invoices (adjustments, balance, batch_name, discounts, insurance_name, insurance_type, invoice_id, 
-                        is_employee, location, paid_amount, patient_id, payor_type, provider_id, pt_age, pt_dob,
-                        pt_gender, service_date, subtotal, total)
+                        is_employee, location, paid_amount, patient_id, payor_type, provider_id, service_date, 
+                        subtotal, total)
 SELECT adjustments, balance, batch_name, discounts, insurance_name, insurance_type, invoice_id, 
-        is_employee, location, paid_amount, patient_id, payor_type, provider_id, pt_age, pt_dob,
-        pt_gender, service_date, subtotal, total
+        is_employee, location, paid_amount, patient_id, payor_type, provider_id, service_date, subtotal, total
 FROM batch_invoices;
 
 INSERT INTO weekly_inventory (batch_name, inventory_id, location, status_date, stock, weeklyinventory_id)

@@ -1455,6 +1455,10 @@ DROP TABLE IF EXISTS frame_sales_dropped;
 
 --      Remove columns that are already contained in invoices
 
+ALTER TABLE ii_frames DROP COLUMN IF EXISTS service_date;
+ALTER TABLE ii_frames DROP COLUMN IF EXISTS patient_id;
+ALTER TABLE ii_frames DROP COLUMN IF EXISTS payor_type;
+
 ALTER TABLE frame_orders DROP COLUMN IF EXISTS provider_id;
 ALTER TABLE frame_orders DROP COLUMN IF EXISTS service_date;
 

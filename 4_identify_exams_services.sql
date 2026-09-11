@@ -517,7 +517,7 @@ WHERE insurance_name_primary IS NULL;
 -- Determine paid amounts by payor
 -- --------------------------------------------------------------------------------------------------------------------
 
---  Private Pay
+--  private pay
 
 UPDATE exams
 SET exam_paid_patient = (SELECT SUM(ii.paid) 
@@ -582,7 +582,7 @@ SET exam_paid_insurance_primary = (SELECT SUM(ii.paid)
                                     FROM ii_exams_paid_insurance ii
                                     WHERE exams.exam_id = ii.exam_id
                                         AND exams.insurance_name_primary = ii.insurance_name)
-WHERE exams.insurance_name_primary != 'Private Pay';
+WHERE exams.insurance_name_primary != 'private pay';
 
 
 UPDATE exams
@@ -590,21 +590,21 @@ SET refraction_paid_insurance_primary = (SELECT SUM(ii.paid)
                                         FROM ii_refractions_paid_insurance ii
                                         WHERE exams.exam_id = ii.exam_id
                                             AND exams.insurance_name_primary = ii.insurance_name)
-WHERE exams.insurance_name_primary != 'Private Pay';
+WHERE exams.insurance_name_primary != 'private pay';
 
 UPDATE exams
 SET clfit_paid_insurance_primary = (SELECT SUM(ii.paid) 
                                     FROM ii_clfits_paid_insurance ii
                                     WHERE exams.exam_id = ii.exam_id
                                         AND exams.insurance_name_primary = ii.insurance_name)
-WHERE exams.insurance_name_primary != 'Private Pay';
+WHERE exams.insurance_name_primary != 'private pay';
 
 UPDATE exams
 SET imaging_paid_insurance_primary = (SELECT SUM(ii.paid) 
                                     FROM ii_imaging_paid_insurance ii
                                     WHERE exams.exam_id = ii.exam_id
                                         AND exams.insurance_name_primary = ii.insurance_name)
-WHERE exams.insurance_name_primary != 'Private Pay';
+WHERE exams.insurance_name_primary != 'private pay';
 
 UPDATE exams
 SET other_paid_insurance_primary_1 = (SELECT SUM(ii.paid) 
@@ -612,7 +612,7 @@ SET other_paid_insurance_primary_1 = (SELECT SUM(ii.paid)
                                     WHERE exams.exam_id = ii.exam_id
                                         AND exams.other_code_1 = ii.code
                                         AND exams.insurance_name_primary = ii.insurance_name)
-WHERE exams.insurance_name_primary != 'Private Pay';
+WHERE exams.insurance_name_primary != 'private pay';
 
 UPDATE exams
 SET other_paid_insurance_primary_2 = (SELECT SUM(ii.paid) 
@@ -620,7 +620,7 @@ SET other_paid_insurance_primary_2 = (SELECT SUM(ii.paid)
                                     WHERE exams.exam_id = ii.exam_id
                                         AND exams.other_code_2 = ii.code
                                         AND exams.insurance_name_primary = ii.insurance_name)
-WHERE exams.insurance_name_primary != 'Private Pay';
+WHERE exams.insurance_name_primary != 'private pay';
 
 UPDATE exams
 SET other_paid_insurance_primary_3 = (SELECT SUM(ii.paid) 
@@ -628,7 +628,7 @@ SET other_paid_insurance_primary_3 = (SELECT SUM(ii.paid)
                                     WHERE exams.exam_id = ii.exam_id
                                         AND exams.other_code_3 = ii.code
                                         AND exams.insurance_name_primary = ii.insurance_name)
-WHERE exams.insurance_name_primary != 'Private Pay';
+WHERE exams.insurance_name_primary != 'private pay';
 
 
 UPDATE exams SET exam_paid_insurance_primary = 0.00 WHERE exam_paid_insurance_primary IS NULL;
@@ -656,7 +656,7 @@ SET exam_paid_insurance_secondary = (SELECT SUM(ii.paid)
                                     FROM ii_exams_paid_insurance ii
                                     WHERE exams.exam_id = ii.exam_id
                                         AND exams.insurance_name_secondary = ii.insurance_name)
-WHERE exams.insurance_name_primary != 'Private Pay'
+WHERE exams.insurance_name_primary != 'private pay'
     AND exams.insurance_name_secondary IS NOT NULL;
 
 
@@ -665,7 +665,7 @@ SET refraction_paid_insurance_secondary = (SELECT SUM(ii.paid)
                                         FROM ii_refractions_paid_insurance ii
                                         WHERE exams.exam_id = ii.exam_id
                                             AND exams.insurance_name_secondary = ii.insurance_name)
-WHERE exams.insurance_name_primary != 'Private Pay'
+WHERE exams.insurance_name_primary != 'private pay'
     AND exams.insurance_name_secondary IS NOT NULL;
 
 UPDATE exams
@@ -673,7 +673,7 @@ SET clfit_paid_insurance_secondary = (SELECT SUM(ii.paid)
                                     FROM ii_clfits_paid_insurance ii
                                     WHERE exams.exam_id = ii.exam_id
                                         AND exams.insurance_name_secondary = ii.insurance_name)
-WHERE exams.insurance_name_primary != 'Private Pay'
+WHERE exams.insurance_name_primary != 'private pay'
     AND exams.insurance_name_secondary IS NOT NULL;
 
 UPDATE exams
@@ -681,7 +681,7 @@ SET imaging_paid_insurance_secondary = (SELECT SUM(ii.paid)
                                     FROM ii_imaging_paid_insurance ii
                                     WHERE exams.exam_id = ii.exam_id
                                         AND exams.insurance_name_secondary = ii.insurance_name)
-WHERE exams.insurance_name_primary != 'Private Pay'
+WHERE exams.insurance_name_primary != 'private pay'
     AND exams.insurance_name_secondary IS NOT NULL;
 
 UPDATE exams
@@ -690,7 +690,7 @@ SET other_paid_insurance_secondary_1 = (SELECT SUM(ii.paid)
                                     WHERE exams.exam_id = ii.exam_id
                                         AND exams.other_code_1 = ii.code
                                         AND exams.insurance_name_secondary = ii.insurance_name)
-WHERE exams.insurance_name_primary != 'Private Pay'
+WHERE exams.insurance_name_primary != 'private pay'
     AND exams.insurance_name_secondary IS NOT NULL;
 
 UPDATE exams
@@ -699,7 +699,7 @@ SET other_paid_insurance_secondary_2 = (SELECT SUM(ii.paid)
                                     WHERE exams.exam_id = ii.exam_id
                                         AND exams.other_code_2 = ii.code
                                         AND exams.insurance_name_secondary = ii.insurance_name)
-WHERE exams.insurance_name_primary != 'Private Pay'
+WHERE exams.insurance_name_primary != 'private pay'
     AND exams.insurance_name_secondary IS NOT NULL;
 
 UPDATE exams
@@ -708,7 +708,7 @@ SET other_paid_insurance_secondary_3 = (SELECT SUM(ii.paid)
                                     WHERE exams.exam_id = ii.exam_id
                                         AND exams.other_code_3 = ii.code
                                         AND exams.insurance_name_secondary = ii.insurance_name)
-WHERE exams.insurance_name_primary != 'Private Pay'
+WHERE exams.insurance_name_primary != 'private pay'
     AND exams.insurance_name_secondary IS NOT NULL;
 
 
