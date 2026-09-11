@@ -28,7 +28,7 @@ CREATE TEMPORARY TABLE batch_name (
     batch_name VARCHAR
 );
 
-INSERT INTO batch_name VALUES ('2023');     -- This must match the name of the folder the batch data is in.
+INSERT INTO batch_name VALUES ('2022');     -- This must match the name of the folder the batch data is in.
 
 
 -- --------------------------------------------------------------------------------------------------------------------
@@ -1530,11 +1530,11 @@ CREATE TABLE conversion_otherproductsmodels (
     model_new VARCHAR
 );
 			
-DROP TABLE IF EXISTS conversion_otherreferences;
-CREATE TABLE conversion_otherreferences (
+DROP TABLE IF EXISTS conversion_proprietary;
+CREATE TABLE conversion_proprietary (
 
-    other_og VARCHAR,
-    other_new VARCHAR
+    proprietary_og VARCHAR,
+    proprietary_new VARCHAR
 );
 	
 
@@ -1629,6 +1629,9 @@ SELECT load_conversion_file (file_name => 'Conversion - Locations',
 
 SELECT load_conversion_file (file_name => 'Conversion - OtherProducts-Models', 
                                         table_name => 'conversion_otherproductsmodels');
+
+SELECT load_conversion_file (file_name => 'Conversion - Proprietary', 
+                                        table_name => 'conversion_proprietary');
 
 
 -- --------------------------------------------------------------------------------------------------------------------
@@ -1800,6 +1803,9 @@ SELECT format_string (table_name => 'conversion_locations', column_name => 'loca
 
 SELECT format_string (table_name => 'conversion_otherproductsmodels', column_name => 'model_og');
 SELECT format_string (table_name => 'conversion_otherproductsmodels', column_name => 'model_new');
+
+SELECT format_string (table_name => 'conversion_proprietary', column_name => 'proprietary_og');
+SELECT format_string (table_name => 'conversion_proprietary', column_name => 'proprietary_new');
 
 
 -- --------------------------------------------------------------------------------------------------------------------
@@ -2417,17 +2423,11 @@ CREATE OR REPLACE FUNCTION remove_proprietary (table_name VARCHAR, col_name VARC
     $$
 
     DECLARE
-        s TEXT;
 
     BEGIN
 
-        EXECUTE  format('UPDATE %1$I SET %2$I = REPLACE(%2$I, ''optique of denver'', ''house brand'');', table_name, col_name);
-        EXECUTE  format('UPDATE %1$I SET %2$I = REPLACE(%2$I, ''optique'', ''house brand'');', table_name, col_name);
-        EXECUTE  format('UPDATE %1$I SET %2$I = REPLACE(%2$I, ''parker optical'', ''house brand'');', table_name, col_name);
-        EXECUTE  format('UPDATE %1$I SET %2$I = REPLACE(%2$I, ''parker'', ''house brand'');', table_name, col_name);
-
-        EXECUTE  format('UPDATE %1$I SET %2$I = REPLACE(%2$I, ''denver'', ''local'');', table_name, col_name);
-        EXECUTE  format('UPDATE %1$I SET %2$I = REPLACE(%2$I, ''colorado'', ''regional'');', table_name, col_name);
+        EXECUTE  format('UPDATE %1$I SET %2$I = proprietary_new FROM conversion_proprietary WHERE %2$I = proprietary_og;', 
+                        table_name, col_name);
 
         RETURN FORMAT('table_name %s, col_name %s', table_name, col_name);
 
