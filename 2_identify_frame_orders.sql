@@ -169,10 +169,15 @@ SELECT COUNT(*) as zero_paid_multiple_items_count FROM frame_orders WHERE total_
 -- Identify the frame orders that may contain sales of multiple similar frames.
 -- --------------------------------------------------------------------------------------------------------------------
 
--- Create a temporary table for invoice items that might be multiples
+-- Create a temporary table for invoice items that might be multiples, 
+--      meaning they might be multiple invoice items representing multiple frame orders, 
+--      which are currently grouped into one single frame order and need to be separated
 
 DROP TABLE IF EXISTS ii_multiples;
 CREATE TABLE ii_multiples AS TABLE ii_frames WITH NO DATA;
+
+--  Any frame order where the total paid is greater than the unit price is a good indication it has multiple 
+--      invoice items that need to be split up. Create a list of all of these possible invoice items.
 
 INSERT INTO ii_multiples
 SELECT ii.* 
@@ -187,6 +192,9 @@ ORDER BY fo.frameorder_id;
 DELETE FROM ii_multiples
 WHERE paid = 0;
 
+
+--  From this lists of invoice items we will collect all the distinct frame orders and count the number 
+--      of invoice items attached to each one. This will affect how we choose to divide the invoice items later on.
 
 DROP TABLE IF EXISTS multi_count;
 CREATE TABLE multi_count (
@@ -212,7 +220,8 @@ SET total_paid = frame_orders.total_paid,
 FROM frame_orders
 WHERE multi_count.frameorder_id = frame_orders.frameorder_id;
 
-    -- The remaining orders where paid > price are mostly non-rx with tax. Remove them from the multiples list.
+    -- The remaining orders with only one invoice item where paid > price are mostly non-rx with tax. 
+    -- Remove them from the multiples list.
 
 DELETE FROM ii_multiples
 USING fo_ii_ids
@@ -352,7 +361,9 @@ FROM ii_multiples iim
 JOIN fo_ii_ids
     ON iim.ii_id = fo_ii_ids.ii_id
 JOIN multi_count
-ON multi_count.item_count = 3
+ON multi_count.frameorder_id = fo_ii_ids.frameorder_id
+    AND iim.ii_id = multi_count.ii_id2
+    AND multi_count.item_count = 3
     AND multi_count.ii_id3 IS NOT NULL;
     
 INSERT INTO frame_orders
@@ -361,7 +372,9 @@ FROM ii_multiples iim
 JOIN fo_ii_ids
     ON iim.ii_id = fo_ii_ids.ii_id
 JOIN multi_count
-ON multi_count.item_count = 3
+ON multi_count.frameorder_id = fo_ii_ids.frameorder_id
+    AND iim.ii_id = multi_count.ii_id3
+    AND multi_count.item_count = 3
     AND multi_count.ii_id3 IS NOT NULL;
 
 
@@ -371,7 +384,7 @@ FROM multi_count
 WHERE fo_ii_ids.frameorder_id = multi_count.frameorder_id
     AND multi_count.item_count = 3
     AND multi_count.ii_id3 IS NOT NULL
-    AND fo_ii_ids.ii_id = multi_count.ii_id1;
+    AND fo_ii_ids.ii_id = multi_count.ii_id2;
 
 UPDATE fo_ii_ids
 SET frameorder_id = frameorder_id_new2
@@ -379,9 +392,10 @@ FROM multi_count
 WHERE fo_ii_ids.frameorder_id = multi_count.frameorder_id
     AND multi_count.item_count = 3
     AND multi_count.ii_id3 IS NOT NULL
-    AND fo_ii_ids.ii_id = multi_count.ii_id2;
+    AND fo_ii_ids.ii_id = multi_count.ii_id3;
 
--- We will refresh the frame_orders list at the end of sorting everything in multi_count. It's just easier.
+-- We will refresh the total paid amounts and such in frame_orders at the end of sorting everything in multi_count. 
+--      It's just easier. For now we created the new frame orders and linked the correct invoice items to them.
 
 DELETE FROM multi_count
 WHERE multi_count.item_count = 3
@@ -691,7 +705,7 @@ CREATE OR REPLACE FUNCTION pair_orders_sales (iterator SMALLINT)
             WHERE fsm.framesale_id IS NULL
                 OR fsm.frameorder_id IS NULL;
 
-            RAISE INFO 'iterator: %      matches: % ', iterator::VARCHAR, (SELECT COUNT(*)::VARCHAR FROM frame_sales_multi);
+            RAISE INFO 'iterator countdown: %      remaining to be matched: %', iterator::VARCHAR, (SELECT COUNT(*)::VARCHAR FROM frame_sales_multi);
 
             iterator := iterator - 1;
 

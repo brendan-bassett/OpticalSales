@@ -859,9 +859,7 @@ SELECT * FROM exams LIMIT 100;
 -- Clean Up
 -- --------------------------------------------------------------------------------------------------------------------
 
--- Get rid of invoice item table that has been split into subsections (exam, refraction, etc)
-
-DROP TABLE IF EXISTS ii_services;
+--      DO NOT get rid of the services table because new batches need to be merged into it.
 
 -- Get rid of temporary tables used only in this file.
 

@@ -18,7 +18,6 @@
 -----------------------------------------------------------------------------------------------------------------------
 */
 
-
 -- --------------------------------------------------------------------------------------------------------------------
 --   Declare Batch Variables
 -- --------------------------------------------------------------------------------------------------------------------
@@ -28,8 +27,9 @@ CREATE TEMPORARY TABLE batch_name (
     batch_name VARCHAR
 );
 
-INSERT INTO batch_name VALUES ('2022');     -- This must match the name of the folder the batch data is in.
+INSERT INTO batch_name VALUES ('2023');     -- This must match the name of the folder the batch data is in.
 
+SELECT * FROM batch_name;
 
 -- --------------------------------------------------------------------------------------------------------------------
 --   Create static tables
@@ -52,6 +52,7 @@ CREATE TABLE frame_inventory (
     location VARCHAR,
     manufacturer VARCHAR,
     brand VARCHAR,
+    collection VARCHAR,
     model VARCHAR,
     color VARCHAR,
     color_code VARCHAR,
@@ -59,9 +60,12 @@ CREATE TABLE frame_inventory (
     bridge REAL,
     temple REAL,
     inventory_id INTEGER,
+    description VARCHAR,
+    upc VARCHAR,
     sku VARCHAR,
     retail VARCHAR,
-    wholesale VARCHAR
+    wholesale VARCHAR,
+    stock SMALLINT
 );
 
 	
@@ -427,7 +431,7 @@ SELECT  load_batch_file (batch_name => (SELECT * FROM batch_name),
 
 --  Contacts Inventory
 
-        -- no conversion needed
+        -- no configuration needed
 
 --  Frame Inventory
 
@@ -460,7 +464,10 @@ UPDATE frame_inventory SET wholesale_var = REPLACE(wholesale_var, ',', '');
 UPDATE frame_inventory SET wholesale = CAST(wholesale_var AS numeric);
 ALTER TABLE frame_inventory DROP COLUMN wholesale_var;
 
+ALTER TABLE frame_inventory DROP COLUMN description;
+ALTER TABLE frame_inventory DROP COLUMN upc;
 ALTER TABLE frame_inventory DROP COLUMN sku;
+ALTER TABLE frame_inventory DROP COLUMN stock;
 
 
 --  BATCH TABLES
@@ -532,6 +539,18 @@ UPDATE batch_frame_sales SET avg_age_var = REPLACE(avg_age_var, ',', '');
 UPDATE batch_frame_sales SET avg_age_var = REPLACE(avg_age_var, '.00', '');
 UPDATE batch_frame_sales SET avg_age = CAST(avg_age_var AS real);
 ALTER TABLE batch_frame_sales DROP COLUMN avg_age_var;
+
+--      Drop all unnecessary columns already contained in frame_inventory
+
+ALTER TABLE batch_frame_sales DROP COLUMN manufacturer;
+ALTER TABLE batch_frame_sales DROP COLUMN retail;
+ALTER TABLE batch_frame_sales DROP COLUMN wholesale;
+ALTER TABLE batch_frame_sales DROP COLUMN model;
+ALTER TABLE batch_frame_sales DROP COLUMN color;
+ALTER TABLE batch_frame_sales DROP COLUMN color_code;
+ALTER TABLE batch_frame_sales DROP COLUMN eye;
+ALTER TABLE batch_frame_sales DROP COLUMN bridge;
+ALTER TABLE batch_frame_sales DROP COLUMN temple;
 
 
 -- Invoice Items - Adhoc
@@ -648,8 +667,6 @@ UPDATE batch_ii_glasses SET balance_var = REPLACE(balance_var, '$', '');
 UPDATE batch_ii_glasses SET balance_var = REPLACE(balance_var, ',', '');
 UPDATE batch_ii_glasses SET balance = CAST(balance_var AS numeric);
 ALTER TABLE batch_ii_glasses DROP COLUMN balance_var;
-
-ALTER TABLE batch_ii_glasses DROP COLUMN collection;
 
 
 -- Invoice Items - Other
@@ -854,11 +871,25 @@ UPDATE batch_weekly_inventory SET wholesale_var = REPLACE(wholesale_var, ',', ''
 UPDATE batch_weekly_inventory SET wholesale = CAST(wholesale_var AS numeric);
 ALTER TABLE batch_weekly_inventory DROP COLUMN wholesale_var;
 
+-- Drop all unnecessary columns already contained in frame_inventory
+
+ALTER TABLE batch_weekly_inventory DROP COLUMN manufacturer;
+ALTER TABLE batch_weekly_inventory DROP COLUMN brand;
 ALTER TABLE batch_weekly_inventory DROP COLUMN collection;
+ALTER TABLE batch_weekly_inventory DROP COLUMN model;
+ALTER TABLE batch_weekly_inventory DROP COLUMN color;
+ALTER TABLE batch_weekly_inventory DROP COLUMN color_code;
+ALTER TABLE batch_weekly_inventory DROP COLUMN eye;
+ALTER TABLE batch_weekly_inventory DROP COLUMN bridge;
+ALTER TABLE batch_weekly_inventory DROP COLUMN temple;
 ALTER TABLE batch_weekly_inventory DROP COLUMN description;
 ALTER TABLE batch_weekly_inventory DROP COLUMN upc;
 ALTER TABLE batch_weekly_inventory DROP COLUMN sku;
+ALTER TABLE batch_weekly_inventory DROP COLUMN retail;
+ALTER TABLE batch_weekly_inventory DROP COLUMN wholesale;
 ALTER TABLE batch_weekly_inventory DROP COLUMN blank_col;
+
+ALTER TABLE batch_weekly_inventory RENAME COLUMN post_date TO status_date;
 
 
 
@@ -870,8 +901,6 @@ ALTER TABLE batch_weekly_inventory DROP COLUMN blank_col;
 
 -----------------------------------------------------------------------------------------------------------------------
 */
-
-
     
 -- --------------------------------------------------------------------------------------------------------------------
 --   Create the tables
@@ -912,11 +941,34 @@ CREATE TABLE standardization_framemanufacturers (
     brand VARCHAR
 );
 
+DROP TABLE IF EXISTS standardization_framemodels;
+CREATE TABLE standardization_framemodels (
+
+    collection VARCHAR,
+    brand_new VARCHAR,
+    model_og VARCHAR,
+    model_new VARCHAR,
+    sun BOOLEAN
+);
+
 DROP TABLE IF EXISTS standardization_insuranceproviders;
 CREATE TABLE standardization_insuranceproviders (
 
     insuranceprovider_og VARCHAR,
     insuranceprovider_new VARCHAR
+);
+
+DROP TABLE IF EXISTS standardization_lenses;
+CREATE TABLE standardization_lenses (
+
+    model_og VARCHAR,
+    model_new VARCHAR,
+    qty_per SMALLINT,
+    tier VARCHAR,
+    blf BOOLEAN DEFAULT FALSE,
+    sun BOOLEAN DEFAULT FALSE,
+    proprietary_rx BOOLEAN DEFAULT FALSE,
+    code VARCHAR
 );
 
 DROP TABLE IF EXISTS standardization_otherproductsmodels;
@@ -945,8 +997,6 @@ CREATE OR REPLACE FUNCTION load_standardization_file (file_name VARCHAR, table_n
         s TEXT;
 
     BEGIN
-
-
 
         s :=  format('TRUNCATE %1$I', table_name);
 
@@ -978,9 +1028,15 @@ SELECT  load_standardization_file (file_name => 'standardization - Frame-Brands'
 SELECT  load_standardization_file (file_name => 'standardization - Frame-Manufacturers', 
                                         table_name => 'standardization_framemanufacturers');
                                         
+SELECT  load_standardization_file (file_name => 'standardization - Frame-Models', 
+                                        table_name => 'standardization_framemodels');
+                                        
 SELECT  load_standardization_file (file_name => 'standardization - Insurance-Providers', 
                                         table_name => 'standardization_insuranceproviders');
-                                        
+                                           
+SELECT  load_standardization_file (file_name => 'standardization - Lenses', 
+                                        table_name => 'standardization_lenses');
+                                       
 SELECT  load_standardization_file (file_name => 'standardization - OtherProducts-Models', 
                                         table_name => 'standardization_otherproductsmodels');
 
@@ -1003,9 +1059,16 @@ CREATE OR REPLACE FUNCTION format_string (table_name VARCHAR, column_name VARCHA
 
     BEGIN
 
-            -- remove all non-alphanumeric characters, but keep spaces
+            -- convert all hyphens and slashes to spaces
 
-        EXECUTE format('UPDATE %1$I SET %2$I = REGEXP_REPLACE(%2$I, ''[^a-zA-Z0-9 ]+'', '''', ''g'');', 
+        EXECUTE format('UPDATE %1$I SET %2$I = REGEXP_REPLACE(%2$I, ''[/-]+'', '' '', ''g'');', 
+                    table_name,
+                    column_name);
+                    
+            -- remove all remaining non-alphanumeric characters, but keep spaces and @ symbols
+            --                 (@ symbols are used for filling in frame brands from standardization_framemanufacturers)
+
+        EXECUTE format('UPDATE %1$I SET %2$I = REGEXP_REPLACE(%2$I, ''[^a-zA-Z0-9 @]+'', '''', ''g'');', 
                     table_name,
                     column_name);
                     
@@ -1018,6 +1081,12 @@ CREATE OR REPLACE FUNCTION format_string (table_name VARCHAR, column_name VARCHA
             -- trim extra spaces off front and end
 
         EXECUTE format('UPDATE %1$I SET %2$I = TRIM(%2$I);', 
+                    table_name,
+                    column_name);
+
+            -- remove all tripled spaces
+
+        EXECUTE format('UPDATE %1$I SET %2$I = REGEXP_REPLACE(%2$I, ''   '', '' '', ''g'');', 
                     table_name,
                     column_name);
 
@@ -1034,11 +1103,8 @@ CREATE OR REPLACE FUNCTION format_string (table_name VARCHAR, column_name VARCHA
 
 $$;
 
-SELECT format_string (table_name => 'batch_frame_sales', column_name => 'color');
-SELECT format_string (table_name => 'batch_frame_sales', column_name => 'color_code');
+
 SELECT format_string (table_name => 'batch_frame_sales', column_name => 'location');
-SELECT format_string (table_name => 'batch_frame_sales', column_name => 'manufacturer');
-SELECT format_string (table_name => 'batch_frame_sales', column_name => 'model');
 
 SELECT format_string (table_name => 'batch_ii_adhoc', column_name => 'description');
 
@@ -1049,6 +1115,7 @@ SELECT format_string (table_name => 'batch_ii_contacts', column_name => 'product
 
 SELECT format_string (table_name => 'batch_ii_glasses', column_name => 'brand');
 SELECT format_string (table_name => 'batch_ii_glasses', column_name => 'manufacturer');
+SELECT format_string (table_name => 'batch_ii_glasses', column_name => 'collection');
 SELECT format_string (table_name => 'batch_ii_glasses', column_name => 'model');
 SELECT format_string (table_name => 'batch_ii_glasses', column_name => 'product_category');
 SELECT format_string (table_name => 'batch_ii_glasses', column_name => 'product_location');
@@ -1061,16 +1128,20 @@ SELECT format_string (table_name => 'batch_ii_otherproducts', column_name => 'pr
 
 SELECT format_string (table_name => 'batch_ii_services', column_name => 'description');
 
+SELECT format_string (table_name => 'batch_weekly_inventory', column_name => 'location');
+
 SELECT format_string (table_name => 'batch_invoices', column_name => 'insurance_name');
 SELECT format_string (table_name => 'batch_invoices', column_name => 'insurance_type');
 SELECT format_string (table_name => 'batch_invoices', column_name => 'location');
 SELECT format_string (table_name => 'batch_invoices', column_name => 'payor_type');
+
 
 SELECT format_string (table_name => 'contacts_inventory', column_name => 'category');
 SELECT format_string (table_name => 'contacts_inventory', column_name => 'modality');
 SELECT format_string (table_name => 'contacts_inventory', column_name => 'model');
 
 SELECT format_string (table_name => 'frame_inventory', column_name => 'brand');
+SELECT format_string (table_name => 'frame_inventory', column_name => 'collection');
 SELECT format_string (table_name => 'frame_inventory', column_name => 'color');
 SELECT format_string (table_name => 'frame_inventory', column_name => 'color_code');
 SELECT format_string (table_name => 'frame_inventory', column_name => 'location');
@@ -1096,17 +1167,56 @@ SELECT format_string (table_name => 'standardization_framemanufacturers', column
 SELECT format_string (table_name => 'standardization_framemanufacturers', column_name => 'manufacturer_new');
 SELECT format_string (table_name => 'standardization_framemanufacturers', column_name => 'brand');
 
+SELECT format_string (table_name => 'standardization_framemodels', column_name => 'brand_new');
+SELECT format_string (table_name => 'standardization_framemodels', column_name => 'collection');
+SELECT format_string (table_name => 'standardization_framemodels', column_name => 'model_og');
+SELECT format_string (table_name => 'standardization_framemodels', column_name => 'model_new');
+
 SELECT format_string (table_name => 'standardization_insuranceproviders', column_name => 'insuranceprovider_og');
 SELECT format_string (table_name => 'standardization_insuranceproviders', column_name => 'insuranceprovider_new');
+
+SELECT format_string (table_name => 'standardization_lenses', column_name => 'model_og');
+SELECT format_string (table_name => 'standardization_lenses', column_name => 'model_new');
+SELECT format_string (table_name => 'standardization_lenses', column_name => 'tier');
 
 SELECT format_string (table_name => 'standardization_otherproductsmodels', column_name => 'model_og');
 SELECT format_string (table_name => 'standardization_otherproductsmodels', column_name => 'model_new');
 
 
 -- --------------------------------------------------------------------------------------------------------------------
---   Show, Then Rename Non-Matching Values
+-- Separate the invoice items for frames and lenses.
 -- --------------------------------------------------------------------------------------------------------------------
-	
+
+--      *** DO NOT MOVE *** this step needs to happen after "Format string ..."
+--                                                  and before "Show, Then Rename Non-Matching Values"
+
+DROP TABLE IF EXISTS batch_ii_frames;
+CREATE TABLE batch_ii_frames AS TABLE batch_ii_glasses WITH NO DATA;
+
+INSERT INTO batch_ii_frames
+SELECT * FROM batch_ii_glasses
+WHERE product_category = 'eyeglass frames';
+
+
+DROP TABLE IF EXISTS batch_ii_lenses;
+CREATE TABLE batch_ii_lenses AS TABLE batch_ii_glasses WITH NO DATA;
+
+INSERT INTO batch_ii_lenses
+SELECT * FROM batch_ii_glasses
+WHERE product_category = 'eyeglass lenses'
+    OR product_category = 'eyeglass lens treatments';
+    
+
+DROP TABLE IF EXISTS batch_ii_glasses;
+ALTER TABLE batch_ii_frames DROP COLUMN product_category;
+
+
+-- --------------------------------------------------------------------------------------------------------------------
+--   Show, Then Rename Non-Matching Values (PHASE 1)
+-- --------------------------------------------------------------------------------------------------------------------
+
+--      MUST BE SHOWN BEFORE ACTUAL STANDARDIZATION	
+
     -- Contacts Manufacturers
 
 SELECT manufacturer AS "Contacts Manufacturer Standardization Mismatch", COUNT(manufacturer) AS count 
@@ -1131,33 +1241,68 @@ UPDATE batch_ii_contacts
 SET model = 'other'
 WHERE model NOT IN (SELECT model_og FROM standardization_contactsmodels);
 
-    -- Frame Brands
+    -- Frame Brands (Invoice Item)
 
-SELECT brand AS "Frame Brand Standardization Mismatch", COUNT(brand) AS count 
-FROM batch_ii_glasses
-WHERE product_category = 'Eyeglass Frames'
-    AND brand NOT IN (SELECT brandname_og FROM standardization_framebrands)
+SELECT brand AS "Frame Brand (I-I) Standardization Mismatch", COUNT(brand) AS count 
+FROM batch_ii_frames
+WHERE brand NOT IN (SELECT brandname_og FROM standardization_framebrands)
 GROUP BY brand
 ORDER BY count DESC;
 
-UPDATE batch_ii_glasses 
+UPDATE batch_ii_frames
 SET brand = 'other'
-WHERE product_category = 'Eyeglass Frames'
-    AND brand NOT IN (SELECT brandname_og FROM standardization_framebrands);
+WHERE brand NOT IN (SELECT brandname_og FROM standardization_framebrands);
 
-    -- Frame Manufacturers
+    -- Frame Brands (Inventory)
 
-SELECT manufacturer AS "Frame Manufacturer Standardization Mismatch", COUNT(manufacturer) AS count 
-FROM batch_ii_glasses
-WHERE product_category = 'Eyeglass Frames'
-    AND manufacturer NOT IN (SELECT manufacturer_og FROM standardization_framemanufacturers)
+SELECT brand AS "Frame Brand (Inventory) Standardization Mismatch", COUNT(brand) AS count 
+FROM frame_inventory
+WHERE brand NOT IN (SELECT brandname_og FROM standardization_framebrands)
+GROUP BY brand
+ORDER BY count DESC;
+
+UPDATE frame_inventory
+SET brand = 'other'
+WHERE brand NOT IN (SELECT brandname_og FROM standardization_framebrands);
+
+    -- Frame Manufacturers (Invoice Item)
+
+SELECT manufacturer AS "Frame Manufacturer (I-I) Standardization Mismatch", COUNT(manufacturer) AS count 
+FROM batch_ii_frames
+WHERE manufacturer NOT IN (SELECT manufacturer_og FROM standardization_framemanufacturers)
 GROUP BY manufacturer
 ORDER BY count DESC;
 
-UPDATE batch_ii_glasses 
+UPDATE batch_ii_frames 
 SET manufacturer = 'other'
-WHERE product_category = 'Eyeglass Frames'
-    AND manufacturer NOT IN (SELECT manufacturer_og FROM standardization_framemanufacturers);
+WHERE manufacturer NOT IN (SELECT manufacturer_og FROM standardization_framemanufacturers);
+
+    -- Frame Manufacturers (Inventory)
+
+SELECT manufacturer AS "Frame Manufacturer (Inventory) Standardization Mismatch", COUNT(manufacturer) AS count 
+FROM frame_inventory
+WHERE manufacturer NOT IN (SELECT manufacturer_og FROM standardization_framemanufacturers)
+GROUP BY manufacturer
+ORDER BY count DESC;
+
+UPDATE frame_inventory 
+SET manufacturer = 'other'
+WHERE manufacturer NOT IN (SELECT manufacturer_og FROM standardization_framemanufacturers);
+
+    -- Frame Models (Invoice Items)     will be handled in second phase, after manufacturer and brand conversion
+    -- Frame Models (Frame Inventory)     will be handled in second phase, after manufacturer and brand conversion
+
+    -- Glasses Lenses
+
+SELECT model AS "Glasses Lenses Standardization Mismatch", COUNT(model) AS count 
+FROM batch_ii_lenses
+WHERE model NOT IN (SELECT model_og FROM standardization_lenses)
+GROUP BY model
+ORDER BY count DESC;
+
+UPDATE batch_ii_lenses 
+SET model = 'other'
+WHERE model NOT IN (SELECT model_og FROM standardization_lenses);
 
     -- Insurance Providers
 
@@ -1185,7 +1330,7 @@ WHERE model NOT IN (SELECT model_og FROM standardization_otherproductsmodels);
 
 
 -- --------------------------------------------------------------------------------------------------------------------
---   Standardize Source Data
+--   Standardize Source Data (PHASE 1)
 -- --------------------------------------------------------------------------------------------------------------------
 	
 --   Frame Inventory
@@ -1197,11 +1342,13 @@ ALTER TABLE frame_inventory RENAME COLUMN brand TO brand_old;
 ALTER TABLE frame_inventory ADD COLUMN brand VARCHAR;
 
 UPDATE frame_inventory
-SET brand = c.brandname_new
-FROM standardization_framebrands c
-WHERE brand_old = c.brandname_og;
+SET brand = s.brandname_new
+FROM standardization_framebrands s
+WHERE brand_old = s.brandname_og;
 
 ALTER TABLE frame_inventory DROP COLUMN brand_old;
+
+--          this leaves some frame brands blank. We ill fill this in with manufacturers
 
     -- Standardize Frame Manufacturer
 
@@ -1209,27 +1356,22 @@ ALTER TABLE frame_inventory RENAME COLUMN manufacturer TO manufacturer_old;
 ALTER TABLE frame_inventory ADD COLUMN manufacturer VARCHAR;
 
 UPDATE frame_inventory
-SET manufacturer = c.manufacturer_new
-FROM standardization_framemanufacturers c
-WHERE manufacturer_old = c.manufacturer_og;
+SET manufacturer = s.manufacturer_new
+FROM standardization_framemanufacturers s
+WHERE frame_inventory.brand IS NOT NULL
+    AND manufacturer_old = s.manufacturer_og;
+
+UPDATE frame_inventory
+SET manufacturer = s.manufacturer_new,
+    brand = s.brand
+FROM standardization_framemanufacturers s
+WHERE frame_inventory.brand IS NULL
+    AND manufacturer_old = s.manufacturer_og;
 
 ALTER TABLE frame_inventory DROP COLUMN manufacturer_old;
 
-
 --   Frame Sales
 -- ---------------------------
-
---      Drop all unnecessary columns already contained in frame_inventory
-
-ALTER TABLE batch_frame_sales DROP COLUMN manufacturer;
-ALTER TABLE batch_frame_sales DROP COLUMN retail;
-ALTER TABLE batch_frame_sales DROP COLUMN wholesale;
-ALTER TABLE batch_frame_sales DROP COLUMN model;
-ALTER TABLE batch_frame_sales DROP COLUMN color;
-ALTER TABLE batch_frame_sales DROP COLUMN color_code;
-ALTER TABLE batch_frame_sales DROP COLUMN eye;
-ALTER TABLE batch_frame_sales DROP COLUMN bridge;
-ALTER TABLE batch_frame_sales DROP COLUMN temple;
 
 --      Diferentiate between start & end date for each segment.
 
@@ -1249,9 +1391,9 @@ ALTER TABLE batch_invoices RENAME COLUMN insurance_name TO insurance_name_old;
 ALTER TABLE batch_invoices ADD COLUMN insurance_name VARCHAR;
 
 UPDATE batch_invoices
-SET insurance_name = c.insuranceprovider_new
-FROM standardization_insuranceproviders c
-WHERE insurance_name_old = c.insuranceprovider_og;
+SET insurance_name = s.insuranceprovider_new
+FROM standardization_insuranceproviders s
+WHERE insurance_name_old = s.insuranceprovider_og;
 
 ALTER TABLE batch_invoices DROP COLUMN insurance_name_old;
 
@@ -1268,9 +1410,9 @@ UPDATE batch_ii_contacts
 SET manufacturer = manufacturer_old;
 
 UPDATE batch_ii_contacts
-SET manufacturer = c.manufacturer_new
-FROM standardization_contactsmanufacturers c
-WHERE manufacturer_old = c.manufacturer_og;
+SET manufacturer = s.manufacturer_new
+FROM standardization_contactsmanufacturers s
+WHERE manufacturer_old = s.manufacturer_og;
 
 ALTER TABLE batch_ii_contacts DROP COLUMN manufacturer_old;
 
@@ -1283,10 +1425,10 @@ ALTER TABLE batch_ii_contacts ADD COLUMN model VARCHAR;
 ALTER TABLE batch_ii_contacts ADD COLUMN pack_size SMALLINT;
 
 UPDATE batch_ii_contacts
-SET model = c.model_new,
-    pack_size = c.pack_size
-FROM standardization_contactsmodels c
-WHERE model_old = c.model_og;
+SET model = s.model_new,
+    pack_size = s.pack_size
+FROM standardization_contactsmodels s
+WHERE model_old = s.model_og;
 
 ALTER TABLE batch_ii_contacts DROP COLUMN model_old;
 
@@ -1295,35 +1437,86 @@ ALTER TABLE batch_ii_contacts DROP COLUMN model_old;
 ALTER TABLE batch_ii_contacts DROP COLUMN brand;
 
 
---   Invoice Items - Glasses
+--   Invoice Items - Frames
 -- ---------------------------
-
-    -- Standardize Manufacturer name
-
-ALTER TABLE batch_ii_glasses RENAME COLUMN manufacturer TO manufacturer_old;
-ALTER TABLE batch_ii_glasses ADD COLUMN manufacturer VARCHAR;
-
-UPDATE batch_ii_glasses
-SET manufacturer = manufacturer_old;
-
-UPDATE batch_ii_glasses
-SET manufacturer = c.manufacturer_new
-FROM standardization_framemanufacturers c
-WHERE manufacturer_old = c.manufacturer_og;
-
-ALTER TABLE batch_ii_glasses DROP COLUMN manufacturer_old;
 
     -- Standardize Brand name
 
-ALTER TABLE batch_ii_glasses RENAME COLUMN brand TO brand_old;
-ALTER TABLE batch_ii_glasses ADD COLUMN brand VARCHAR;
+ALTER TABLE batch_ii_frames RENAME COLUMN brand TO brand_old;
+ALTER TABLE batch_ii_frames ADD COLUMN brand VARCHAR;
 
-UPDATE batch_ii_glasses
-SET brand = c.brandname_new
-FROM standardization_framebrands c
-WHERE brand_old = c.brandname_og;
+UPDATE batch_ii_frames
+SET brand = s.brandname_new
+FROM standardization_framebrands s
+WHERE brand_old = s.brandname_og;
 
-ALTER TABLE batch_ii_glasses DROP COLUMN brand_old;
+ALTER TABLE batch_ii_frames DROP COLUMN brand_old;
+
+--          this leaves some frame brands blank. We ill fill this in with manufacturers
+
+    -- Standardize Manufacturer name
+
+ALTER TABLE batch_ii_frames RENAME COLUMN manufacturer TO manufacturer_old;
+ALTER TABLE batch_ii_frames ADD COLUMN manufacturer VARCHAR;
+
+UPDATE batch_ii_frames
+SET manufacturer = manufacturer_old;
+
+UPDATE batch_ii_frames
+SET manufacturer = s.manufacturer_new
+FROM standardization_framemanufacturers s
+WHERE batch_ii_frames.brand IS NOT NULL
+    AND manufacturer_old = s.manufacturer_og;
+
+UPDATE batch_ii_frames
+SET manufacturer = s.manufacturer_new,
+    brand = s.brand
+FROM standardization_framemanufacturers s
+WHERE batch_ii_frames.brand IS NULL
+    AND manufacturer_old = s.manufacturer_og;
+
+ALTER TABLE batch_ii_frames DROP COLUMN manufacturer_old;
+
+--          Make sure all frames have a HCPCS code attached
+
+UPDATE batch_ii_frames SET code = 'V2020';
+
+
+--   Invoice Items - Lenses
+-- ---------------------------
+
+--      (Standardization and Conversion are handled together in one step here)
+
+--  Add in columns from the standardization table
+
+ALTER TABLE batch_ii_lenses ADD COLUMN qty_per VARCHAR;
+ALTER TABLE batch_ii_lenses ADD COLUMN tier VARCHAR;
+ALTER TABLE batch_ii_lenses ADD COLUMN blf BOOLEAN;
+ALTER TABLE batch_ii_lenses ADD COLUMN sun BOOLEAN;
+ALTER TABLE batch_ii_lenses ADD COLUMN proprietary_rx BOOLEAN;
+
+    -- Standardize Model
+
+ALTER TABLE batch_ii_lenses RENAME COLUMN model TO model_old;
+ALTER TABLE batch_ii_lenses ADD COLUMN model VARCHAR;
+
+UPDATE batch_ii_lenses
+SET model = s.model_new,
+    qty_per = s.qty_per,
+    tier = s.tier,
+    blf = s.blf,
+    sun = s.sun,
+    proprietary_rx = s.proprietary_rx,
+    code = s.code                           -- overwrites the previous code values, which were frequenty incorrect
+FROM standardization_lenses s
+WHERE model_old = s.model_og;
+
+ALTER TABLE batch_ii_lenses DROP COLUMN model_old;
+
+--  Drop columns that are no longer needed.
+
+ALTER TABLE batch_ii_lenses DROP COLUMN brand;
+ALTER TABLE batch_ii_lenses DROP COLUMN manufacturer;
 
 
 --   Invoice Items - Other Products
@@ -1335,76 +1528,135 @@ ALTER TABLE batch_ii_otherproducts RENAME COLUMN model TO model_old;
 ALTER TABLE batch_ii_otherproducts ADD COLUMN model VARCHAR;
 
 UPDATE batch_ii_otherproducts
-SET model = c.model_new
-FROM standardization_otherproductsmodels c
-WHERE model_old = c.model_og;
+SET model = s.model_new
+FROM standardization_otherproductsmodels s
+WHERE model_old = s.model_og;
 
 ALTER TABLE batch_ii_otherproducts DROP COLUMN model_old;
 
 
---   Weekly Inventory
--- ---------------------------
-	
--- Drop all unnecessary columns already contained in frame_inventory
+-- --------------------------------------------------------------------------------------------------------------------
+--   Merge Frame manufacturer, brand, collection, and model into key column (BEFORE PHASE 2)
+-- --------------------------------------------------------------------------------------------------------------------
 
-ALTER TABLE batch_weekly_inventory DROP COLUMN brand;
-ALTER TABLE batch_weekly_inventory DROP COLUMN manufacturer;
-ALTER TABLE batch_weekly_inventory DROP COLUMN retail;
-ALTER TABLE batch_weekly_inventory DROP COLUMN wholesale;
-ALTER TABLE batch_weekly_inventory DROP COLUMN model;
-ALTER TABLE batch_weekly_inventory DROP COLUMN color;
-ALTER TABLE batch_weekly_inventory DROP COLUMN color_code;
-ALTER TABLE batch_weekly_inventory DROP COLUMN eye;
-ALTER TABLE batch_weekly_inventory DROP COLUMN bridge;
-ALTER TABLE batch_weekly_inventory DROP COLUMN temple;
+--   Clean up filled in brand columns
 
-ALTER TABLE batch_weekly_inventory RENAME COLUMN post_date TO status_date;
+UPDATE frame_inventory
+SET brand = REGEXP_REPLACE(brand, '[@]', '')
+WHERE brand LIKE '@%';
+
+UPDATE batch_ii_frames
+SET brand = frame_inventory.brand
+FROM frame_inventory
+WHERE batch_ii_frames.brand LIKE '@%'
+    AND frame_inventory.manufacturer = REGEXP_REPLACE(batch_ii_frames.brand, '[@]', '')
+    AND batch_ii_frames.model = frame_inventory.model;
+
+UPDATE batch_ii_frames
+SET brand = REGEXP_REPLACE(brand, '[@]', '')
+WHERE brand LIKE '@%';
+
+
+--      This process makes it more efficient to show non-matches as well as standardizing model names.
+
+ALTER TABLE frame_inventory ADD COLUMN brand_model_key VARCHAR;
+ALTER TABLE batch_ii_frames ADD COLUMN brand_model_key VARCHAR;
+ALTER TABLE standardization_framemodels ADD COLUMN brand_model_key VARCHAR;
+
+UPDATE frame_inventory
+SET brand_model_key = CONCAT(brand, '-&&-', collection, '-&&-', model);
+
+UPDATE batch_ii_frames
+SET brand_model_key = CONCAT(brand, '-&&-', collection, '-&&-', model);
+
+UPDATE standardization_framemodels
+SET brand_model_key = CONCAT(brand_new, '-&&-', collection, '-&&-', model_og);
 
 
 -- --------------------------------------------------------------------------------------------------------------------
---    Clean Adhoc descriptions
--- --------------------------------------------------------------------------------------------------------------------
+--   Show, Then Rename Non-Matching Values (PHASE 2)
+-- -------------------------------------------------------------------------------------------------------------------
 
-UPDATE batch_ii_adhoc
-SET description = LOWER(description);
+--          This happens after brand is standardized
 
-UPDATE batch_ii_adhoc
-SET description = 'tax'
-WHERE description LIKE '%tax%';
+    -- Frame Models (Invoice Items)
 
-UPDATE batch_ii_adhoc
-SET description = 'special order frame'
-WHERE description LIKE '%special order%';
-
-UPDATE batch_ii_adhoc
-SET description = 'ship to pt'
-WHERE description LIKE '%shipping%'
-    OR description LIKE '%ship to patient%';
-
-UPDATE batch_ii_adhoc
-SET description = 'optical repair'
-WHERE description LIKE '%repair%';
-
--- show the remaining adhoc item descriptions
-
-SELECT description AS "Adhoc Item Descriptions to be overwritten", COUNT(description) AS count 
-FROM batch_ii_adhoc
-WHERE description NOT LIKE '%tax%'
-    AND description NOT LIKE '%optical repair%'
-    AND description NOT LIKE '%special order frame%'
-    AND description NOT LIKE '%ship to pt%'
-GROUP BY description
+SELECT model, brand_model_key AS "Frame Model (I-I) Standardization Mismatch", COUNT(model) AS count 
+FROM batch_ii_frames
+WHERE brand_model_key
+    NOT IN (SELECT brand_model_key FROM standardization_framemodels)
+GROUP BY model, brand_model_key
 ORDER BY count DESC;
 
--- overwrite the remaining adhoc item descriptions
+UPDATE batch_ii_frames 
+SET model = 'other'
+WHERE model NOT IN (SELECT model_og FROM standardization_framemodels);
 
-UPDATE batch_ii_adhoc
-SET description = 'other'
-WHERE description NOT LIKE '%tax%'
-    AND description NOT LIKE '%optical repair%'
-    AND description NOT LIKE '%special order frame%'
-    AND description NOT LIKE '%ship to pt%';
-    
+    -- Frame Models (Frame Inventory)
+
+SELECT model, brand_model_key AS "Frame Model (Inventory) Standardization Mismatch", COUNT(model) AS count 
+FROM frame_inventory
+WHERE brand_model_key
+    NOT IN (SELECT brand_model_key FROM standardization_framemodels)
+GROUP BY model, brand_model_key
+ORDER BY count DESC;
+
+UPDATE frame_inventory 
+SET model = 'other'
+WHERE model NOT IN (SELECT model_og FROM standardization_framemodels);
+
+
+-- --------------------------------------------------------------------------------------------------------------------
+--   Standardize Source Data (PHASE 2)
+-- --------------------------------------------------------------------------------------------------------------------
+	
+    -- Frame Inventory Model
+
+--          Add in columns from the standardization table
+
+ALTER TABLE frame_inventory ADD COLUMN sun BOOLEAN;
+
+ALTER TABLE frame_inventory RENAME COLUMN model TO model_old;
+ALTER TABLE frame_inventory ADD COLUMN model VARCHAR;
+
+UPDATE frame_inventory
+SET model = s.model_new,
+    sun = s.sun
+FROM standardization_framemodels s
+WHERE frame_inventory.brand_model_key = s.brand_model_key;
+
+ALTER TABLE frame_inventory DROP COLUMN model_old;
+
+--          Get rid of columns that will no longer be relevant.
+
+ALTER TABLE frame_inventory DROP COLUMN collection;
+
+
+    -- Invoice Items Model
+
+--          Add in columns from the standardization table
+
+ALTER TABLE batch_ii_frames ADD COLUMN sun BOOLEAN;
+
+ALTER TABLE batch_ii_frames RENAME COLUMN model TO model_old;
+ALTER TABLE batch_ii_frames ADD COLUMN model VARCHAR;
+
+UPDATE batch_ii_frames ii
+SET model = s.model_new,
+    sun = s.sun
+FROM standardization_framemodels s
+WHERE ii.brand_model_key = s.brand_model_key;
+
+ALTER TABLE batch_ii_frames DROP COLUMN model_old;
+
+
+--          Get rid of columns that will no longer be relevant.
+
+ALTER TABLE batch_ii_frames DROP COLUMN collection;
+ALTER TABLE batch_ii_frames DROP COLUMN brand_model_key;
+ALTER TABLE frame_inventory DROP COLUMN brand_model_key;
+
+
 
 -- --------------------------------------------------------------------------------------------------------------------
 --   Remove codes that are not medical related
@@ -1441,7 +1693,8 @@ $$;
 
 SELECT standardize_codes (table_name => 'batch_ii_adhoc', column_name => 'code');
 SELECT standardize_codes (table_name => 'batch_ii_contacts', column_name => 'code');
-SELECT standardize_codes (table_name => 'batch_ii_glasses', column_name => 'code');
+SELECT standardize_codes (table_name => 'batch_ii_frames', column_name => 'code');
+SELECT standardize_codes (table_name => 'batch_ii_lenses', column_name => 'code');
 SELECT standardize_codes (table_name => 'batch_ii_other', column_name => 'code');
 SELECT standardize_codes (table_name => 'batch_ii_otherproducts', column_name => 'code');
 SELECT standardize_codes (table_name => 'batch_ii_services', column_name => 'code');
@@ -1456,7 +1709,6 @@ SELECT standardize_codes (table_name => 'batch_ii_services', column_name => 'cod
 
 -----------------------------------------------------------------------------------------------------------------------
 */
-	
     
     
 -- --------------------------------------------------------------------------------------------------------------------
@@ -1703,7 +1955,11 @@ SELECT DISTINCT invoiceitem_id FROM batch_ii_contacts
 WHERE invoiceitem_id NOT IN (SELECT id_og FROM conversion_invoiceitemid);
 
 INSERT INTO conversion_invoiceitemid (id_og)
-SELECT DISTINCT invoiceitem_id FROM batch_ii_glasses
+SELECT DISTINCT invoiceitem_id FROM batch_ii_frames
+WHERE invoiceitem_id NOT IN (SELECT id_og FROM conversion_invoiceitemid);
+
+INSERT INTO conversion_invoiceitemid (id_og)
+SELECT DISTINCT invoiceitem_id FROM batch_ii_lenses
 WHERE invoiceitem_id NOT IN (SELECT id_og FROM conversion_invoiceitemid);
 
 INSERT INTO conversion_invoiceitemid (id_og)
@@ -1771,17 +2027,8 @@ WHERE conversion_employees.id_og = conversion_patientid.id_og;
 
 
 -- --------------------------------------------------------------------------------------------------------------------
---   Format manufacturer, brand, model, and service names, and descriptions
+--   Format conversion tables
 -- --------------------------------------------------------------------------------------------------------------------
-
-SELECT format_string (table_name => 'frame_inventory', column_name => 'location');
-SELECT format_string (table_name => 'batch_invoices', column_name => 'location');
-SELECT format_string (table_name => 'batch_frame_sales', column_name => 'location');
-SELECT format_string (table_name => 'batch_ii_contacts', column_name => 'product_location');
-SELECT format_string (table_name => 'batch_ii_glasses', column_name => 'product_location');
-SELECT format_string (table_name => 'batch_ii_otherproducts', column_name => 'product_location');
-SELECT format_string (table_name => 'batch_weekly_inventory', column_name => 'location');
-
 
 SELECT format_string (table_name => 'conversion_contactsmanufacturers', column_name => 'manufacturer_og');
 SELECT format_string (table_name => 'conversion_contactsmanufacturers', column_name => 'manufacturer_new');
@@ -1841,15 +2088,7 @@ ALTER TABLE frame_inventory DROP COLUMN location_old;
 
     -- Convert Frame Brand
 
-ALTER TABLE frame_inventory RENAME COLUMN brand TO brand_old;
-ALTER TABLE frame_inventory ADD COLUMN brand VARCHAR;
-
-UPDATE frame_inventory
-SET brand = c.brandname_new
-FROM conversion_framebrands c
-WHERE brand_old = c.brandname_og;
-
-ALTER TABLE frame_inventory DROP COLUMN brand_old;
+--          no need to convert inventory frame brands, as those have already been manually converted
 
     -- Convert Frame Manufacturer
 
@@ -1879,6 +2118,13 @@ ALTER TABLE frame_inventory DROP COLUMN id_old;
 --   Frame Sales
 -- ---------------------------
 	
+    -- Convert Dates
+
+UPDATE batch_frame_sales
+SET start_date = start_date - c.date_diff,
+    end_date = end_date - c.date_diff
+FROM conversion_dates c;
+
     -- Convert Location
 
 ALTER TABLE batch_frame_sales RENAME COLUMN location TO location_old;
@@ -1907,6 +2153,13 @@ ALTER TABLE batch_frame_sales DROP COLUMN inventory_id_old;
 --   Invoices
 -- ---------------------------
 	
+    -- Convert Dates
+
+UPDATE batch_invoices
+SET service_date = service_date - c.date_diff,
+    pt_dob = pt_dob - c.date_diff
+FROM conversion_dates c;
+
     -- Convert Insurance provider name
 
 ALTER TABLE batch_invoices RENAME COLUMN insurance_name TO insurance_name_old;
@@ -1971,6 +2224,12 @@ ALTER TABLE batch_invoices DROP COLUMN provider_id_old;
 --   Invoice Items - Adhoc
 -- ---------------------------
 	
+    -- Convert Dates
+
+UPDATE batch_ii_adhoc
+SET post_date = post_date - c.date_diff
+FROM conversion_dates c;
+
     -- Convert Invoice Item ID
 
 ALTER TABLE batch_ii_adhoc RENAME COLUMN invoiceitem_id TO ii_id_old;
@@ -2011,6 +2270,12 @@ ALTER TABLE batch_ii_adhoc DROP COLUMN employee_id_old;
 --   Invoice Items - Contacts
 -- ---------------------------
 	
+    -- Convert Dates
+
+UPDATE batch_ii_contacts
+SET post_date = post_date - c.date_diff
+FROM conversion_dates c;
+
     -- Convert Invoice Item ID
 
 ALTER TABLE batch_ii_contacts RENAME COLUMN invoiceitem_id TO ii_id_old;
@@ -2080,95 +2345,168 @@ ALTER TABLE batch_ii_contacts RENAME COLUMN model TO model_old;
 ALTER TABLE batch_ii_contacts ADD COLUMN model VARCHAR;
 
 UPDATE batch_ii_contacts
-SET model = c.model_new
+SET model = c.model_new,
+    code = c.code             -- Use model info to overwrite HCPCS codes, which were sometimes incorrect
 FROM conversion_contactsmodels c
 WHERE model_old = c.model_og;
 
 ALTER TABLE batch_ii_contacts DROP COLUMN model_old;
 
 
---   Invoice Items - Glasses
+--   Invoice Items - Frames
 -- ---------------------------
 	
+    -- Convert Dates
+
+UPDATE batch_ii_frames
+SET post_date = post_date - c.date_diff
+FROM conversion_dates c;
+
     -- Convert Invoice Item ID
 
-ALTER TABLE batch_ii_glasses RENAME COLUMN invoiceitem_id TO ii_id_old;
-ALTER TABLE batch_ii_glasses ADD COLUMN ii_id BIGINT;
+ALTER TABLE batch_ii_frames RENAME COLUMN invoiceitem_id TO ii_id_old;
+ALTER TABLE batch_ii_frames ADD COLUMN ii_id BIGINT;
 
-UPDATE batch_ii_glasses
+UPDATE batch_ii_frames
 SET ii_id = c.id_new
 FROM conversion_invoiceitemid c
 WHERE ii_id_old = c.id_og;
 
-ALTER TABLE batch_ii_glasses DROP COLUMN ii_id_old;
+ALTER TABLE batch_ii_frames DROP COLUMN ii_id_old;
 
     -- Convert Product Location
 
-ALTER TABLE batch_ii_glasses RENAME COLUMN product_location TO location_old;
-ALTER TABLE batch_ii_glasses ADD COLUMN product_location VARCHAR;
+ALTER TABLE batch_ii_frames RENAME COLUMN product_location TO location_old;
+ALTER TABLE batch_ii_frames ADD COLUMN product_location VARCHAR;
 
-UPDATE batch_ii_glasses
+UPDATE batch_ii_frames
 SET product_location = c.location_new
 FROM conversion_locations c
 WHERE location_old = c.location_og;
 
-ALTER TABLE batch_ii_glasses DROP COLUMN location_old;
+ALTER TABLE batch_ii_frames DROP COLUMN location_old;
 
     -- Convert Invoice ID
 
-ALTER TABLE batch_ii_glasses RENAME COLUMN invoice_id TO invoice_id_old;
-ALTER TABLE batch_ii_glasses ADD COLUMN invoice_id BIGINT;
+ALTER TABLE batch_ii_frames RENAME COLUMN invoice_id TO invoice_id_old;
+ALTER TABLE batch_ii_frames ADD COLUMN invoice_id BIGINT;
 
-UPDATE batch_ii_glasses
+UPDATE batch_ii_frames
 SET invoice_id = c.id_new
 FROM conversion_invoiceid c
 WHERE invoice_id_old = c.id_og;
 
-ALTER TABLE batch_ii_glasses DROP COLUMN invoice_id_old;
+ALTER TABLE batch_ii_frames DROP COLUMN invoice_id_old;
 
     -- Convert Employee ID
 
-ALTER TABLE batch_ii_glasses RENAME COLUMN employee_id TO employee_id_old;
-ALTER TABLE batch_ii_glasses ADD COLUMN employee_id INTEGER;
+ALTER TABLE batch_ii_frames RENAME COLUMN employee_id TO employee_id_old;
+ALTER TABLE batch_ii_frames ADD COLUMN employee_id INTEGER;
 
-UPDATE batch_ii_glasses
+UPDATE batch_ii_frames
 SET employee_id = c.employee_id_new
 FROM conversion_employees c
 WHERE employee_id_old = c.employee_id_og;
 
-ALTER TABLE batch_ii_glasses DROP COLUMN employee_id_old;
+ALTER TABLE batch_ii_frames DROP COLUMN employee_id_old;
 
     -- Convert Manufacturer name
 
-ALTER TABLE batch_ii_glasses RENAME COLUMN manufacturer TO manufacturer_old;
-ALTER TABLE batch_ii_glasses ADD COLUMN manufacturer VARCHAR;
+ALTER TABLE batch_ii_frames RENAME COLUMN manufacturer TO manufacturer_old;
+ALTER TABLE batch_ii_frames ADD COLUMN manufacturer VARCHAR;
 
-UPDATE batch_ii_glasses
+UPDATE batch_ii_frames
 SET manufacturer = manufacturer_old;
 
-UPDATE batch_ii_glasses
+UPDATE batch_ii_frames
 SET manufacturer = c.manufacturer_new
 FROM conversion_framemanufacturers c
 WHERE manufacturer_old = c.manufacturer_og;
 
-ALTER TABLE batch_ii_glasses DROP COLUMN manufacturer_old;
+ALTER TABLE batch_ii_frames DROP COLUMN manufacturer_old;
 
     -- Convert Brand name
 
-ALTER TABLE batch_ii_glasses RENAME COLUMN brand TO brand_old;
-ALTER TABLE batch_ii_glasses ADD COLUMN brand VARCHAR;
+ALTER TABLE batch_ii_frames RENAME COLUMN brand TO brand_old;
+ALTER TABLE batch_ii_frames ADD COLUMN brand VARCHAR;
 
-UPDATE batch_ii_glasses
+UPDATE batch_ii_frames
 SET brand = c.brandname_new
 FROM conversion_framebrands c
 WHERE brand_old = c.brandname_og;
 
-ALTER TABLE batch_ii_glasses DROP COLUMN brand_old;
+ALTER TABLE batch_ii_frames DROP COLUMN brand_old;
+
+
+--   Invoice Items - Lenses
+-- ---------------------------
+	
+    -- Convert Dates
+
+UPDATE batch_ii_lenses
+SET post_date = post_date - c.date_diff
+FROM conversion_dates c;
+
+    -- Convert Invoice Item ID
+
+ALTER TABLE batch_ii_lenses RENAME COLUMN invoiceitem_id TO ii_id_old;
+ALTER TABLE batch_ii_lenses ADD COLUMN ii_id BIGINT;
+
+UPDATE batch_ii_lenses
+SET ii_id = c.id_new
+FROM conversion_invoiceitemid c
+WHERE ii_id_old = c.id_og;
+
+ALTER TABLE batch_ii_lenses DROP COLUMN ii_id_old;
+
+    -- Convert Product Location
+
+ALTER TABLE batch_ii_lenses RENAME COLUMN product_location TO location_old;
+ALTER TABLE batch_ii_lenses ADD COLUMN product_location VARCHAR;
+
+UPDATE batch_ii_lenses
+SET product_location = c.location_new
+FROM conversion_locations c
+WHERE location_old = c.location_og;
+
+ALTER TABLE batch_ii_lenses DROP COLUMN location_old;
+
+    -- Convert Invoice ID
+
+ALTER TABLE batch_ii_lenses RENAME COLUMN invoice_id TO invoice_id_old;
+ALTER TABLE batch_ii_lenses ADD COLUMN invoice_id BIGINT;
+
+UPDATE batch_ii_lenses
+SET invoice_id = c.id_new
+FROM conversion_invoiceid c
+WHERE invoice_id_old = c.id_og;
+
+ALTER TABLE batch_ii_lenses DROP COLUMN invoice_id_old;
+
+    -- Convert Employee ID
+
+ALTER TABLE batch_ii_lenses RENAME COLUMN employee_id TO employee_id_old;
+ALTER TABLE batch_ii_lenses ADD COLUMN employee_id INTEGER;
+
+UPDATE batch_ii_lenses
+SET employee_id = c.employee_id_new
+FROM conversion_employees c
+WHERE employee_id_old = c.employee_id_og;
+
+ALTER TABLE batch_ii_lenses DROP COLUMN employee_id_old;
+
+    -- (Conversion for model & related columns is combined with standardization in the standardization section)
 
 
 --   Invoice Items - Other
 -- ---------------------------
 	
+    -- Convert Dates
+
+UPDATE batch_ii_other
+SET post_date = post_date - c.date_diff
+FROM conversion_dates c;
+
     -- Convert Invoice Item ID
 
 ALTER TABLE batch_ii_other RENAME COLUMN invoiceitem_id TO ii_id_old;
@@ -2209,6 +2547,12 @@ ALTER TABLE batch_ii_other DROP COLUMN employee_id_old;
 --   Invoice Items - Other Products
 -- ---------------------------
 	
+    -- Convert Dates
+
+UPDATE batch_ii_otherproducts
+SET post_date = post_date - c.date_diff
+FROM conversion_dates c;
+
     -- Convert Invoice Item ID
 
 ALTER TABLE batch_ii_otherproducts RENAME COLUMN invoiceitem_id TO ii_id_old;
@@ -2273,6 +2617,12 @@ ALTER TABLE batch_ii_otherproducts DROP COLUMN model_old;
 --   Invoice Items - Services
 -- ---------------------------
 	
+    -- Convert Dates
+
+UPDATE batch_ii_services
+SET post_date = post_date - c.date_diff
+FROM conversion_dates c;
+
     -- Convert Invoice Item ID
 
 ALTER TABLE batch_ii_services RENAME COLUMN invoiceitem_id TO ii_id_old;
@@ -2313,6 +2663,12 @@ ALTER TABLE batch_ii_services DROP COLUMN employee_id_old;
 --   Weekly Inventory
 -- ---------------------------
 	
+    -- Convert Dates
+
+UPDATE batch_weekly_inventory
+SET status_date = status_date - c.date_diff
+FROM conversion_dates c;
+
     -- Convert Inventory ID
 
 ALTER TABLE batch_weekly_inventory RENAME COLUMN inventory_id TO id_old;
@@ -2336,28 +2692,6 @@ FROM conversion_locations c
 WHERE location_old = c.location_og;
 
 ALTER TABLE batch_weekly_inventory DROP COLUMN location_old;
-
-
--- --------------------------------------------------------------------------------------------------------------------
---   Set all dates back by 12 years
--- --------------------------------------------------------------------------------------------------------------------
-
-UPDATE batch_frame_sales
-SET start_date = start_date - INTERVAL '12 years',
-    end_date = end_date - INTERVAL '12 years';
-
-UPDATE batch_ii_adhoc SET post_date = post_date - INTERVAL '12 years';
-UPDATE batch_ii_contacts SET post_date = post_date - INTERVAL '12 years';
-UPDATE batch_ii_glasses SET post_date = post_date - INTERVAL '12 years';
-UPDATE batch_ii_other SET post_date = post_date - INTERVAL '12 years';
-UPDATE batch_ii_otherproducts SET post_date = post_date - INTERVAL '12 years';
-UPDATE batch_ii_services SET post_date = post_date - INTERVAL '12 years';
-
-UPDATE batch_invoices 
-SET service_date = service_date - INTERVAL '12 years',
-    pt_dob = pt_dob - INTERVAL '12 years';
-
-UPDATE batch_weekly_inventory SET status_date = status_date - INTERVAL '12 years';
 
 
 -- --------------------------------------------------------------------------------------------------------------------
@@ -2395,21 +2729,6 @@ WHERE provider_id IS NULL;
 
 
 -- --------------------------------------------------------------------------------------------------------------------
---    Revise CPT codes based on product type
--- --------------------------------------------------------------------------------------------------------------------
-
-UPDATE batch_ii_contacts
-SET code = ccm.code 
-FROM conversion_contactsmodels ccm
-WHERE batch_ii_contacts.model = ccm.model_new;
-
-UPDATE batch_ii_glasses
-SET code = 'V2020'
-WHERE product_category = 'eyeglass frames';
-
-
-
--- --------------------------------------------------------------------------------------------------------------------
 --    Remove any remaining proprietary references
 -- --------------------------------------------------------------------------------------------------------------------
 
@@ -2441,9 +2760,11 @@ SELECT remove_proprietary (table_name => 'batch_ii_adhoc', col_name => 'descript
 SELECT remove_proprietary (table_name => 'batch_ii_contacts', col_name => 'manufacturer');
 SELECT remove_proprietary (table_name => 'batch_ii_contacts', col_name => 'model');
 
-SELECT remove_proprietary (table_name => 'batch_ii_glasses', col_name => 'brand');
-SELECT remove_proprietary (table_name => 'batch_ii_glasses', col_name => 'manufacturer');
-SELECT remove_proprietary (table_name => 'batch_ii_glasses', col_name => 'model');
+SELECT remove_proprietary (table_name => 'batch_ii_frames', col_name => 'brand');
+SELECT remove_proprietary (table_name => 'batch_ii_frames', col_name => 'manufacturer');
+SELECT remove_proprietary (table_name => 'batch_ii_frames', col_name => 'model');
+
+SELECT remove_proprietary (table_name => 'batch_ii_lenses', col_name => 'model');
 
 SELECT remove_proprietary (table_name => 'batch_ii_other', col_name => 'description');
 
@@ -2468,34 +2789,6 @@ SELECT remove_proprietary (table_name => 'frame_inventory', col_name => 'model')
 
 -----------------------------------------------------------------------------------------------------------------------
 */
-
-
-
--- --------------------------------------------------------------------------------------------------------------------
--- Separate the invoice items for frames and lenses.
--- --------------------------------------------------------------------------------------------------------------------
-
---      *** DO NOT MOVE *** this step needs to happen before "Clean up null values"
-
-DROP TABLE IF EXISTS batch_ii_frames;
-CREATE TABLE batch_ii_frames AS TABLE batch_ii_glasses WITH NO DATA;
-
-INSERT INTO batch_ii_frames
-SELECT * FROM batch_ii_glasses
-WHERE product_category = 'eyeglass frames';
-
-
-DROP TABLE IF EXISTS batch_ii_lenses;
-CREATE TABLE batch_ii_lenses AS TABLE batch_ii_glasses WITH NO DATA;
-
-INSERT INTO batch_ii_lenses
-SELECT * FROM batch_ii_glasses
-WHERE product_category = 'eyeglass lenses'
-    OR product_category = 'eyeglass lens treatments';
-    
-
-DROP TABLE IF EXISTS batch_ii_glasses;
-ALTER TABLE batch_ii_frames DROP COLUMN product_category;
 
 
 -- --------------------------------------------------------------------------------------------------------------------
@@ -2533,128 +2826,31 @@ WHERE manufacturer IS NULL
 
 
 -- --------------------------------------------------------------------------------------------------------------------
---   Clean up brand columns
--- --------------------------------------------------------------------------------------------------------------------
-
---      *** DO NOT MOVE *** this needs to happen before "Fix model spelling inconsistencies"
-
--- Sort through the manufacturers with multiple brands
-
-UPDATE batch_ii_frames
-SET brand = frame_inventory.brand
-FROM frame_inventory
-WHERE batch_ii_frames.brand = '-altair-'
-        AND frame_inventory.manufacturer = 'altair'
-        AND batch_ii_frames.model = frame_inventory.model;
-
-UPDATE batch_ii_frames
-SET brand = 'cole haan'
-WHERE batch_ii_frames.brand = '-altair-'
-        AND batch_ii_frames.manufacturer = 'altair'
-        AND batch_ii_frames.model = 'ch5050';
-
-UPDATE batch_ii_frames
-SET brand = frame_inventory.brand
-FROM frame_inventory
-WHERE batch_ii_frames.brand = '-etnia-'
-        AND frame_inventory.manufacturer = 'etnia barcelona'
-        AND batch_ii_frames.model = frame_inventory.model;
-
-UPDATE batch_ii_frames
-SET brand = frame_inventory.brand
-FROM frame_inventory
-WHERE batch_ii_frames.brand = '-luxottica-'
-        AND frame_inventory.manufacturer = 'luxottica'
-        AND batch_ii_frames.model = frame_inventory.model;
-
-UPDATE batch_ii_frames
-SET brand = frame_inventory.brand
-FROM frame_inventory
-WHERE batch_ii_frames.brand = '-morel-'
-        AND frame_inventory.manufacturer = 'morel'
-        AND batch_ii_frames.model = frame_inventory.model;
-
-UPDATE batch_ii_frames
-SET brand = frame_inventory.brand
-FROM frame_inventory
-WHERE batch_ii_frames.brand = '-ramassia-'
-        AND frame_inventory.manufacturer = 'ramassia'
-        AND batch_ii_frames.model = frame_inventory.model;
-
-
--- --------------------------------------------------------------------------------------------------------------------
---   Fix model spelling inconsistencies
--- --------------------------------------------------------------------------------------------------------------------
-
---      *** DO NOT MOVE *** this needs to happen after "Clean up brand columns" because it uses manufacturer
-
--- Remove "RB, RX, etc" designations from Ray-Ban
-
-UPDATE batch_ii_frames
-SET model = SUBSTRING(model, 3)
-WHERE manufacturer = 'luxottica'
-        AND model ~ 'r.[0-9 ]+';
-
-UPDATE frame_inventory
-SET model = SUBSTRING(model, 3)
-WHERE manufacturer = 'luxottica'
-        AND model ~ 'r.[0-9 ]+';
-
-
--- Trim extra spaces off front and end
-
-UPDATE batch_ii_frames
-SET model = TRIM(model)
-WHERE manufacturer = 'luxottica';
-
-UPDATE frame_inventory
-SET model = TRIM(model)
-WHERE manufacturer = 'luxottica';
-
-
--- Spell check a few frames
-
-DROP TABLE IF EXISTS model_spell_check;
-CREATE TEMPORARY TABLE model_spell_check (
-        brand VARCHAR,
-        model_prev VARCHAR,
-        model_sp VARCHAR
-);
-
-INSERT INTO model_spell_check
-VALUES ('Moscot', 'boychick', 'boychik');
-
-UPDATE batch_ii_frames ii
-SET model = msc.model_sp
-FROM model_spell_check msc
-WHERE ii.brand = msc.brand
-        AND ii.model = msc.model_prev;
-        
-UPDATE frame_inventory
-SET model = msc.model_sp
-FROM model_spell_check msc
-WHERE frame_inventory.brand = msc.brand
-        AND frame_inventory.model = msc.model_prev;
-
-
--- --------------------------------------------------------------------------------------------------------------------
---   Separate ski goggle inserts into the own brand
+--   Separate ski goggles & rx inserts into the own brands
 -- --------------------------------------------------------------------------------------------------------------------
 
 -- This way they will be categorized as "Active / Goggle Insert / Color-Blind" 
 --        instead of "Value ($150-$300), Independent"
 
 UPDATE frame_inventory
-SET brand = 'zeal ski'
-WHERE model = 'rx goggle insert';
+SET brand = 'rx insert'
+WHERE model LIKE '%rx%insert%';
 
 UPDATE batch_ii_frames
-SET brand = 'zeal ski'
-WHERE model = 'rx goggle insert';
+SET brand = 'rx insert'
+WHERE model LIKE '%rx%insert%';
+
+UPDATE frame_inventory
+SET brand = 'ski goggle'
+WHERE model LIKE '%goggle%';
+
+UPDATE batch_ii_frames
+SET brand = 'ski goggle'
+WHERE model LIKE '%goggle%';
 
 
 -- --------------------------------------------------------------------------------------------------------------------
---   Add custom clip ons to inventory
+--   Add inventory items for custom clip-ons
 -- --------------------------------------------------------------------------------------------------------------------
 
 INSERT INTO frame_inventory (model, 
@@ -2664,7 +2860,7 @@ INSERT INTO frame_inventory (model,
                         retail, wholesale, 
                         location, 
                         manufacturer, brand)
-VALUES ('custom clip - polar', 
+VALUES ('clip on', 
         'unknown', 'unknown', 
         NULL, NULL, NULL, 
         nextval('inventory_id_seq'), 
@@ -2672,7 +2868,7 @@ VALUES ('custom clip - polar',
         'main street',
         'clip on', 'clip on'),
 
-        ('custom clip - polar', 
+        ('clip on', 
         'unknown', 'unknown', 
         NULL, NULL, NULL, 
         nextval('inventory_id_seq'), 
@@ -2680,62 +2876,59 @@ VALUES ('custom clip - polar',
         'uptown',
         'clip on', 'clip on'),
         
-        ('custom clip - polar', 
+        ('clip on', 
         'unknown', 'unknown', 
         NULL, NULL, NULL, 
         nextval('inventory_id_seq'), 
         250.00, 0.00,
         'lakeside',
-        'clip on', 'clip on'),
-
-        ('custom clip', 
-        'unknown', 'unknown', 
-        NULL, NULL, NULL, 
-        nextval('inventory_id_seq'), 
-        200.00, 0.00,
-        'main street',
-        'clip on', 'clip on'),
-
-        ('custom clip', 
-        'unknown', 'unknown', 
-        NULL, NULL, NULL, 
-        nextval('inventory_id_seq'), 
-        200.00, 0.00,
-        'uptown',
-        'clip on', 'clip on'),
-        
-        ('custom clip', 
-        'unknown', 'unknown', 
-        NULL, NULL, NULL, 
-        nextval('inventory_id_seq'), 
-        200.00, 0.00,
-        'lakeside',
-        'clip on', 'clip on'),
-
-        ('custom clip - nonpolar', 
-        'unknown', 'unknown', 
-        NULL, NULL, NULL, 
-        nextval('inventory_id_seq'), 
-        250.00, 0.00,
-        'uptown',
-        'clip on', 'clip on'),
-
-        ('custom clip - nonpolar', 
-        'unknown', 'unknown', 
-        NULL, NULL, NULL, 
-        nextval('inventory_id_seq'), 
-        250.00, 0.00,
-        'uptown',
-        'clip on', 'clip on'),
-
-        ('custom clip - nonpolar', 
-        'unknown', 'unknown', 
-        NULL, NULL, NULL, 
-        nextval('inventory_id_seq'), 
-        250.00, 0.00,
-        'uptown',
         'clip on', 'clip on');
 
+
+-- --------------------------------------------------------------------------------------------------------------------
+--    Clean Adhoc descriptions
+-- --------------------------------------------------------------------------------------------------------------------
+
+UPDATE batch_ii_adhoc
+SET description = LOWER(description);
+
+UPDATE batch_ii_adhoc
+SET description = 'tax'
+WHERE description LIKE '%tax%';
+
+UPDATE batch_ii_adhoc
+SET description = 'special order frame'
+WHERE description LIKE '%special order%';
+
+UPDATE batch_ii_adhoc
+SET description = 'ship to pt'
+WHERE description LIKE '%shipping%'
+    OR description LIKE '%ship to patient%';
+
+UPDATE batch_ii_adhoc
+SET description = 'optical repair'
+WHERE description LIKE '%repair%';
+
+-- show the remaining adhoc item descriptions
+
+SELECT description AS "Adhoc Item Descriptions to be overwritten", COUNT(description) AS count 
+FROM batch_ii_adhoc
+WHERE description NOT LIKE '%tax%'
+    AND description NOT LIKE '%optical repair%'
+    AND description NOT LIKE '%special order frame%'
+    AND description NOT LIKE '%ship to pt%'
+GROUP BY description
+ORDER BY count DESC;
+
+-- overwrite the remaining adhoc item descriptions
+
+UPDATE batch_ii_adhoc
+SET description = 'other'
+WHERE description NOT LIKE '%tax%'
+    AND description NOT LIKE '%optical repair%'
+    AND description NOT LIKE '%special order frame%'
+    AND description NOT LIKE '%ship to pt%';
+    
 
 -- --------------------------------------------------------------------------------------------------------------------
 --      Move shipping & special order items from adhoc and otherproducts to other
@@ -3036,71 +3229,16 @@ CREATE TABLE IF NOT EXISTS invoices AS TABLE batch_invoices WITH NO DATA;
 CREATE TABLE IF NOT EXISTS weekly_inventory AS TABLE batch_weekly_inventory WITH NO DATA;
 
 
---  There may be more columns added in future steps. This accommodates for that.
-
-INSERT INTO frame_sales (inventory_id, batch_name, start_date, avg_age, end_date, location, framesale_id)
-SELECT inventory_id, batch_name, start_date, avg_age, end_date, location, framesale_id
-FROM batch_frame_sales;
-
-INSERT INTO ii_adhoc (adjustments, batch_name, code, description, discounts, employee_id, extended_price, full_price,
-                        ii_id, invoice_id, paid, post_date, qty, unit_price)
-SELECT adjustments, batch_name, code, description, discounts, employee_id, extended_price, full_price,
-        ii_id, invoice_id, paid, post_date, qty, unit_price
-FROM batch_ii_adhoc;
-
-INSERT INTO ii_contacts (adjustments, batch_name, code, discounts, employee_id, extended_price, full_price,
-                            ii_id, invoice_id, manufacturer, model, pack_size, paid, post_date,
-                            product_location, qty, unit_price)
-SELECT adjustments, batch_name, code, discounts, employee_id, extended_price, full_price, ii_id, invoice_id, manufacturer, 
-        model, pack_size, paid, post_date, product_location, qty, unit_price
-FROM batch_ii_contacts;
-
-INSERT INTO ii_frames (adjustments, batch_name, brand, code, discounts, employee_id, extended_price, full_price,
-                            ii_id, invoice_id, manufacturer, model, paid, post_date, 
-                            product_location, qty, unit_price)
-SELECT adjustments, batch_name, brand, code, discounts, employee_id, extended_price, full_price,
-        ii_id, invoice_id, manufacturer, model, paid, post_date, 
-        product_location, qty, unit_price
-FROM batch_ii_frames;
-
-INSERT INTO ii_lenses (adjustments, batch_name, brand, code, discounts, employee_id, extended_price, full_price,
-                            ii_id, invoice_id, manufacturer, model, paid, post_date, product_category,
-                            product_location, qty, unit_price)
-SELECT adjustments, batch_name, brand, code, discounts, employee_id, extended_price, full_price,
-        ii_id, invoice_id, manufacturer, model, paid, post_date, product_category,
-        product_location, qty, unit_price
-FROM batch_ii_lenses;
-
-INSERT INTO ii_other (adjustments, batch_name, code, description, discounts, employee_id, extended_price, full_price,
-                        ii_id, invoice_id, paid, post_date, qty, unit_price)
-SELECT adjustments, batch_name, code, description, discounts, employee_id, extended_price, full_price,
-        ii_id, invoice_id, paid, post_date, qty, unit_price
-FROM batch_ii_other;
-
-INSERT INTO ii_otherproducts (adjustments, batch_name, code, discounts, employee_id, extended_price, full_price,
-                            ii_id, invoice_id, model, paid, post_date, product_category,
-                            product_location, qty, unit_price)
-SELECT adjustments, batch_name, code, discounts, employee_id, extended_price, full_price,
-        ii_id, invoice_id, model, paid, post_date, product_category,
-        product_location, qty, unit_price
-FROM batch_ii_otherproducts;
-
-INSERT INTO ii_services (adjustments, code, description, discounts, employee_id, extended_price, full_price, ii_id, 
-                            invoice_id, paid, post_date, qty, unit_price)
-SELECT adjustments, code, description, discounts, employee_id, extended_price, full_price, ii_id, 
-        invoice_id, paid, post_date, qty, unit_price 
-FROM batch_ii_services;
-
-INSERT INTO invoices (adjustments, balance, batch_name, discounts, insurance_name, insurance_type, invoice_id, 
-                        is_employee, location, paid_amount, patient_id, payor_type, provider_id, service_date, 
-                        subtotal, total)
-SELECT adjustments, balance, batch_name, discounts, insurance_name, insurance_type, invoice_id, 
-        is_employee, location, paid_amount, patient_id, payor_type, provider_id, service_date, subtotal, total
-FROM batch_invoices;
-
-INSERT INTO weekly_inventory (batch_name, inventory_id, location, status_date, stock, weeklyinventory_id)
-SELECT batch_name, inventory_id, location, status_date, stock, weeklyinventory_id
-FROM batch_weekly_inventory;
+INSERT INTO frame_sales SELECT * FROM batch_frame_sales;
+INSERT INTO ii_adhoc SELECT * FROM batch_ii_adhoc;
+INSERT INTO ii_contacts SELECT * FROM batch_ii_contacts;
+INSERT INTO ii_frames  SELECT * FROM batch_ii_frames;
+INSERT INTO ii_lenses SELECT * FROM batch_ii_lenses;
+INSERT INTO ii_other SELECT * FROM batch_ii_other;
+INSERT INTO ii_otherproducts SELECT * FROM batch_ii_otherproducts;
+INSERT INTO ii_services SELECT * FROM batch_ii_services;
+INSERT INTO invoices SELECT * FROM batch_invoices;
+INSERT INTO weekly_inventory SELECT * FROM batch_weekly_inventory;
 
 
 -- --------------------------------------------------------------------------------------------------------------------
@@ -3133,12 +3271,15 @@ DROP TABLE IF EXISTS conversion_locations;
 DROP TABLE IF EXISTS conversion_otherproductsmodels;
 DROP TABLE IF EXISTS conversion_otherreferences;
 DROP TABLE IF EXISTS conversion_patientid;
+DROP TABLE IF EXISTS conversion_proprietary;
 
 DROP TABLE IF EXISTS standardization_contactsmanufacturers;
 DROP TABLE IF EXISTS standardization_contactsmodels;
 DROP TABLE IF EXISTS standardization_framebrands;
 DROP TABLE IF EXISTS standardization_framemanufacturers;
+DROP TABLE IF EXISTS standardization_framemodels;
 DROP TABLE IF EXISTS standardization_insuranceproviders;
+DROP TABLE IF EXISTS standardization_lenses;
 DROP TABLE IF EXISTS standardization_otherproductsmodels;
 
 -- --------------------------------------------------------------------------------------------------------------------
