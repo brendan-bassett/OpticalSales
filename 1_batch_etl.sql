@@ -1,7 +1,7 @@
 
 /*
 -----------------------------------------------------------------------------------------------------------------------
-    1 BATCH EXTRACT, TRANSFER, LOAD
+    1 BATCH EXTRACT, TRANSFER, LOAD    -    *** VERSION FOR IMPORTING WINDOWS MERGED FILES ***
 
         Load, Standardize, Convert, Clean, and Merge batch.
         A single file for processing all of this together with a single query.
@@ -27,7 +27,7 @@ CREATE TEMPORARY TABLE batch_name (
     batch_name VARCHAR
 );
 
-INSERT INTO batch_name VALUES ('2023');     -- This must match the name of the folder the batch data is in.
+INSERT INTO batch_name VALUES ('2021');     -- This must match the name of the folder the batch data is in.
 
 SELECT * FROM batch_name;
 
@@ -253,6 +253,9 @@ CREATE TABLE batch_invoices (
 DROP TABLE IF EXISTS batch_weekly_inventory;
 CREATE TABLE batch_weekly_inventory (
 
+--      Some files have most of the columns as strings in quotes. We handle this by loading as varchar, 
+--          then trimming the quotes and converting later.
+
     post_date VARCHAR,
     location VARCHAR,	
     manufacturer VARCHAR,	
@@ -261,17 +264,16 @@ CREATE TABLE batch_weekly_inventory (
     model VARCHAR,	
     color VARCHAR,	
     color_code VARCHAR,	
-    eye REAL,	
-    bridge REAL,	
-    temple REAL,	
-    inventory_id INTEGER,	
+    eye VARCHAR,	
+    bridge VARCHAR,	
+    temple VARCHAR,	
+    inventory_id VARCHAR,	
     description VARCHAR,
     upc VARCHAR,
     sku VARCHAR,
     retail VARCHAR,
     wholesale VARCHAR,
-    stock SMALLINT,
-    blank_col VARCHAR
+    stock VARCHAR
 );
 
 
@@ -831,47 +833,9 @@ UPDATE batch_invoices SET balance = CAST(balance_var AS numeric);
 ALTER TABLE batch_invoices DROP COLUMN balance_var;
 
 
-
 --  Weekly Inventory
 
-ALTER TABLE batch_weekly_inventory RENAME COLUMN eye TO eye_var;
-ALTER TABLE batch_weekly_inventory ADD COLUMN eye SMALLINT;
-UPDATE batch_weekly_inventory SET eye = ROUND(eye_var);
-ALTER TABLE batch_weekly_inventory DROP COLUMN eye_var;
-
-ALTER TABLE batch_weekly_inventory RENAME COLUMN bridge TO bridge_var;
-ALTER TABLE batch_weekly_inventory ADD COLUMN bridge SMALLINT;
-UPDATE batch_weekly_inventory SET bridge = ROUND(bridge_var);
-ALTER TABLE batch_weekly_inventory DROP COLUMN bridge_var;
-
-ALTER TABLE batch_weekly_inventory RENAME COLUMN temple TO temple_var;
-ALTER TABLE batch_weekly_inventory ADD COLUMN temple SMALLINT;
-UPDATE batch_weekly_inventory SET temple = ROUND(temple_var);
-ALTER TABLE batch_weekly_inventory DROP COLUMN temple_var;
-
-ALTER TABLE batch_weekly_inventory RENAME COLUMN post_date TO post_date_source;
-ALTER TABLE batch_weekly_inventory ADD COLUMN post_date DATE;
-UPDATE batch_weekly_inventory SET post_date = CAST(CONCAT(LEFT(post_date_source, 4), 
-                                        SUBSTRING(post_date_source, 6, 2),
-                                        RIGHT(post_date_source, 2))
-                                                 AS DATE);
-ALTER TABLE batch_weekly_inventory DROP COLUMN post_date_source;
-
-ALTER TABLE batch_weekly_inventory RENAME COLUMN retail TO retail_var;
-ALTER TABLE batch_weekly_inventory ADD COLUMN retail NUMERIC(7, 2);
-UPDATE batch_weekly_inventory SET retail_var = REPLACE(retail_var, '$', '');
-UPDATE batch_weekly_inventory SET retail_var = REPLACE(retail_var, ',', '');
-UPDATE batch_weekly_inventory SET retail = CAST(retail_var AS numeric);
-ALTER TABLE batch_weekly_inventory DROP COLUMN retail_var;
-
-ALTER TABLE batch_weekly_inventory RENAME COLUMN wholesale TO wholesale_var;
-ALTER TABLE batch_weekly_inventory ADD COLUMN wholesale NUMERIC(7, 2);
-UPDATE batch_weekly_inventory SET wholesale_var = REPLACE(wholesale_var, '$', '');
-UPDATE batch_weekly_inventory SET wholesale_var = REPLACE(wholesale_var, ',', '');
-UPDATE batch_weekly_inventory SET wholesale = CAST(wholesale_var AS numeric);
-ALTER TABLE batch_weekly_inventory DROP COLUMN wholesale_var;
-
--- Drop all unnecessary columns already contained in frame_inventory
+--          Drop all unnecessary columns that are already contained in frame_inventory
 
 ALTER TABLE batch_weekly_inventory DROP COLUMN manufacturer;
 ALTER TABLE batch_weekly_inventory DROP COLUMN brand;
@@ -887,7 +851,34 @@ ALTER TABLE batch_weekly_inventory DROP COLUMN upc;
 ALTER TABLE batch_weekly_inventory DROP COLUMN sku;
 ALTER TABLE batch_weekly_inventory DROP COLUMN retail;
 ALTER TABLE batch_weekly_inventory DROP COLUMN wholesale;
-ALTER TABLE batch_weekly_inventory DROP COLUMN blank_col;
+
+--      Cast strings to their appropriate data types
+
+--      Some files have most of the columns as strings in quotes. We handle this by loading as varchar, 
+--          then trimming the quotes and converting later.
+
+
+ALTER TABLE batch_weekly_inventory RENAME COLUMN inventory_id TO inventory_id_str;
+UPDATE batch_weekly_inventory SET inventory_id_str = TRIM(BOTH '"' FROM inventory_id_str);
+UPDATE batch_weekly_inventory SET inventory_id_str = NULL WHERE inventory_id_str = '';
+ALTER TABLE batch_weekly_inventory ADD COLUMN inventory_id INTEGER;
+UPDATE batch_weekly_inventory SET inventory_id = inventory_id_str::INTEGER;
+ALTER TABLE batch_weekly_inventory DROP COLUMN inventory_id_str;
+
+ALTER TABLE batch_weekly_inventory RENAME COLUMN stock TO stock_str;
+UPDATE batch_weekly_inventory SET stock_str = TRIM(BOTH '"' FROM stock_str);
+UPDATE batch_weekly_inventory SET stock_str = NULL WHERE stock_str = '';
+ALTER TABLE batch_weekly_inventory ADD COLUMN stock SMALLINT;
+UPDATE batch_weekly_inventory SET stock = stock_str::SMALLINT;
+ALTER TABLE batch_weekly_inventory DROP COLUMN stock_str;
+
+ALTER TABLE batch_weekly_inventory RENAME COLUMN post_date TO post_date_source;
+ALTER TABLE batch_weekly_inventory ADD COLUMN post_date DATE;
+UPDATE batch_weekly_inventory SET post_date = CAST(CONCAT(LEFT(post_date_source, 4), 
+                                        SUBSTRING(post_date_source, 6, 2),
+                                        RIGHT(post_date_source, 2))
+                                                 AS DATE);
+ALTER TABLE batch_weekly_inventory DROP COLUMN post_date_source;
 
 ALTER TABLE batch_weekly_inventory RENAME COLUMN post_date TO status_date;
 
@@ -1212,7 +1203,7 @@ ALTER TABLE batch_ii_frames DROP COLUMN product_category;
 
 
 -- --------------------------------------------------------------------------------------------------------------------
---   Show, Then Rename Non-Matching Values (PHASE 1)
+--   Show, Then Rename Non-Matching Values
 -- --------------------------------------------------------------------------------------------------------------------
 
 --      MUST BE SHOWN BEFORE ACTUAL STANDARDIZATION	
@@ -1330,9 +1321,18 @@ WHERE model NOT IN (SELECT model_og FROM standardization_otherproductsmodels);
 
 
 -- --------------------------------------------------------------------------------------------------------------------
---   Standardize Source Data (PHASE 1)
+--   Standardize Source Data
 -- --------------------------------------------------------------------------------------------------------------------
-	
+
+--          Merge Frame manufacturer, brand, collection, and model into key column
+--          This process makes it more efficient to show non-matches as well as standardizing model names.
+
+ALTER TABLE standardization_framemodels ADD COLUMN brand_model_key VARCHAR;
+
+UPDATE standardization_framemodels
+SET brand_model_key = CONCAT(brand_new, '-&&-', collection, '-&&-', model_og);
+
+
 --   Frame Inventory
 -- ---------------------------
 	
@@ -1369,6 +1369,58 @@ WHERE frame_inventory.brand IS NULL
     AND manufacturer_old = s.manufacturer_og;
 
 ALTER TABLE frame_inventory DROP COLUMN manufacturer_old;
+
+--          Clean up any remaining uniedentified brand columns
+
+UPDATE frame_inventory
+SET brand = REGEXP_REPLACE(brand, '[@]', '')
+WHERE brand LIKE '@%';
+
+    --  Standardize Frame Model
+
+--          Merge Frame manufacturer, brand, collection, and model into key column
+--          This process makes it more efficient to show non-matches as well as standardizing model names.
+
+ALTER TABLE frame_inventory ADD COLUMN brand_model_key VARCHAR;
+
+UPDATE frame_inventory
+SET brand_model_key = CONCAT(brand, '-&&-', collection, '-&&-', model);
+
+
+--      Show, Then Rename Non-Matching Frame Models (Inventory)
+--              This happens after brand is standardized
+
+SELECT model, brand_model_key AS "Frame Model (Inventory) Standardization Mismatch", COUNT(model) AS count 
+FROM frame_inventory
+WHERE brand_model_key
+    NOT IN (SELECT brand_model_key FROM standardization_framemodels)
+GROUP BY model, brand_model_key
+ORDER BY count DESC;
+
+UPDATE frame_inventory 
+SET model = 'other'
+WHERE model NOT IN (SELECT model_og FROM standardization_framemodels);
+
+--      standardize model using brand_model_key
+
+ALTER TABLE frame_inventory ADD COLUMN sun BOOLEAN; -- Add in column from the standardization table
+
+ALTER TABLE frame_inventory RENAME COLUMN model TO model_old;
+ALTER TABLE frame_inventory ADD COLUMN model VARCHAR;
+
+UPDATE frame_inventory
+SET model = s.model_new,
+    sun = s.sun
+FROM standardization_framemodels s
+WHERE frame_inventory.brand_model_key = s.brand_model_key;
+
+ALTER TABLE frame_inventory DROP COLUMN model_old;
+
+--          Clean up columns that are no longer useful
+
+ALTER TABLE frame_inventory DROP COLUMN collection;
+ALTER TABLE frame_inventory DROP COLUMN brand_model_key;
+
 
 --   Frame Sales
 -- ---------------------------
@@ -1416,7 +1468,7 @@ WHERE manufacturer_old = s.manufacturer_og;
 
 ALTER TABLE batch_ii_contacts DROP COLUMN manufacturer_old;
 
-    -- Standardize Model
+    -- Standardize Contacts Model
 
         -- split model into name & pack size separately
 
@@ -1477,9 +1529,53 @@ WHERE batch_ii_frames.brand IS NULL
 
 ALTER TABLE batch_ii_frames DROP COLUMN manufacturer_old;
 
+    -- Standardize Frame Model
+
+--          Merge Frame manufacturer, brand, collection, and model into key column
+--          This process makes it more efficient to show non-matches as well as standardizing model names.
+
+ALTER TABLE batch_ii_frames ADD COLUMN brand_model_key VARCHAR;
+
+UPDATE batch_ii_frames
+SET brand_model_key = CONCAT(brand, '-&&-', collection, '-&&-', model);
+
+--      Show, Then Rename Non-Matching Frame Models (Invoice Items)
+--              This happens after brand is standardized
+
+SELECT model, brand_model_key AS "Frame Model (I-I) Standardization Mismatch", COUNT(model) AS count 
+FROM batch_ii_frames
+WHERE brand_model_key
+    NOT IN (SELECT brand_model_key FROM standardization_framemodels)
+GROUP BY model, brand_model_key
+ORDER BY count DESC;
+
+UPDATE batch_ii_frames 
+SET model = 'other'
+WHERE model NOT IN (SELECT model_og FROM standardization_framemodels);
+
+--      standardize using the brand_model_key
+
+ALTER TABLE batch_ii_frames ADD COLUMN sun BOOLEAN; -- Add in column from the standardization table
+
+ALTER TABLE batch_ii_frames RENAME COLUMN model TO model_old;
+ALTER TABLE batch_ii_frames ADD COLUMN model VARCHAR;
+
+UPDATE batch_ii_frames ii
+SET model = s.model_new,
+    sun = s.sun
+FROM standardization_framemodels s
+WHERE ii.brand_model_key = s.brand_model_key;
+
+ALTER TABLE batch_ii_frames DROP COLUMN model_old;
+
 --          Make sure all frames have a HCPCS code attached
 
 UPDATE batch_ii_frames SET code = 'V2020';
+
+--          Clean up columns that are no longer useful
+
+ALTER TABLE batch_ii_frames DROP COLUMN collection;
+ALTER TABLE batch_ii_frames DROP COLUMN brand_model_key;
 
 
 --   Invoice Items - Lenses
@@ -1536,14 +1632,8 @@ ALTER TABLE batch_ii_otherproducts DROP COLUMN model_old;
 
 
 -- --------------------------------------------------------------------------------------------------------------------
---   Merge Frame manufacturer, brand, collection, and model into key column (BEFORE PHASE 2)
--- --------------------------------------------------------------------------------------------------------------------
-
 --   Clean up filled in brand columns
-
-UPDATE frame_inventory
-SET brand = REGEXP_REPLACE(brand, '[@]', '')
-WHERE brand LIKE '@%';
+-- --------------------------------------------------------------------------------------------------------------------
 
 UPDATE batch_ii_frames
 SET brand = frame_inventory.brand
@@ -1555,107 +1645,6 @@ WHERE batch_ii_frames.brand LIKE '@%'
 UPDATE batch_ii_frames
 SET brand = REGEXP_REPLACE(brand, '[@]', '')
 WHERE brand LIKE '@%';
-
-
---      This process makes it more efficient to show non-matches as well as standardizing model names.
-
-ALTER TABLE frame_inventory ADD COLUMN brand_model_key VARCHAR;
-ALTER TABLE batch_ii_frames ADD COLUMN brand_model_key VARCHAR;
-ALTER TABLE standardization_framemodels ADD COLUMN brand_model_key VARCHAR;
-
-UPDATE frame_inventory
-SET brand_model_key = CONCAT(brand, '-&&-', collection, '-&&-', model);
-
-UPDATE batch_ii_frames
-SET brand_model_key = CONCAT(brand, '-&&-', collection, '-&&-', model);
-
-UPDATE standardization_framemodels
-SET brand_model_key = CONCAT(brand_new, '-&&-', collection, '-&&-', model_og);
-
-
--- --------------------------------------------------------------------------------------------------------------------
---   Show, Then Rename Non-Matching Values (PHASE 2)
--- -------------------------------------------------------------------------------------------------------------------
-
---          This happens after brand is standardized
-
-    -- Frame Models (Invoice Items)
-
-SELECT model, brand_model_key AS "Frame Model (I-I) Standardization Mismatch", COUNT(model) AS count 
-FROM batch_ii_frames
-WHERE brand_model_key
-    NOT IN (SELECT brand_model_key FROM standardization_framemodels)
-GROUP BY model, brand_model_key
-ORDER BY count DESC;
-
-UPDATE batch_ii_frames 
-SET model = 'other'
-WHERE model NOT IN (SELECT model_og FROM standardization_framemodels);
-
-    -- Frame Models (Frame Inventory)
-
-SELECT model, brand_model_key AS "Frame Model (Inventory) Standardization Mismatch", COUNT(model) AS count 
-FROM frame_inventory
-WHERE brand_model_key
-    NOT IN (SELECT brand_model_key FROM standardization_framemodels)
-GROUP BY model, brand_model_key
-ORDER BY count DESC;
-
-UPDATE frame_inventory 
-SET model = 'other'
-WHERE model NOT IN (SELECT model_og FROM standardization_framemodels);
-
-
--- --------------------------------------------------------------------------------------------------------------------
---   Standardize Source Data (PHASE 2)
--- --------------------------------------------------------------------------------------------------------------------
-	
-    -- Frame Inventory Model
-
---          Add in columns from the standardization table
-
-ALTER TABLE frame_inventory ADD COLUMN sun BOOLEAN;
-
-ALTER TABLE frame_inventory RENAME COLUMN model TO model_old;
-ALTER TABLE frame_inventory ADD COLUMN model VARCHAR;
-
-UPDATE frame_inventory
-SET model = s.model_new,
-    sun = s.sun
-FROM standardization_framemodels s
-WHERE frame_inventory.brand_model_key = s.brand_model_key;
-
-ALTER TABLE frame_inventory DROP COLUMN model_old;
-
---          Get rid of columns that will no longer be relevant.
-
-ALTER TABLE frame_inventory DROP COLUMN collection;
-
-
-    -- Invoice Items Model
-
---          Add in columns from the standardization table
-
-ALTER TABLE batch_ii_frames ADD COLUMN sun BOOLEAN;
-
-ALTER TABLE batch_ii_frames RENAME COLUMN model TO model_old;
-ALTER TABLE batch_ii_frames ADD COLUMN model VARCHAR;
-
-UPDATE batch_ii_frames ii
-SET model = s.model_new,
-    sun = s.sun
-FROM standardization_framemodels s
-WHERE ii.brand_model_key = s.brand_model_key;
-
-ALTER TABLE batch_ii_frames DROP COLUMN model_old;
-
-
---          Get rid of columns that will no longer be relevant.
-
-ALTER TABLE batch_ii_frames DROP COLUMN collection;
-ALTER TABLE batch_ii_frames DROP COLUMN brand_model_key;
-ALTER TABLE frame_inventory DROP COLUMN brand_model_key;
-
 
 
 -- --------------------------------------------------------------------------------------------------------------------

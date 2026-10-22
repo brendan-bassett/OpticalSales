@@ -1240,10 +1240,12 @@ INSERT INTO frame_orders_dropped
 SELECT *
 FROM frame_orders
 WHERE framesale_id IS NULL
+    AND unit_price != 0.00
     AND total_paid / unit_price < 0.25;
 
 DELETE FROM frame_orders
 WHERE framesale_id IS NULL
+    AND unit_price != 0.00
     AND total_paid / unit_price < 0.25;
 
 --      About 0.8 % of frame orders should be dropped here.

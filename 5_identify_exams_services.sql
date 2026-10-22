@@ -33,24 +33,24 @@ DROP TABLE IF EXISTS ii_services;
 DROP TABLE IF EXISTS invoices;
 
 
-CREATE TABLE contacts_inventory AS TABLE save3_contacts_inventory;
-CREATE TABLE contacts_orders AS TABLE save3_contacts_orders;
-CREATE TABLE frame_inventory AS TABLE save3_frame_inventory;
-CREATE TABLE frame_orders AS TABLE save3_frame_orders;
-CREATE TABLE weekly_inventory AS TABLE save3_weekly_inventory;
+CREATE TABLE contacts_inventory AS TABLE save4_contacts_inventory;
+CREATE TABLE contacts_orders AS TABLE save4_contacts_orders;
+CREATE TABLE frame_inventory AS TABLE save4_frame_inventory;
+CREATE TABLE frame_orders AS TABLE save4_frame_orders;
+CREATE TABLE weekly_inventory AS TABLE save4_weekly_inventory;
 
-CREATE TABLE employees AS TABLE save3_employees;
-CREATE TABLE patients AS TABLE save3_patients;
-CREATE TABLE providers AS TABLE save3_providers;
+CREATE TABLE employees AS TABLE save4_employees;
+CREATE TABLE patients AS TABLE save4_patients;
+CREATE TABLE providers AS TABLE save4_providers;
 
-CREATE TABLE ii_adhoc AS TABLE save3_ii_adhoc;
-CREATE TABLE ii_contacts AS TABLE save3_ii_contacts;
-CREATE TABLE ii_frames AS TABLE save3_ii_frames;
-CREATE TABLE ii_lenses AS TABLE save3_ii_lenses;
-CREATE TABLE ii_other AS TABLE save3_ii_other;
-CREATE TABLE ii_otherproducts AS TABLE save3_ii_otherproducts;
-CREATE TABLE ii_services AS TABLE save3_ii_services;
-CREATE TABLE invoices AS TABLE save3_invoices;
+CREATE TABLE ii_adhoc AS TABLE save4_ii_adhoc;
+CREATE TABLE ii_contacts AS TABLE save4_ii_contacts;
+CREATE TABLE ii_frames AS TABLE save4_ii_frames;
+CREATE TABLE ii_lenses AS TABLE save4_ii_lenses;
+CREATE TABLE ii_other AS TABLE save4_ii_other;
+CREATE TABLE ii_otherproducts AS TABLE save4_ii_otherproducts;
+CREATE TABLE ii_services AS TABLE save4_ii_services;
+CREATE TABLE invoices AS TABLE save4_invoices;
 
 
 -- Restart primary keys on all tables. These dont automatically copy over from "AS TABLE"
@@ -824,36 +824,65 @@ WHERE other_code_3 IS NULL;
 
 
 -- --------------------------------------------------------------------------------------------------------------------
--- Determine whether the patient purchased contacts, frames, or prescription lenses
+-- Determine conversion (purchase) rates for frames, lenses, and contaFcts
 -- --------------------------------------------------------------------------------------------------------------------
 
-ALTER TABLE exams ADD COLUMN frames_purchased BOOLEAN DEFAULT False;
-ALTER TABLE exams ADD COLUMN lenses_purchased BOOLEAN DEFAULT False;
-ALTER TABLE exams ADD COLUMN contacts_purchased BOOLEAN DEFAULT False;
+--  Calculate how many days it takes for each patient to purchase each type of vision materials after their exam.
+
+ALTER TABLE exams ADD COLUMN frames_conversion_diff INTEGER;
+ALTER TABLE exams ADD COLUMN lens_conversion_diff INTEGER;
+ALTER TABLE exams ADD COLUMN contacts_conversion_diff INTEGER;
+
 
 UPDATE exams
-SET frames_purchased = True
-FROM frame_orders
-WHERE exams.patient_id = frame_orders.patient_id
-    AND frame_orders.post_date - exams.service_date < 365;
+SET frames_conversion_diff = (SELECT (frame_orders.post_date - exams.service_date) FROM frame_orders
+							WHERE exams.patient_id = frame_orders.patient_id
+								AND (frame_orders.post_date - exams.service_date) < 365
+								AND (frame_orders.post_date - exams.service_date) >= 0
+							ORDER BY (frame_orders.post_date - exams.service_date)
+							LIMIT 1);
 
 UPDATE exams
-SET lenses_purchased = True
-FROM ii_lenses ii
-JOIN invoices
-    ON ii.invoice_id = invoices.invoice_id
-WHERE exams.patient_id = invoices.patient_id
-    AND invoices.service_date - exams.service_date < 365;
-        
+SET lens_conversion_diff = (SELECT (lens_orders.service_date - exams.service_date) FROM lens_orders
+							WHERE exams.patient_id = lens_orders.patient_id
+								AND (lens_orders.service_date - exams.service_date) < 365
+								AND (lens_orders.service_date - exams.service_date) >= 0
+							ORDER BY (lens_orders.service_date - exams.service_date)
+							LIMIT 1);
+						
 UPDATE exams
-SET contacts_purchased = True
-FROM contacts_orders
-WHERE exams.clfit_code IS NOT NULL
-    AND exams.patient_id = contacts_orders.patient_id
-    AND contacts_orders.date_beginning - exams.service_date < 365;
+SET contacts_conversion_diff = (SELECT (contacts_orders.date_beginning - exams.service_date) FROM contacts_orders
+								WHERE exams.patient_id = contacts_orders.patient_id
+									AND (contacts_orders.date_beginning - exams.service_date) < 365
+									AND (contacts_orders.date_beginning - exams.service_date) >= 0
+								ORDER BY (contacts_orders.date_beginning - exams.service_date)
+								LIMIT 1);
 
+-- Show results
 
-SELECT * FROM exams LIMIT 100;
+DROP TABLE IF EXISTS conversion_diff_results;
+CREATE TABLE conversion_diff_results (
+	type VARCHAR,
+	purchase_count INTEGER,
+	nonpurchase_count INTEGER
+);
+
+INSERT INTO conversion_diff_results
+VALUES('frames',
+		(SELECT COUNT(*) FROM exams WHERE frames_conversion_diff IS NOT NULL),
+		(SELECT COUNT(*) FROM exams WHERE frames_conversion_diff IS NULL)),
+		
+		('lenses',
+		(SELECT COUNT(*) FROM exams WHERE lens_conversion_diff IS NOT NULL),
+		(SELECT COUNT(*) FROM exams WHERE lens_conversion_diff IS NULL)),
+		
+		('contacts',
+		(SELECT COUNT(*) FROM exams WHERE contacts_conversion_diff IS NOT NULL),
+		(SELECT COUNT(*) FROM exams WHERE contacts_conversion_diff IS NULL));
+
+SELECT * FROM conversion_diff_results;
+DROP TABLE IF EXISTS conversion_diff_results;
+
 
 -- --------------------------------------------------------------------------------------------------------------------
 -- Clean Up
@@ -917,49 +946,49 @@ ALTER TABLE ii_refractions DROP COLUMN service_date;
 --  Create save point before moving on to the next step.
 -- --------------------------------------------------------------------------------------------------------------------
 
-DROP TABLE IF EXISTS save4_contacts_inventory;
-DROP TABLE IF EXISTS save4_contacts_orders;
-DROP TABLE IF EXISTS save4_frame_inventory;
-DROP TABLE IF EXISTS save4_frame_orders;
-DROP TABLE IF EXISTS save4_weekly_inventory;
+DROP TABLE IF EXISTS save5_contacts_inventory;
+DROP TABLE IF EXISTS save5_contacts_orders;
+DROP TABLE IF EXISTS save5_frame_inventory;
+DROP TABLE IF EXISTS save5_frame_orders;
+DROP TABLE IF EXISTS save5_weekly_inventory;
 
-DROP TABLE IF EXISTS save4_employees;
-DROP TABLE IF EXISTS save4_patients;
-DROP TABLE IF EXISTS save4_providers;
+DROP TABLE IF EXISTS save5_employees;
+DROP TABLE IF EXISTS save5_patients;
+DROP TABLE IF EXISTS save5_providers;
 
-DROP TABLE IF EXISTS save4_ii_adhoc;
-DROP TABLE IF EXISTS save4_ii_clfits;
-DROP TABLE IF EXISTS save4_ii_contacts;
-DROP TABLE IF EXISTS save4_ii_exams;
-DROP TABLE IF EXISTS save4_ii_frames;
-DROP TABLE IF EXISTS save4_ii_imaging;
-DROP TABLE IF EXISTS save4_ii_lenses;
-DROP TABLE IF EXISTS save4_ii_other;
-DROP TABLE IF EXISTS save4_ii_otherproducts;
-DROP TABLE IF EXISTS save4_ii_otherservices;
-DROP TABLE IF EXISTS save4_ii_refractions;
-DROP TABLE IF EXISTS save4_invoices;
+DROP TABLE IF EXISTS save5_ii_adhoc;
+DROP TABLE IF EXISTS save5_ii_clfits;
+DROP TABLE IF EXISTS save5_ii_contacts;
+DROP TABLE IF EXISTS save5_ii_exams;
+DROP TABLE IF EXISTS save5_ii_frames;
+DROP TABLE IF EXISTS save5_ii_imaging;
+DROP TABLE IF EXISTS save5_ii_lenses;
+DROP TABLE IF EXISTS save5_ii_other;
+DROP TABLE IF EXISTS save5_ii_otherproducts;
+DROP TABLE IF EXISTS save5_ii_otherservices;
+DROP TABLE IF EXISTS save5_ii_refractions;
+DROP TABLE IF EXISTS save5_invoices;
 
 
-CREATE TABLE save4_contacts_inventory AS TABLE contacts_inventory;
-CREATE TABLE save4_contacts_orders AS TABLE contacts_orders;
-CREATE TABLE save4_frame_inventory AS TABLE frame_inventory;
-CREATE TABLE save4_frame_orders AS TABLE frame_orders;
-CREATE TABLE save4_weekly_inventory AS TABLE weekly_inventory;
+CREATE TABLE save5_contacts_inventory AS TABLE contacts_inventory;
+CREATE TABLE save5_contacts_orders AS TABLE contacts_orders;
+CREATE TABLE save5_frame_inventory AS TABLE frame_inventory;
+CREATE TABLE save5_frame_orders AS TABLE frame_orders;
+CREATE TABLE save5_weekly_inventory AS TABLE weekly_inventory;
 
-CREATE TABLE save4_employees AS TABLE employees;
-CREATE TABLE save4_patients AS TABLE patients;
-CREATE TABLE save4_providers AS TABLE providers;
+CREATE TABLE save5_employees AS TABLE employees;
+CREATE TABLE save5_patients AS TABLE patients;
+CREATE TABLE save5_providers AS TABLE providers;
 
-CREATE TABLE save4_ii_adhoc AS TABLE ii_adhoc;
-CREATE TABLE save4_ii_clfits AS TABLE ii_clfits;
-CREATE TABLE save4_ii_contacts AS TABLE ii_contacts;
-CREATE TABLE save4_ii_exams AS TABLE ii_exams;
-CREATE TABLE save4_ii_frames AS TABLE ii_frames;
-CREATE TABLE save4_ii_imaging AS TABLE ii_imaging;
-CREATE TABLE save4_ii_lenses AS TABLE ii_lenses;
-CREATE TABLE save4_ii_other AS TABLE ii_other;
-CREATE TABLE save4_ii_otherproducts AS TABLE ii_otherproducts;
-CREATE TABLE save4_ii_otherservices AS TABLE ii_otherservices;
-CREATE TABLE save4_ii_refractions AS TABLE ii_refractions;
-CREATE TABLE save4_invoices AS TABLE invoices;
+CREATE TABLE save5_ii_adhoc AS TABLE ii_adhoc;
+CREATE TABLE save5_ii_clfits AS TABLE ii_clfits;
+CREATE TABLE save5_ii_contacts AS TABLE ii_contacts;
+CREATE TABLE save5_ii_exams AS TABLE ii_exams;
+CREATE TABLE save5_ii_frames AS TABLE ii_frames;
+CREATE TABLE save5_ii_imaging AS TABLE ii_imaging;
+CREATE TABLE save5_ii_lenses AS TABLE ii_lenses;
+CREATE TABLE save5_ii_other AS TABLE ii_other;
+CREATE TABLE save5_ii_otherproducts AS TABLE ii_otherproducts;
+CREATE TABLE save5_ii_otherservices AS TABLE ii_otherservices;
+CREATE TABLE save5_ii_refractions AS TABLE ii_refractions;
+CREATE TABLE save5_invoices AS TABLE invoices;

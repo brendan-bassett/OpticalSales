@@ -108,15 +108,14 @@
 	CREATE TABLE conversion_dates(
 		date_og DATE,
 		date_new DATE,
-		interval VARCHAR
+		date_diff INTERVAL
 	);
 
-	INSERT INTO conversion_dates VALUES('2024/01/01', '1996/01/01', '28');	-- Sets back all dates by 28 years, 
-                                                                        -- this aligns leap years and days of 
-																		--	the week.
+	INSERT INTO conversion_dates VALUES('2024/01/01', '1996/01/01', '28 years');	-- Sets back all dates by 28 years, 
+                                                                        -- this aligns leap years and days of the week.
 
 
-// Reset entire schema
+// Reset public schema
 // -----------------------------------------------------------------------------------------------------------
 
 	DROP SCHEMA public CASCADE;
@@ -137,7 +136,7 @@
 //	command promt tools, not for use within postgresql itself
 //	single database only
 	
-	pg_dump -v -U BBassett -d DeSynPUF_DB -F tar -f f:/MedicareAnalysis/all_db_backup.tar
+	pg_dump -v -U bbassett -d OpticalSales -F tar -f f:/OpticalSales/all_db_backup.tar
 	
 
 // List the names of every table in the database

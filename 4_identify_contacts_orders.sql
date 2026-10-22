@@ -1,9 +1,9 @@
 
 /*
 -----------------------------------------------------------------------------------------------------------------------
-        2. IDENTIFY FRAME ORDERS
+        4. IDENTIFY CONTACTS ORDERS
             
-       Group the invoice items that represent individual frame orders. 
+       Group the invoice items that represent individual contacts orders. 
 -----------------------------------------------------------------------------------------------------------------------
 */
 
@@ -32,23 +32,23 @@ DROP TABLE IF EXISTS ii_services;
 DROP TABLE IF EXISTS invoices;
 
 
-CREATE TABLE contacts_inventory AS TABLE save2_contacts_inventory;
-CREATE TABLE frame_inventory AS TABLE save2_frame_inventory;
-CREATE TABLE frame_orders AS TABLE save2_frame_orders;
-CREATE TABLE weekly_inventory AS TABLE save2_weekly_inventory;
+CREATE TABLE contacts_inventory AS TABLE save3_contacts_inventory;
+CREATE TABLE frame_inventory AS TABLE save3_frame_inventory;
+CREATE TABLE frame_orders AS TABLE save3_frame_orders;
+CREATE TABLE weekly_inventory AS TABLE save3_weekly_inventory;
 
-CREATE TABLE employees AS TABLE save2_employees;
-CREATE TABLE patients AS TABLE save2_patients;
-CREATE TABLE providers AS TABLE save2_providers;
+CREATE TABLE employees AS TABLE save3_employees;
+CREATE TABLE patients AS TABLE save3_patients;
+CREATE TABLE providers AS TABLE save3_providers;
 
-CREATE TABLE ii_adhoc AS TABLE save2_ii_adhoc;
-CREATE TABLE ii_contacts AS TABLE save2_ii_contacts;
-CREATE TABLE ii_frames AS TABLE save2_ii_frames;
-CREATE TABLE ii_lenses AS TABLE save2_ii_lenses;
-CREATE TABLE ii_other AS TABLE save2_ii_other;
-CREATE TABLE ii_otherproducts AS TABLE save2_ii_otherproducts;
-CREATE TABLE ii_services AS TABLE save2_ii_services;
-CREATE TABLE invoices AS TABLE save2_invoices;
+CREATE TABLE ii_adhoc AS TABLE save3_ii_adhoc;
+CREATE TABLE ii_contacts AS TABLE save3_ii_contacts;
+CREATE TABLE ii_frames AS TABLE save3_ii_frames;
+CREATE TABLE ii_lenses AS TABLE save3_ii_lenses;
+CREATE TABLE ii_other AS TABLE save3_ii_other;
+CREATE TABLE ii_otherproducts AS TABLE save3_ii_otherproducts;
+CREATE TABLE ii_services AS TABLE save3_ii_services;
+CREATE TABLE invoices AS TABLE save3_invoices;
 
 
 -- Restart primary keys on all tables. These dont automatically copy over from "AS TABLE"
@@ -566,7 +566,7 @@ WHERE contacts_orders.contactsorder_id = iic.contactsorder_id
     AND iic.paid > 0.00;
 
 
-SELECT COUNT(*), primary_payor FROM contacts_orders
+SELECT primary_payor, COUNT(*) FROM contacts_orders
 GROUP BY primary_payor
 ORDER BY COUNT(*) DESC;
 
@@ -597,40 +597,40 @@ ALTER TABLE ii_contacts DROP COLUMN provider_id;
 --  Create save point before moving on to the next step.
 -- --------------------------------------------------------------------------------------------------------------------
 
-DROP TABLE IF EXISTS save3_contacts_inventory;
-DROP TABLE IF EXISTS save3_contacts_orders;
-DROP TABLE IF EXISTS save3_frame_inventory;
-DROP TABLE IF EXISTS save3_frame_orders;
-DROP TABLE IF EXISTS save3_weekly_inventory;
+DROP TABLE IF EXISTS save4_contacts_inventory;
+DROP TABLE IF EXISTS save4_contacts_orders;
+DROP TABLE IF EXISTS save4_frame_inventory;
+DROP TABLE IF EXISTS save4_frame_orders;
+DROP TABLE IF EXISTS save4_weekly_inventory;
 
-DROP TABLE IF EXISTS save3_employees;
-DROP TABLE IF EXISTS save3_patients;
-DROP TABLE IF EXISTS save3_providers;
+DROP TABLE IF EXISTS save4_employees;
+DROP TABLE IF EXISTS save4_patients;
+DROP TABLE IF EXISTS save4_providers;
 
-DROP TABLE IF EXISTS save3_ii_adhoc;
-DROP TABLE IF EXISTS save3_ii_contacts;
-DROP TABLE IF EXISTS save3_ii_frames;
-DROP TABLE IF EXISTS save3_ii_lenses;
-DROP TABLE IF EXISTS save3_ii_other;
-DROP TABLE IF EXISTS save3_ii_otherproducts;
-DROP TABLE IF EXISTS save3_ii_services;
-DROP TABLE IF EXISTS save3_invoices;
+DROP TABLE IF EXISTS save4_ii_adhoc;
+DROP TABLE IF EXISTS save4_ii_contacts;
+DROP TABLE IF EXISTS save4_ii_frames;
+DROP TABLE IF EXISTS save4_ii_lenses;
+DROP TABLE IF EXISTS save4_ii_other;
+DROP TABLE IF EXISTS save4_ii_otherproducts;
+DROP TABLE IF EXISTS save4_ii_services;
+DROP TABLE IF EXISTS save4_invoices;
 
-CREATE TABLE save3_contacts_inventory AS TABLE contacts_inventory;
-CREATE TABLE save3_contacts_orders AS TABLE contacts_orders;
-CREATE TABLE save3_frame_inventory AS TABLE frame_inventory;
-CREATE TABLE save3_frame_orders AS TABLE frame_orders;
-CREATE TABLE save3_weekly_inventory AS TABLE weekly_inventory;
+CREATE TABLE save4_contacts_inventory AS TABLE contacts_inventory;
+CREATE TABLE save4_contacts_orders AS TABLE contacts_orders;
+CREATE TABLE save4_frame_inventory AS TABLE frame_inventory;
+CREATE TABLE save4_frame_orders AS TABLE frame_orders;
+CREATE TABLE save4_weekly_inventory AS TABLE weekly_inventory;
 
-CREATE TABLE save3_employees AS TABLE employees;
-CREATE TABLE save3_patients AS TABLE patients;
-CREATE TABLE save3_providers AS TABLE providers;
+CREATE TABLE save4_employees AS TABLE employees;
+CREATE TABLE save4_patients AS TABLE patients;
+CREATE TABLE save4_providers AS TABLE providers;
 
-CREATE TABLE save3_ii_adhoc AS TABLE ii_adhoc;
-CREATE TABLE save3_ii_contacts AS TABLE ii_contacts;
-CREATE TABLE save3_ii_frames AS TABLE ii_frames;
-CREATE TABLE save3_ii_lenses AS TABLE ii_lenses;
-CREATE TABLE save3_ii_other AS TABLE ii_other;
-CREATE TABLE save3_ii_otherproducts AS TABLE ii_otherproducts;
-CREATE TABLE save3_ii_services AS TABLE ii_services;
-CREATE TABLE save3_invoices AS TABLE invoices;
+CREATE TABLE save4_ii_adhoc AS TABLE ii_adhoc;
+CREATE TABLE save4_ii_contacts AS TABLE ii_contacts;
+CREATE TABLE save4_ii_frames AS TABLE ii_frames;
+CREATE TABLE save4_ii_lenses AS TABLE ii_lenses;
+CREATE TABLE save4_ii_other AS TABLE ii_other;
+CREATE TABLE save4_ii_otherproducts AS TABLE ii_otherproducts;
+CREATE TABLE save4_ii_services AS TABLE ii_services;
+CREATE TABLE save4_invoices AS TABLE invoices;
