@@ -27,7 +27,7 @@ CREATE TEMPORARY TABLE batch_name (
     batch_name VARCHAR
 );
 
-INSERT INTO batch_name VALUES ('2021');     -- This must match the name of the folder the batch data is in.
+INSERT INTO batch_name VALUES ('2026Q12');     -- This must match the name of the folder the batch data is in.
 
 SELECT * FROM batch_name;
 
@@ -371,7 +371,7 @@ CREATE OR REPLACE FUNCTION load_batch_file (batch_name VARCHAR, file_name VARCHA
         RAISE INFO '%', s;
         EXECUTE s;
 
-        s :=  format('UPDATE %1$I SET %2$I = ' || batch_name,
+        s :=  format('UPDATE %1$I SET %2$I = '' || batch_name || ''',
                     table_name,
                     'batch_name');
 
@@ -522,7 +522,6 @@ ALTER TABLE batch_frame_sales DROP COLUMN tax;
 ALTER TABLE batch_frame_sales DROP COLUMN adjustments;
 ALTER TABLE batch_frame_sales DROP COLUMN net_sales;
 ALTER TABLE batch_frame_sales DROP COLUMN actual_cost;
-ALTER TABLE batch_frame_sales DROP COLUMN blank_col;
 
 ALTER TABLE batch_frame_sales RENAME COLUMN wholesale TO wholesale_var;
 ALTER TABLE batch_frame_sales ADD COLUMN wholesale NUMERIC(7, 2);
@@ -553,6 +552,7 @@ ALTER TABLE batch_frame_sales DROP COLUMN color_code;
 ALTER TABLE batch_frame_sales DROP COLUMN eye;
 ALTER TABLE batch_frame_sales DROP COLUMN bridge;
 ALTER TABLE batch_frame_sales DROP COLUMN temple;
+ALTER TABLE batch_frame_sales DROP COLUMN blank_col;
 
 
 -- Invoice Items - Adhoc
@@ -1727,8 +1727,9 @@ CREATE TABLE conversion_contactsmodels (
 DROP TABLE IF EXISTS conversion_employees;
 CREATE TABLE conversion_employees (
 
-    employee_name VARCHAR,
-    alt_name VARCHAR,
+    employee_name_og VARCHAR,
+    employee_name_new VARCHAR,
+    category VARCHAR,
     employee_id_og INTEGER,
     employee_id_new INTEGER,
     id_og INTEGER,
@@ -2690,8 +2691,8 @@ ALTER TABLE batch_weekly_inventory DROP COLUMN location_old;
 DROP TABLE IF EXISTS employees;
 CREATE TABLE employees AS TABLE conversion_employees;
 
-ALTER TABLE employees DROP COLUMN employee_name;
-ALTER TABLE employees RENAME COLUMN alt_name TO employee_name;
+ALTER TABLE employees DROP COLUMN employee_name_og;
+ALTER TABLE employees RENAME COLUMN employee_name_new TO employee_name;
 
 ALTER TABLE employees DROP COLUMN employee_id_og;
 ALTER TABLE employees RENAME COLUMN employee_id_new TO employee_id;

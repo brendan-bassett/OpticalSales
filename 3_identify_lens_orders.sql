@@ -118,7 +118,6 @@ DROP TABLE IF EXISTS save3_ii_services;
 DROP TABLE IF EXISTS save3_invoices;
 
 CREATE TABLE save3_contacts_inventory AS TABLE contacts_inventory;
-CREATE TABLE save3_contacts_orders AS TABLE contacts_orders;
 CREATE TABLE save3_frame_inventory AS TABLE frame_inventory;
 CREATE TABLE save3_frame_orders AS TABLE frame_orders;
 CREATE TABLE save3_weekly_inventory AS TABLE weekly_inventory;
