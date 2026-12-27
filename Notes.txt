@@ -8,7 +8,12 @@
 // Run all sql files in project
 // -----------------------------------------------------------------------------------------------------------
 
-	\i /path/to/file.sql
+	\i "F:\OpticalSales\1_batch_etl.sql"
+	\i "F:\OpticalSales\2_identify_frame_orders.sql"
+	\i "F:\OpticalSales\3_identify_lens_orders.sql"
+	\i "F:\OpticalSales\4_identify_contacts_orders.sql"
+	\i "F:\OpticalSales\5_identify_exams_services.sql"
+	\i "F:\OpticalSales\6_prepare_powerbi.sql"
 
 	
 // Close postgresql
@@ -124,18 +129,13 @@
 // Custom Function takes a table and column name and returns a table
 // -----------------------------------------------------------------------------------------------------------
 
-	CREATE OR REPLACE FUNCTION convert_desynpuf_id (
-	   table_name VARCHAR,
-	   col_name VARCHAR
-	)
+	CREATE OR REPLACE FUNCTION function_name (variable_name VARCHAR)
 
 	RETURNS TABLE ( 
 		birth_dt DATE
 	)
 
-	LANGUAGE plpgsql
-
-	AS $$
+	LANGUAGE plpgsql AS $$
 
 	DECLARE
 
@@ -147,7 +147,7 @@
 
 		RETURN QUERY EXECUTE s;
 
-	END
+	END;
 	$$;
 
 	SELECT * FROM convert_desynpuf_id ('beneficiary_summary_2008', 'bene_birth_dt');
