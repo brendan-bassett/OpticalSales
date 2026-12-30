@@ -57,7 +57,6 @@ ALTER TABLE frame_orders ADD PRIMARY KEY (frameorder_id);
 ALTER TABLE frame_inventory ADD PRIMARY KEY (inventory_id);
 ALTER TABLE weekly_inventory ADD PRIMARY KEY (weeklyinventory_id);
 
-ALTER TABLE employees ADD PRIMARY KEY (employee_id);
 ALTER TABLE patients ADD PRIMARY KEY (patient_id);
 ALTER TABLE providers ADD PRIMARY KEY (provider_id);
 
@@ -572,7 +571,93 @@ ORDER BY COUNT(*) DESC;
 
 
 -- --------------------------------------------------------------------------------------------------------------------
---  Show Results
+--      Identify employee
+-- --------------------------------------------------------------------------------------------------------------------
+
+ALTER TABLE contacts_orders ADD COLUMN employee_id INTEGER;
+
+UPDATE contacts_orders
+SET employee_id = iic.employee_id
+FROM ii_contacts iic
+WHERE contacts_orders.contactsorder_id = iic.contactsorder_id;
+
+
+-- --------------------------------------------------------------------------------------------------------------------
+--      Identify inventory ID
+-- --------------------------------------------------------------------------------------------------------------------
+
+ALTER TABLE contacts_orders ADD COLUMN inventory_id INTEGER;
+
+UPDATE contacts_orders co
+SET inventory_id = ci.inventory_id
+FROM contacts_inventory ci
+WHERE co.model = ci.model
+    AND co.pack_size = ci.qty;
+
+
+-- --------------------------------------------------------------------------------------------------------------------
+--      Identify year supply
+-- --------------------------------------------------------------------------------------------------------------------
+
+ALTER TABLE contacts_orders ADD COLUMN year_supply BOOLEAN;
+
+UPDATE contacts_orders co
+SET year_supply = TRUE
+FROM contacts_inventory ci
+WHERE co.inventory_id = ci.inventory_id
+    AND ci.modality = 'daily'
+    AND co.pack_size * co.qty = 720;
+
+UPDATE contacts_orders co
+SET year_supply = TRUE
+FROM contacts_inventory ci
+WHERE co.inventory_id = ci.inventory_id
+    AND ci.modality = 'weekly'
+    AND co.pack_size * co.qty = 104;
+
+UPDATE contacts_orders co
+SET year_supply = TRUE
+FROM contacts_inventory ci
+WHERE co.inventory_id = ci.inventory_id
+    AND ci.modality = 'biweekly'
+    AND co.pack_size * co.qty = 48;
+
+UPDATE contacts_orders co
+SET year_supply = TRUE
+FROM contacts_inventory ci
+WHERE co.inventory_id = ci.inventory_id
+    AND ci.modality = 'monthly'
+    AND co.pack_size * co.qty = 24;
+    
+UPDATE contacts_orders co
+SET year_supply = TRUE
+FROM contacts_inventory ci
+WHERE co.inventory_id = ci.inventory_id
+    AND ci.modality = 'annual'
+    AND co.pack_size * co.qty = 24;
+
+
+-- --------------------------------------------------------------------------------------------------------------------
+--      Identify total value & total paid
+-- --------------------------------------------------------------------------------------------------------------------
+
+--  TODO
+
+
+-- --------------------------------------------------------------------------------------------------------------------
+--      Determine single date for order
+-- --------------------------------------------------------------------------------------------------------------------
+
+--      Only about %6 of contacts orders have different start and end dates. Most of those have start and end dates 
+--          that are within two weeks of each other. We can safely assume most end dates that are different are only
+--          due to billing changes and not pertaining to when the order was placed.
+
+ALTER TABLE contacts_orders DROP COLUMN date_end;
+ALTER TABLE contacts_orders RENAME COLUMN date_beginning TO order_date;
+
+
+-- --------------------------------------------------------------------------------------------------------------------
+--      Show Results
 -- --------------------------------------------------------------------------------------------------------------------
 
 SELECT COUNT(*) as "Count of Contacts Orders" FROM contacts_orders;

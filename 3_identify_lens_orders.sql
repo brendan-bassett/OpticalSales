@@ -57,7 +57,6 @@ ALTER TABLE frame_orders ADD PRIMARY KEY (frameorder_id);
 ALTER TABLE frame_inventory ADD PRIMARY KEY (inventory_id);
 ALTER TABLE weekly_inventory ADD PRIMARY KEY (weeklyinventory_id);
 
-ALTER TABLE employees ADD PRIMARY KEY (employee_id);
 ALTER TABLE patients ADD PRIMARY KEY (patient_id);
 ALTER TABLE providers ADD PRIMARY KEY (provider_id);
 
@@ -72,7 +71,7 @@ ALTER TABLE invoices ADD PRIMARY KEY (invoice_id);
 
 
 -- --------------------------------------------------------------------------------------------------------------------
--- Group the contacts invoice items
+-- Group the lens invoice items
 -- --------------------------------------------------------------------------------------------------------------------
 
 -- This is only a preliminary table of base lens items used for calculating conversion rates.

@@ -38,9 +38,9 @@ CREATE OR REPLACE FUNCTION load_static_file (file_name VARCHAR, table_name VARCH
 
         EXECUTE format('TRUNCATE %1$I', table_name);
 
-        EXECUTE format('COPY %1$I FROM ''C:\Users\Public\Documents\Optical-Data\' 
-                        || file_name 
-                        || '.csv'' DELIMITER '','' CSV HEADER', table_name);
+        EXECUTE format('COPY %1$I FROM ''C:\Users\Public\Documents\Optical-Data\%2$s.csv'
+                        || ''' DELIMITER '','' CSV HEADER', 
+                        table_name, file_name);
 
         RETURN '';
 
@@ -69,19 +69,16 @@ CREATE OR REPLACE FUNCTION load_batch_file (batch_name VARCHAR, file_name VARCHA
 
         EXECUTE FORMAT('TRUNCATE %1$I', table_name);
 
-        EXECUTE FORMAT('COPY %1$I FROM ''C:\Users\Public\Documents\Optical-Data\' 
-                        || batch_name || '\' 
-                        || file_name || '-' || batch_name || '.csv'
+        EXECUTE FORMAT('COPY %1$I FROM ''C:\Users\Public\Documents\Optical-Data\%2$s\%3$s-%2$s.csv'
                         || ''' DELIMITER '','' CSV HEADER', 
-                    table_name);
+                    table_name, batch_name, file_name);
 
         EXECUTE FORMAT('ALTER TABLE %1$I ADD COLUMN %2$I VARCHAR',
                     table_name,
                     'batch_name');
 
-        EXECUTE FORMAT('UPDATE %1$I SET %2$I = ' || batch_name || ''',
-                    table_name,
-                    'batch_name');
+        EXECUTE FORMAT('UPDATE %1$I SET %2$I = ''%3$s''',
+                    table_name, 'batch_name', batch_name);
 
         RETURN '';
 
@@ -106,9 +103,9 @@ CREATE OR REPLACE FUNCTION load_standardization_file (file_name VARCHAR, table_n
 
         EXECUTE FORMAT('TRUNCATE %1$I', table_name);
 
-        EXECUTE FORMAT('COPY %1$I FROM ''C:\Users\Public\Documents\Optical-Data\standardization\' 
-                        || file_name 
-                        || '.csv'' DELIMITER '','' CSV HEADER', table_name);
+        EXECUTE FORMAT('COPY %1$I FROM ''C:\Users\Public\Documents\Optical-Data\standardization\%2$s.csv' 
+                        || ''' DELIMITER '','' CSV HEADER', 
+                        table_name, file_name);
 
         RETURN '';
 
@@ -226,9 +223,9 @@ CREATE OR REPLACE FUNCTION load_conversion_file (file_name VARCHAR, table_name V
 
         EXECUTE FORMAT('TRUNCATE %1$I', table_name);
 
-        EXECUTE FORMAT('COPY %1$I FROM ''C:\Users\Public\Documents\Optical-Data\Conversion\' 
-                        || file_name 
-                        || '.csv'' DELIMITER '','' CSV HEADER', table_name);
+        EXECUTE FORMAT('COPY %1$I FROM ''C:\Users\Public\Documents\Optical-Data\Conversion\%2$s'
+                        || '.csv'' DELIMITER '','' CSV HEADER', 
+                        table_name, file_name);
 
         RETURN '';
 
@@ -252,7 +249,7 @@ CREATE OR REPLACE FUNCTION remove_proprietary (table_name VARCHAR, col_name VARC
         RAISE INFO 'remove_proprietary:    %,  %', table_name, col_name;
 
 
-        EXECUTE  format('UPDATE %1$I SET %2$I = proprietary_new FROM conversion_proprietary WHERE %2$I = proprietary_og;', 
+        EXECUTE FORMAT('UPDATE %1$I SET %2$I = proprietary_new FROM conversion_proprietary WHERE %2$I = proprietary_og;', 
                         table_name, col_name);
 
         RETURN '';
@@ -268,7 +265,7 @@ CREATE OR REPLACE FUNCTION remove_proprietary (table_name VARCHAR, col_name VARC
 --          so it can be repeated over multiple batches of data.
 -- --------------------------------------------------------------------------------------------------------------------
 
-CREATE OR REPLACE FUNCTION process_batch (batch_name_input VARCHAR)
+CREATE OR REPLACE FUNCTION process_batch (batch_name VARCHAR)
     
     RETURNS TABLE(
         result_cat VARCHAR, 
@@ -279,14 +276,15 @@ CREATE OR REPLACE FUNCTION process_batch (batch_name_input VARCHAR)
 
     BEGIN
 
-        RAISE INFO '--- BEGIN BATCH   % ---', batch_name_input;
-
+        RAISE INFO '--- BEGIN BATCH   % ---', batch_name;
+        
         DROP TABLE IF EXISTS batch_results;
         CREATE TABLE batch_results(
             result_cat VARCHAR,
             result_name VARCHAR,
             result_val VARCHAR
         );
+
 
 /*
 -----------------------------------------------------------------------------------------------------------------------
@@ -295,17 +293,6 @@ CREATE OR REPLACE FUNCTION process_batch (batch_name_input VARCHAR)
         Load the source batch data and perform some simple column type changes and formatting.
 -----------------------------------------------------------------------------------------------------------------------
 */
-
-    -- --------------------------------------------------------------------------------------------------------------------
-    --   Declare Batch Variables
-    -- --------------------------------------------------------------------------------------------------------------------
-        
-    DROP TABLE IF EXISTS batch_name;
-    CREATE TEMPORARY TABLE batch_name (
-        batch_name VARCHAR
-    );
-
-    INSERT INTO batch_name VALUES (batch_name_input);     -- This must match the name of the folder the batch data is in.
 
     -- --------------------------------------------------------------------------------------------------------------------
     --   Create static tables
@@ -319,7 +306,7 @@ CREATE OR REPLACE FUNCTION process_batch (batch_name_input VARCHAR)
         model VARCHAR,
         modality VARCHAR,
         category VARCHAR,
-        qty SMALLINT
+        pack_size SMALLINT
     );
 
     DROP TABLE IF EXISTS frame_inventory;
@@ -580,14 +567,14 @@ CREATE OR REPLACE FUNCTION process_batch (batch_name_input VARCHAR)
 
     -- Some of the WeeklyInventory tables have an extra columns. Handle these differently
 
-    IF batch_name_input = '2021' 
-        OR batch_name_input = '2022'
-        OR batch_name_input = '2023'
-        OR batch_name_input = '2025'  THEN
+    IF batch_name = '2021' 
+        OR batch_name = '2022'
+        OR batch_name = '2023'
+        OR batch_name = '2025'  THEN
 
         ALTER TABLE batch_frame_sales ADD COLUMN blank_col VARCHAR;
         
-        PERFORM load_batch_file (batch_name => (SELECT * FROM batch_name), 
+        PERFORM load_batch_file (batch_name => batch_name, 
                                     file_name => 'FrameSales', 
                                     table_name => 'batch_frame_sales');
 
@@ -595,52 +582,52 @@ CREATE OR REPLACE FUNCTION process_batch (batch_name_input VARCHAR)
 
     ELSE
 
-        PERFORM load_batch_file (batch_name => (SELECT * FROM batch_name), 
+        PERFORM load_batch_file (batch_name => batch_name, 
                                     file_name => 'FrameSales', 
                                     table_name => 'batch_frame_sales');
     
     END IF;
 
 
-    PERFORM load_batch_file (batch_name => (SELECT * FROM batch_name), 
+    PERFORM load_batch_file (batch_name => batch_name, 
                                     file_name => 'InvoiceItems-Adhoc',
                                     table_name => 'batch_ii_adhoc');
                                     
-    PERFORM load_batch_file (batch_name => (SELECT * FROM batch_name), 
+    PERFORM load_batch_file (batch_name => batch_name, 
                                     file_name => 'InvoiceItems-Contacts',
                                     table_name => 'batch_ii_contacts');
                                     
-    PERFORM  load_batch_file (batch_name => (SELECT * FROM batch_name), 
+    PERFORM  load_batch_file (batch_name => batch_name, 
                                     file_name => 'InvoiceItems-Glasses',
                                     table_name => 'batch_ii_glasses');
                                     
-    PERFORM  load_batch_file (batch_name => (SELECT * FROM batch_name), 
+    PERFORM  load_batch_file (batch_name => batch_name, 
                                     file_name => 'InvoiceItems-Other',
                                     table_name => 'batch_ii_other');
 
-    PERFORM  load_batch_file (batch_name => (SELECT * FROM batch_name), 
+    PERFORM  load_batch_file (batch_name => batch_name, 
                                     file_name => 'InvoiceItems-OtherProducts',
                                     table_name => 'batch_ii_otherproducts');
 
-    PERFORM  load_batch_file (batch_name => (SELECT * FROM batch_name), 
+    PERFORM  load_batch_file (batch_name => batch_name, 
                                     file_name => 'InvoiceItems-Services',
                                     table_name => 'batch_ii_services');
 
-    PERFORM  load_batch_file (batch_name => (SELECT * FROM batch_name), 
+    PERFORM  load_batch_file (batch_name => batch_name, 
                                     file_name => 'Invoices',
                                     table_name => 'batch_invoices');
 
 
     -- Some of the WeeklyInventory tables have an extra columns. Handle these differently
 
-    IF batch_name_input = '2022' 
-        OR batch_name_input = '2023'  
-        OR batch_name_input = '2024'  
-        OR batch_name_input = '2025'  THEN
+    IF batch_name = '2022' 
+        OR batch_name = '2023'  
+        OR batch_name = '2024'  
+        OR batch_name = '2025'  THEN
 
         ALTER TABLE batch_weekly_inventory ADD COLUMN blank_col VARCHAR;
 
-        PERFORM  load_batch_file (batch_name => (SELECT * FROM batch_name), 
+        PERFORM  load_batch_file (batch_name => batch_name, 
                                     file_name => 'WeeklyInventory',
                                     table_name => 'batch_weekly_inventory');
 
@@ -648,7 +635,7 @@ CREATE OR REPLACE FUNCTION process_batch (batch_name_input VARCHAR)
     
     ELSE
 
-        PERFORM  load_batch_file (batch_name => (SELECT * FROM batch_name), 
+        PERFORM  load_batch_file (batch_name => batch_name, 
                                     file_name => 'WeeklyInventory',
                                     table_name => 'batch_weekly_inventory');
     
@@ -3140,12 +3127,12 @@ CREATE OR REPLACE FUNCTION process_batch (batch_name_input VARCHAR)
     WHERE qty_sold = 1;
 
     INSERT INTO batch_frame_sales (inventory_id, qty_sold, batch_name, start_date, avg_age, location, end_date)
-    SELECT inventory_id, qty_sold, batch_name, start_date, avg_age, location, end_date   
+    SELECT inventory_id, qty_sold, batch_frame_sales_dup.batch_name, start_date, avg_age, location, end_date   
     FROM batch_frame_sales_dup
     WHERE qty_sold >= 2;
 
     INSERT INTO batch_frame_sales (inventory_id, qty_sold, batch_name, start_date, avg_age, location, end_date)
-    SELECT inventory_id, qty_sold, batch_name, start_date, avg_age, location, end_date  
+    SELECT inventory_id, qty_sold, batch_frame_sales_dup.batch_name, start_date, avg_age, location, end_date  
     FROM batch_frame_sales_dup
     WHERE qty_sold = 3;
 
@@ -3207,6 +3194,18 @@ CREATE OR REPLACE FUNCTION process_batch (batch_name_input VARCHAR)
     SET pack_size = 30
     WHERE model = 'soflens daily'
         AND unit_price < 105;
+
+
+    -- Add inventory ID
+    --          We do this here because it's after the pack sizes have been corrected.
+
+    ALTER TABLE batch_ii_contacts ADD COLUMN inventory_id INTEGER;
+
+    UPDATE batch_ii_contacts iic
+    SET inventory_id = ci.inventory_id
+    FROM contacts_inventory ci
+    WHERE iic.model = ci.model
+        AND iic.pack_size = ci.pack_size;
 
 
     -- --------------------------------------------------------------------------------------------------------------------
@@ -3332,7 +3331,6 @@ CREATE OR REPLACE FUNCTION process_batch (batch_name_input VARCHAR)
     DROP TABLE IF EXISTS conversion_invoiceitemid;
     DROP TABLE IF EXISTS conversion_locations;
     DROP TABLE IF EXISTS conversion_otherproductsmodels;
-    DROP TABLE IF EXISTS conversion_otherreferences;
     DROP TABLE IF EXISTS conversion_patientid;
     DROP TABLE IF EXISTS conversion_proprietary;
 
@@ -3362,12 +3360,43 @@ CREATE OR REPLACE FUNCTION process_batch (batch_name_input VARCHAR)
 */
 
 
-SELECT * FROM process_batch (batch_name_input => '2021');
-SELECT * FROM process_batch (batch_name_input => '2022');
-SELECT * FROM process_batch (batch_name_input => '2023');
-SELECT * FROM process_batch (batch_name_input => '2024');
-SELECT * FROM process_batch (batch_name_input => '2025');
--- SELECT * FROM process_batch (batch_name_input => '2026Q12');
+SELECT * FROM process_batch (batch_name => '2021');
+
+COPY batch_results 
+TO 'C:/Users/Public/Documents/Optical-Data/ProcessResults/batch-import-results-2021.csv' DELIMITER ',' CSV HEADER;
+
+
+SELECT * FROM process_batch (batch_name => '2022');
+
+COPY batch_results 
+TO 'C:/Users/Public/Documents/Optical-Data/ProcessResults/batch-import-results-2022.csv' DELIMITER ',' CSV HEADER;
+
+
+SELECT * FROM process_batch (batch_name => '2023');
+
+COPY batch_results 
+TO 'C:/Users/Public/Documents/Optical-Data/ProcessResults/batch-import-results-2023.csv' DELIMITER ',' CSV HEADER;
+
+
+SELECT * FROM process_batch (batch_name => '2024');
+
+COPY batch_results 
+TO 'C:/Users/Public/Documents/Optical-Data/ProcessResults/batch-import-results-2024.csv' DELIMITER ',' CSV HEADER;
+
+
+SELECT * FROM process_batch (batch_name => '2025');
+
+COPY batch_results 
+TO 'C:/Users/Public/Documents/Optical-Data/ProcessResults/batch-import-results-2025.csv' DELIMITER ',' CSV HEADER;
+
+
+/*
+SELECT * FROM process_batch (batch_name => '2026');
+
+COPY batch_results 
+TO 'C:/Users/Public/Documents/Optical-Data/ProcessResults/batch-import-results-2026.csv' DELIMITER ',' CSV HEADER;
+*/
+
 
 
 DROP TABLE IF EXISTS batch_results;
