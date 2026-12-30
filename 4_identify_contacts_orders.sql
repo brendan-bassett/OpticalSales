@@ -592,48 +592,53 @@ UPDATE contacts_orders co
 SET inventory_id = ci.inventory_id
 FROM contacts_inventory ci
 WHERE co.model = ci.model
-    AND co.pack_size = ci.qty;
+    AND co.pack_size = ci.pack_size;
 
 
 -- --------------------------------------------------------------------------------------------------------------------
 --      Identify year supply
 -- --------------------------------------------------------------------------------------------------------------------
 
-ALTER TABLE contacts_orders ADD COLUMN year_supply BOOLEAN;
+-- We determine whether a non-specialty contact lens order is sold as a full year supply. Because this does not apply
+--  to specialty lenses, it will not be a boolean, but rather single character indicating Yes, No, or Specialty.
+
+ALTER TABLE contacts_orders ADD COLUMN year_supply CHAR(1);
+
+UPDATE contacts_orders 
+SET year_supply = 'N';
 
 UPDATE contacts_orders co
-SET year_supply = TRUE
+SET year_supply = 'S'
+FROM contacts_inventory ci
+WHERE co.inventory_id = ci.inventory_id
+    AND ci.modality = 'specialty';
+
+UPDATE contacts_orders co
+SET year_supply = 'Y'
 FROM contacts_inventory ci
 WHERE co.inventory_id = ci.inventory_id
     AND ci.modality = 'daily'
     AND co.pack_size * co.qty = 720;
 
 UPDATE contacts_orders co
-SET year_supply = TRUE
+SET year_supply = 'Y'
 FROM contacts_inventory ci
 WHERE co.inventory_id = ci.inventory_id
     AND ci.modality = 'weekly'
     AND co.pack_size * co.qty = 104;
 
 UPDATE contacts_orders co
-SET year_supply = TRUE
+SET year_supply = 'Y'
 FROM contacts_inventory ci
 WHERE co.inventory_id = ci.inventory_id
     AND ci.modality = 'biweekly'
     AND co.pack_size * co.qty = 48;
 
 UPDATE contacts_orders co
-SET year_supply = TRUE
+SET year_supply = 'Y'
 FROM contacts_inventory ci
 WHERE co.inventory_id = ci.inventory_id
     AND ci.modality = 'monthly'
-    AND co.pack_size * co.qty = 24;
-    
-UPDATE contacts_orders co
-SET year_supply = TRUE
-FROM contacts_inventory ci
-WHERE co.inventory_id = ci.inventory_id
-    AND ci.modality = 'annual'
     AND co.pack_size * co.qty = 24;
 
 
@@ -641,7 +646,21 @@ WHERE co.inventory_id = ci.inventory_id
 --      Identify total value & total paid
 -- --------------------------------------------------------------------------------------------------------------------
 
---  TODO
+-- This was completed for contacts groups in early stages of this. It may not be entirely accurate
+--  by the end of the sorting/grouping process, so it's worth taking the extra time to recalculate.
+
+ALTER TABLE contacts_orders ADD COLUMN total_value NUMERIC(7, 2) DEFAULT 0;
+ALTER TABLE contacts_orders ADD COLUMN total_paid NUMERIC(7, 2) DEFAULT 0;
+
+UPDATE contacts_orders co
+SET total_value = ii.unit_price * co.qty
+FROM ii_contacts ii
+WHERE co.contactsorder_id = ii.contactsorder_id;
+                    
+UPDATE contacts_orders co
+SET total_paid = (SELECT SUM(ii.paid) 
+                    FROM ii_contacts ii
+                    WHERE co.contactsorder_id = ii.contactsorder_id);
 
 
 -- --------------------------------------------------------------------------------------------------------------------

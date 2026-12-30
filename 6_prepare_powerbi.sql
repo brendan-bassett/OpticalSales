@@ -167,7 +167,7 @@ SELECT post_date, product_location, primary_payor, 'Frame'
 FROM frame_orders;
 
 INSERT INTO product_services
-SELECT date_beginning, product_location, primary_payor, 'Contacts'
+SELECT order_date, product_location, primary_payor, 'Contacts'
 FROM contacts_orders;
 
 INSERT INTO product_services

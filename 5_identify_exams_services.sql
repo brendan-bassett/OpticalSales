@@ -850,11 +850,11 @@ SET lens_conversion_diff = (SELECT (lens_orders.service_date - exams.service_dat
 							LIMIT 1);
 						
 UPDATE exams
-SET contacts_conversion_diff = (SELECT (contacts_orders.date_beginning - exams.service_date) FROM contacts_orders
+SET contacts_conversion_diff = (SELECT (contacts_orders.order_date - exams.service_date) FROM contacts_orders
 								WHERE exams.patient_id = contacts_orders.patient_id
-									AND (contacts_orders.date_beginning - exams.service_date) < 365
-									AND (contacts_orders.date_beginning - exams.service_date) >= 0
-								ORDER BY (contacts_orders.date_beginning - exams.service_date)
+									AND (contacts_orders.order_date - exams.service_date) < 365
+									AND (contacts_orders.order_date - exams.service_date) >= 0
+								ORDER BY (contacts_orders.order_date - exams.service_date)
 								LIMIT 1);
 
 -- Show results
