@@ -686,6 +686,7 @@ SELECT COUNT(*) as "Count of Contacts Orders" FROM contacts_orders;
 --  Clean Up
 -- --------------------------------------------------------------------------------------------------------------------
 
+ALTER TABLE contacts_orders DROP COLUMN IF EXISTS count;
 ALTER TABLE contacts_orders DROP COLUMN IF EXISTS match_group_id;
 ALTER TABLE ii_contacts DROP COLUMN IF EXISTS contactsgroup_id;
 

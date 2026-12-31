@@ -74,23 +74,24 @@ ALTER TABLE invoices ADD PRIMARY KEY (invoice_id);
 -- Group the lens invoice items
 -- --------------------------------------------------------------------------------------------------------------------
 
--- This is only a preliminary table of base lens items used for calculating conversion rates.
+-- It is virtually impossible to group lenses together since multiple lenses could be on the same invoices.
+--  This process merely gathers all of the items with some amount of payment. Any analysis should be broader and 
+--  not on too granular.
 
 DROP TABLE IF EXISTS lens_orders;
-CREATE TABLE lens_orders (
-    ii_id INTEGER PRIMARY KEY,
-    service_date DATE,
-    patient_id INTEGER
-);
+CREATE TABLE lens_orders AS TABLE ii_lenses;
 
-INSERT INTO lens_orders
-SELECT ii_id, invoices.service_date, invoices.patient_id
-FROM ii_lenses
-JOIN invoices
-    ON ii_lenses.invoice_id = invoices.invoice_id
-WHERE code LIKE 'V21%'
-    OR code LIKE 'V22%'
-    OR code LIKE 'V23%';
+DELETE FROM lens_orders
+WHERE paid = 0;
+
+ALTER TABLE lens_orders ADD COLUMN patient_id INTEGER;
+ALTER TABLE lens_orders ADD COLUMN service_date DATE;
+
+UPDATE lens_orders
+SET patient_id = invoices.patient_id,
+    service_date = invoices.service_date
+FROM invoices
+WHERE lens_orders.invoice_id = invoices.invoice_id;
 
 
 -- --------------------------------------------------------------------------------------------------------------------
